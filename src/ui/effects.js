@@ -44,6 +44,8 @@ export function toast(message, seconds = 3.5, { hurt = false } = {}) {
   const el = document.querySelector('#toast')
   el.textContent = message
   el.classList.toggle('hurt', hurt)
+  // Com a janela flutuante aberta (ex.: "Resumo copiado!"), o aviso sobe para cima do fundo escuro dela
+  el.classList.toggle('over-modal', !!document.querySelector('#modal:not(.hidden)'))
   toastTl?.kill()
   toastTl = gsap
     .timeline()
