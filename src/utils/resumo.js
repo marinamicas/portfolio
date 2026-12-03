@@ -3,13 +3,12 @@
 
    Papel deste arquivo: transformar o que a pessoa já conquistou (os ids em `state.collected`
    e os "Saiba Mais" visitados em `state.links`) num RESUMO organizado:
-   - quantos recortes foram conquistados, em porcentagem, por lista (Experiências, Formações) e por rua;
-   - quais foram (título, data, rua, instituição, resumo curto, etiquetas), do mais recente ao mais antigo:
-     as três ruas de Experiências formam UMA lista só, em ordem cronológica decrescente;
+   - quantos recortes foram conquistados, em porcentagem e por rua;
+   - quais foram (título, data, instituição, resumo curto, etiquetas), do mais recente ao mais antigo em cada rua;
    - os assuntos que mais apareceram e o período que a trajetória conquistada cobre;
    - quais "Saiba Mais" já foram visitados.
    Os recortes que AINDA NÃO foram conquistados nunca aparecem pelo nome (o jogo não entrega
-   "spoiler"): só entra a quantidade que falta em cada lista e em cada rua.
+   "spoiler"): só entra a quantidade que falta em cada rua.
 
    Duas funções públicas:
    - buildSummary()  → objeto com os números e as listas (a janela desenha a partir dele);
@@ -99,9 +98,7 @@ function periodText(period) {
  *
  * @param {object} o
  * @param {object[]} o.items todos os recortes do jogo (ITEMS de data/level.js), na ordem das ruas
- * @param {Record<string,{label:string}>} o.groups categorias das ruas (GROUPS de data/level.js)
- * @param {Record<string,{label:string}>} [o.sections] listas do resumo (LIST_SECTIONS de data/level.js); cada item escolhe
- *   a sua pelo campo `section` (as 3 ruas de Experiências caem na mesma lista). Sem isso, uma lista por rua (`group`)
+ * @param {Record<string,{label:string}>} o.groups categorias (GROUPS de data/level.js)
  * @param {string[]} o.collected ids dos recortes conquistados (state.collected)
  * @param {string[]} [o.visited] ids dos recortes cujo "Saiba Mais" foi aberto (state.links)
  * @param {Date} [o.now] momento da emissão (padrão: agora)
@@ -114,42 +111,33 @@ function periodText(period) {
  *   topTags: {name: string, count: number}[],
  *   headline: string,
  *   sections: {id: string, label: string, got: number, total: number, missing: number, complete: boolean,
- *     streets: {id: string, label: string, got: number, total: number}[], // por rua (só quando a lista junta mais de uma)
- *     items: {id: string, title: string, short: string, date: string, street: string, institution: string,
- *             summary: string, tags: string[], hasPage: boolean, visited: boolean, url: string}[]}[],
+ *     items: {id: string, title: string, short: string, date: string, institution: string, summary: string,
+ *             tags: string[], hasPage: boolean, visited: boolean, url: string}[]}[],
  * }}
  */
-export function buildSummary({ items, groups, sections: sectionDefs = {}, collected, visited = [], now = new Date(), siteUrl = '' }) {
+export function buildSummary({ items, groups, collected, visited = [], now = new Date(), siteUrl = '' }) {
   const base = String(siteUrl).split('#')[0] // o endereço dos links do texto nunca leva o #… da página atual
   const got = new Set(collected)
   const seen = new Set(visited)
 
-  // 1) uma seção por lista, na ordem em que aparecem em ITEMS (Apresentação, Experiências, Formações); dentro de
-  //    cada seção os recortes seguem a ordem de ITEMS, ou seja, cronológica decrescente (do mais recente ao mais antigo).
-  //    A lista "Experiências" junta as três ruas; o número de cada rua fica em `streets`.
+  // 1) uma seção por rua/categoria, na ordem em que aparecem em ITEMS; dentro de cada seção os recortes
+  //    seguem a ordem de ITEMS, ou seja, cronológica decrescente (do mais recente ao mais antigo)
   /** @type {Map<string, object>} */
   const sections = new Map()
   for (const it of items) {
-    const key = it.section ?? it.group
-    if (!sections.has(key)) {
-      sections.set(key, { id: key, label: sectionDefs[key]?.label ?? groups[key]?.label ?? key, got: 0, total: 0, missing: 0, complete: false, streets: [], items: [] })
+    if (!sections.has(it.group)) {
+      sections.set(it.group, { id: it.group, label: groups[it.group]?.label ?? it.group, got: 0, total: 0, missing: 0, complete: false, items: [] })
     }
-    const section = sections.get(key)
+    const section = sections.get(it.group)
     section.total++
-    // contagem por rua (só entra em `streets` quando a lista tem mais de uma rua)
-    let street = section.streets.find((x) => x.id === it.group)
-    if (!street) section.streets.push((street = { id: it.group, label: it.streetLabel ?? groups[it.group]?.label ?? it.group, got: 0, total: 0 }))
-    street.total++
     if (!got.has(it.id)) continue // não conquistado: só conta, nunca revela o nome
     section.got++
-    street.got++
     const hasPage = it.kind !== 'intro' // a apresentação ("Sobre") não tem página "Saiba Mais"
     section.items.push({
       id: it.id,
       title: it.title,
       short: it.short ?? it.title,
       date: it.date ?? '',
-      street: it.kind === 'experiencia' ? (it.streetLabel ?? '') : '', // rua do recorte (as ruas de Experiências estão misturadas)
       institution: it.institution ?? '',
       summary: clip(it.body ?? ''),
       tags: displayTags(it.tags),
@@ -158,13 +146,9 @@ export function buildSummary({ items, groups, sections: sectionDefs = {}, collec
       url: hasPage ? `${base}#/saiba-mais/${encodeURIComponent(it.id)}` : '',
     })
   }
-  // as ruas de cada lista saem na ordem de `groups` (a ordem do mapa: Desenvolvimento, UX/UI Design, Diversos)
-  const streetOrder = Object.keys(groups)
   for (const s of sections.values()) {
     s.missing = s.total - s.got
     s.complete = s.got === s.total
-    if (s.streets.length < 2) s.streets = [] // uma rua só: o número da lista já diz tudo
-    else s.streets.sort((a, b) => streetOrder.indexOf(a.id) - streetOrder.indexOf(b.id))
   }
 
   // 2) números gerais (só conta o que existe em ITEMS: ids antigos guardados no navegador são ignorados)
@@ -235,15 +219,14 @@ export function summaryToText(s) {
   for (const sec of s.sections) {
     out.push('')
     out.push(`${sec.label.toUpperCase()} — ${sec.got}/${sec.total}`)
-    if (sec.streets.length) out.push(`  Por rua: ${sec.streets.map((r) => `${r.label} ${r.got}/${r.total}`).join(' · ')}`)
     for (const it of sec.items) {
-      const meta = [it.date, it.street, it.institution].filter(Boolean).join(' · ')
+      const meta = [it.date, it.institution].filter(Boolean).join(' · ')
       out.push(`• ${it.short}${meta ? ` (${meta})` : ''}`)
       if (it.summary) out.push(`  ${it.summary}`)
       if (it.tags.length) out.push(`  Etiquetas: ${it.tags.join(', ')}`)
       if (it.hasPage) out.push(`  Saiba Mais${it.visited ? ' (visitado)' : ''}: ${it.url}`)
     }
-    if (sec.missing > 0) out.push(sec.got ? `  … e mais ${sec.missing} ${plural(sec.missing, 'recorte', 'recortes')} para descobrir em ${sec.label}.` : `  Nenhum recorte conquistado ainda (${sec.missing} para descobrir).`)
+    if (sec.missing > 0) out.push(sec.got ? `  … e mais ${sec.missing} ${plural(sec.missing, 'recorte', 'recortes')} para descobrir nesta rua.` : `  Nenhum recorte conquistado ainda (${sec.missing} para descobrir).`)
   }
 
   out.push('')
