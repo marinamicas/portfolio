@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node tests/dados.test.mjs && node tests/piloto-automatico.test.mjs"
+    "test": "node tests/dados.test.mjs && node tests/resumo.test.mjs && node tests/piloto-automatico.test.mjs"
   },
   "dependencies": {
     "cannon-es": "^0.20.0",

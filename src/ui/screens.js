@@ -7,6 +7,7 @@ import { loadVisitors, visitorsSinceLabel } from '../core/visitors.js'
 import { actionsHTML } from './pins.js'
 import { escapeHTML } from '../utils/helpers.js'
 import { displayTags } from '../utils/tagIndex.js'
+import { showSummary } from './resumo.js'
 
 /* ==========================================================================
    TELAS E HUD
@@ -16,14 +17,16 @@ import { displayTags } from '../utils/tagIndex.js'
      corações das vidas (renderLives).
    - Janelas (abertas em ui.open, src/ui/modal.js): recorte atropelado, "Você
      zerou!", "Como quer recomeçar?", Game Over, "Fim das vidas!", confirmação do
-     Resetar (o botão fica dentro do menu do Rebobinar), Contatos e Inventário.
+     Resetar (o botão fica dentro do menu do Rebobinar), Contatos, Inventário e o
+     Resumo do inventário (botão "Emitir resumo", montado em ui/resumo.js).
    - Aviso ao fechar/recarregar a aba sem 100% (beforeunload → Game Over).
    - Contador de visitantes (texto nos elementos [data-visitors]).
    - Cliques nos botões das janelas (data-action) e do HUD (Rebobinar,
      Inventário, Resetar).
 
    Dependências: level.js (textos, itens, grupos), state.js (progresso),
-   timeMachine.js (rebobinar/viagens), modal.js, visitors.js, pins.js (actionsHTML).
+   timeMachine.js (rebobinar/viagens), modal.js, visitors.js, pins.js (actionsHTML),
+   resumo.js (showSummary: janela do resumo do inventário).
    Usado por: main.js (updateHUD, openItem, maybeWin, enableExitGuard,
    initVisitorCounter) e profile.js (contactsHTML).
 
@@ -123,7 +126,10 @@ export function maybeWin() {
 export function showWin() {
   ui.open(
     `<p class="tag">100% da trajetória</p><h2>Você zerou! 🏁</h2><p>${TEXTS.win}</p>${contactsHTML()}
-     <div class="actions spaced"><button class="btn ghost" data-action="retry">Jogar de novo</button></div>`,
+     <div class="actions spaced">
+       <button class="btn" data-action="summary">Emitir resumo</button>
+       <button class="btn ghost" data-action="retry">Jogar de novo</button>
+     </div>`,
   )
 }
 
@@ -209,6 +215,7 @@ export function showContacts() {
  * até eles (data-travel); os outros (.locked) aparecem como "???" desabilitados.
  * Mostra também se o "saiba mais" de cada um já foi visitado e, se houver um ponto de
  * retorno (viagem anterior), o botão "Voltar ao ponto anterior".
+ * O botão "Emitir resumo" gera, na hora, o resumo do que já foi conquistado (ui/resumo.js).
  */
 export function showInventory() {
   let lastGroup = null
@@ -228,6 +235,7 @@ export function showInventory() {
     `<p class="tag">${state.collected.length}/${ITEMS.length} recortes conquistados</p>
      <h2>Inventário</h2>
      <p>Selecione um recorte conquistado para pedalar até ele.</p>
+     <div class="actions"><button class="btn" data-action="summary">Emitir resumo</button></div>
      <ul class="inventory">${rows}</ul>${back}`,
   )
 }
@@ -327,6 +335,12 @@ ui.content.addEventListener('click', (e) => {
       break
     case 'return': // "Voltar ao ponto anterior" do inventário
       returnToPrevious()
+      break
+    case 'summary': // "Emitir resumo": gera o resumo do inventário AGORA (cada clique monta um novo)
+      showSummary()
+      break
+    case 'inventory': // "← Inventário" da janela do resumo
+      showInventory()
       break
   }
 })

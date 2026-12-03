@@ -121,9 +121,9 @@ portfolio/
 │   ├── og-image.jpg        ← imagem de prévia ao compartilhar o link (1200×630)
 │   ├── robots.txt, sitemap.xml ← ajudam o Google a indexar
 │   ├── som.mp3             ← música de fundo (de Daniel Micas Jardim da Silva)
-│   └── docs/               ← currículo em PDF
-├── docs/                   ← este manual
-├── tests/                  ← testes automáticos (dados, piloto automático e jogo no navegador)
+│   └── docs/               ← currículo em PDF e a pasta diplomas/ (PDF do diploma de cada formação)
+├── docs/                   ← este manual e o levantamento dos links do Google Drive (LINKS-DO-GOOGLE-DRIVE.md)
+├── tests/                  ← testes automáticos (dados, resumo do inventário, piloto automático e jogo no navegador)
 ├── .github/workflows/      ← publicação (deploy.yml) e verificação automática (verificar-build.yml)
 └── src/
     ├── main.js             ← "maestro": junta tudo, roda o loop do jogo, atropelos, batidas e vidas
@@ -332,11 +332,15 @@ Cuidados de escrita: cada campo termina com **vírgula**; cada recorte termina c
 
 #### Passo 5 — Rodar o teste
 
-`npm test` (ou veja o resultado na aba **Actions** do GitHub, depois de enviar). Ele confere ids únicos, capas existentes, links, `related`, tags e as contagens 17/5/22/3.
+`npm test` (ou veja o resultado na aba **Actions** do GitHub, depois de enviar). Ele confere ids únicos, capas existentes, links, `related`, tags, as contagens 17/5/22/3, o PDF do diploma de cada formação e o resumo do inventário.
 
 #### Formações
 
-Mesma ideia, no arquivo `src/data/formacoes.js`, com mais dois campos: `institution` (instituição) e `emblem` (sigla desenhada no cartão no lugar da capa). `group` é sempre `'formacoes'`, a 1ª tag é `'Formações'` e `cover: null` usa o emblema desenhado (para usar uma imagem, ponha o arquivo em `src/assets/covers/` e escreva o nome em `cover`).
+Mesma ideia, no arquivo `src/data/formacoes.js`, com mais um campo: `institution` (instituição). `group` é sempre `'formacoes'` e a 1ª tag é `'Formações'`.
+
+- **Capa:** a imagem do diploma (do slide). Ponha o arquivo em `src/assets/covers/` e escreva o nome em `cover`. Sem imagem, use `cover: null` e `emblem: 'Sigla'` (o jogo desenha um emblema).
+- **Diploma em PDF:** coloque o arquivo em `public/docs/diplomas/` e acrescente em `links` o botão `{ label: 'Diploma (PDF)', url: './docs/diplomas/nome-do-arquivo.pdf' }`. O `npm test` falha se uma formação ficar sem esse botão ou se o arquivo não existir.
+- ⚠️ O PDF fica **público** no site. Diplomas costumam trazer RG, data de nascimento e filiação: confira antes de publicar e, se quiser, troque por uma versão com esses dados cobertos (mesmo nome de arquivo).
 
 ---
 
@@ -412,7 +416,7 @@ Siga a [seção 5.0](#50--passo-a-passo-completo-inserir-recortes-de-experiênci
 | Trocar a capa de um recorte | Substitua o arquivo em `src/assets/covers/` mantendo o nome (Ctrl + F5 se a antiga continuar). Com nome novo, mude também o campo `cover`. |
 | Formato e tamanho | WebP (ou PNG/JPG/AVIF), ~640 px de largura, proporção ≈ 1,3 : 1, até ~150 KB. |
 | Como a capa aparece | No cartão 3D preenche o quadro e corta o excesso; na página "Saiba Mais" aparece inteira. |
-| Formação sem imagem | `cover: null`: o jogo desenha um emblema com a sigla (`emblem`). |
+| Capa de uma Formação | É a imagem do diploma do slide. Sem imagem: `cover: null` e `emblem: 'Sigla'` (o jogo desenha um emblema). O PDF do diploma é outro arquivo, em `public/docs/diplomas/` (veja 5.0, "Formações"). |
 | Placas, avatar, horizonte, decoração | Continuam em `src/assets/cutouts/` (as pastas de Experiências e Formações foram aposentadas: o cartão agora é desenhado pelo jogo). |
 
 Outros ativos (foto de perfil, favicon, prévia ao compartilhar, ícones, currículo) estão na [seção 5.6](#56-trocar-os-contatos-do-topo-e-o-currículo) e no README, item 6.13.
@@ -501,6 +505,25 @@ Funções principais:
 
 O contador do botão **Inventário** e a barra **"Conhecimento sobre Marina"** são atualizados sozinhos
 toda vez que o estado muda (função `updateHUD` em `src/ui/screens.js`).
+
+**Botão "Emitir resumo" (janela do Inventário e janela "Você zerou!"):** a cada clique o jogo gera, na hora,
+um resumo do que já foi conquistado e o mostra numa janela. Ela tem a porcentagem, os números principais
+(recortes, "Saiba Mais" visitados, período), os assuntos mais frequentes, uma seção por rua com cada recorte
+conquistado (título, data, instituição, resumo curto e atalho "Saiba Mais") e, dos que faltam, só a quantidade
+(o resumo não entrega "spoiler"). Os botões da janela:
+
+| Botão | O que faz |
+|---|---|
+| **Copiar resumo** | Copia o texto simples (para colar numa mensagem ou e-mail). |
+| **Baixar (.txt)** | Baixa o mesmo texto como arquivo `resumo-inventario-marina-micas-AAAA-MM-DD.txt`. |
+| **Imprimir / salvar PDF** | Abre a impressão só com o resumo; escolha "Salvar como PDF" para gerar o arquivo. |
+| **← Inventário** | Volta para a lista de recortes. |
+
+Onde mexer: o texto e os números ficam em `src/utils/resumo.js` (`TOP_TAGS` = quantos assuntos aparecem;
+`SUMMARY_MAX` = tamanho máximo do resumo de cada recorte, em caracteres; frases em `buildHeadline()` e
+`summaryToText()`); a janela e os botões em `src/ui/resumo.js`; o visual (e a impressão, `@media print`) no bloco
+"Resumo do inventário" de `src/styles/main.css`. O botão em si está em `showInventory()` e `showWin()`
+(`src/ui/screens.js`, `data-action="summary"`). O teste é `tests/resumo.test.mjs`.
 
 **Testar do zero:** durante o desenvolvimento, para começar sem progresso, use uma destas opções:
 
@@ -934,6 +957,14 @@ placas, recortes, janelas do chão, prismas e no caminho das onças.
 - **Por que `.mp3` e não `.mpeg`:** o arquivo original era um MP3 com a extensão `.mpeg`. O GitHub Pages
   entrega `.mpeg` como vídeo e o Firefox não toca; com `.mp3` funciona em todos os navegadores.
 - **Volume e crédito:** `AUDIO.volume` (0 a 1) e `AUDIO.credit` ("Daniel Micas Jardim da Silva").
+  O padrão é `0.30` (som ambiente). Para mudar: `0.15` = quase sussurro; `0.50` = mais presente.
+- **Tratamento do arquivo (som ambiente e menos ruído):** o `public/som.mp3` atual já passou pelo ffmpeg:
+  ficou ~10 dB mais baixo que o original (de −8,3 para −18,3 LUFS), teve o sub-grave (abaixo de ~35 Hz) e os
+  chiados de codificação (acima de ~12 kHz) suavizados, o silêncio do começo/fim cortado (a música repete sem
+  "buraco") e ganhou título e autor nas informações do arquivo. Um "removedor de ruído" não foi aplicado de
+  propósito: a música é densa e não tem chiado de fundo mensurável, e esse filtro deixaria o som "aquoso".
+  O arquivo original continua no histórico do Git. **Se trocar a música**, a nova vai tocar no volume do arquivo
+  novo: ajuste `AUDIO.volume` ou trate o arquivo com o ffmpeg.
 - **Autoplay:** os navegadores só deixam tocar som depois do primeiro toque/clique do visitante.
   O jogo tenta tocar sozinho e, se o navegador bloquear, começa no primeiro gesto (ex.: "Começar a pedalar").
 - O botão 🔊/🔇 no topo liga/desliga; a escolha fica salva. A música pausa quando a aba fica escondida.
@@ -1003,7 +1034,9 @@ Rode o projeto (`npm run dev`) e confira esta lista:
 - [ ] **Piloto automático**: a bike vai sozinha, explode todos os recortes da rota (e só eles), não perde vidas e qualquer tecla devolve o controle.
 - [ ] **Saiba Mais**: depois da explosão, o botão na janela do chão abre a página completa (capa à esquerda, texto e tags à direita, links clicáveis); Esc ou "voltar" fecham e o jogo continua de onde parou.
 - [ ] Abrir `…/#/saiba-mais/<id>` direto no endereço mostra a página do recorte.
-- [ ] A rua das **Formações** tem 3 cartões e funciona igual (busca, rota, piloto e Saiba Mais).
+- [ ] A rua das **Formações** tem 3 cartões e funciona igual (busca, rota, piloto e Saiba Mais). A página de cada formação mostra a **imagem do diploma** e o botão **"Diploma (PDF)"** (ou "Certificado (PDF)") abre o PDF.
+- [ ] **Inventário → Emitir resumo**: abre a janela do resumo com a data/hora, a porcentagem e os recortes conquistados; **Copiar resumo**, **Baixar (.txt)** e **Imprimir / salvar PDF** funcionam e **← Inventário** volta à lista. Emitir de novo depois de conquistar mais um recorte mostra o número atualizado.
+- [ ] A música toca em volume **baixo, de fundo** (não cobre a leitura) e sem chiados.
 - [ ] O console (F12) não mostra erros em vermelho.
 
 Depois, gere a versão final e teste:
@@ -1015,7 +1048,7 @@ npm run preview   # abre a versão final em http://localhost:4173
 
 Se o `npm run build` mostrar erro, leia a mensagem: ela indica o arquivo e a linha do problema.
 
-Rode também **`npm test`**: ele confere os arquivos de dados (17 UX/UI Design, 5 Desenvolvimento, 22 Diversos e 3 Formações, ids únicos, capas, links e tags) e simula o piloto automático. Qualquer erro de digitação aparece ali com uma mensagem em português. No GitHub, a verificação **"Verificar build e jogo"** (aba Actions) roda tudo isso e ainda joga num navegador de verdade.
+Rode também **`npm test`**: ele confere os arquivos de dados (17 UX/UI Design, 5 Desenvolvimento, 22 Diversos e 3 Formações, ids únicos, capas, links, PDFs dos diplomas e tags), o resumo do inventário (`tests/resumo.test.mjs`) e simula o piloto automático. Qualquer erro de digitação aparece ali com uma mensagem em português. No GitHub, a verificação **"Verificar build e jogo"** (aba Actions) roda tudo isso e ainda joga num navegador de verdade.
 
 ---
 
@@ -1079,6 +1112,7 @@ na lateral) mostra cada arquivo alterado; clique com o botão direito → **Desc
 |---|---|
 | **Recorte / totem** | Cada imagem colecionável espalhada pelas ruas. |
 | **Inventário** | Lista dos recortes já atropelados. |
+| **Resumo do inventário** | Texto/janela gerado pelo botão "Emitir resumo" com o que já foi conquistado (copiar, baixar .txt, imprimir). |
 | **HUD** | Elementos fixos na tela: contatos no topo, barra de progresso, botões embaixo. |
 | **Modal / janela flutuante** | A janela branca que aparece no meio da tela. |
 | **Janela presa no chão (pin)** | Versão pequena da janela que fica no lugar do recorte destruído. |

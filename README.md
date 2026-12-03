@@ -118,9 +118,24 @@ Os números (velocidade de cruzeiro, raio das esquinas, desvio…) ficam em `AUT
 
 ### 2.6 Formações
 
-A rua das **Formações** funciona igual à das Experiências: três cartões (FAETERJ-Rio, FEUC e a pós-graduação da PUC Minas), cada um com o **"Saiba Mais"**, as tags e a participação na busca e no piloto automático. Como o PDF/PPTX não tem um slide para cada formação (só a linha do tempo do slide 2), o jogo **desenha um emblema** com a sigla da instituição no lugar da capa. Se você tiver uma imagem, basta colocá-la em `src/assets/covers/` e preencher o campo `cover` (veja [6.6](#66-formações-adicionar-editar-e-remover)).
+A rua das **Formações** funciona igual à das Experiências: três cartões (FAETERJ-Rio, FEUC e a pós-graduação da PUC Minas), cada um com o **"Saiba Mais"**, as tags e a participação na busca e no piloto automático. Os textos, as datas, as tags e os botões vêm do arquivo **"Minhas experiências | Formações – Marina Micas"** (`.pptx`, um slide por formação) e a **capa** de cada cartão é a imagem do diploma que está no slide.
 
-### 2.7 Desempenho
+O **PDF do diploma** de cada curso fica em `public/docs/diplomas/` e é ligado ao curso pelo botão **"Diploma (PDF)"** (na PUC Minas, **"Certificado (PDF)"**) da página "Saiba Mais". No computador o PDF abre no visualizador em tela cheia; no celular aparecem os botões "Abrir PDF" e "Baixar". O `npm test` confere que toda formação tem o PDF ligado e que o arquivo existe. Para adicionar ou trocar, veja [6.6](#66-formações-adicionar-editar-e-remover).
+
+> 🔒 **Privacidade:** os PDFs dos diplomas ficam **públicos** no site (qualquer pessoa com o endereço baixa). Eles trazem dados pessoais impressos (RG, data de nascimento, filiação). Se preferir, substitua por uma versão com esses dados cobertos, mantendo o mesmo nome de arquivo.
+
+### 2.7 Resumo do inventário ("Emitir resumo")
+
+Na janela do **Inventário** (e na janela **"Você zerou!"**) o botão **"Emitir resumo"** gera, **na hora**, um resumo de tudo o que a pessoa já conquistou. Cada clique monta um resumo novo, com a data e a hora da emissão, então ele sempre reflete o inventário daquele momento:
+
+- frase de abertura e **barra de progresso** ("Você conquistou 12 de 48 recortes (25%) da trajetória de Marina Micas Jardim — de 2009 a 2022");
+- **números em destaque:** recortes conquistados, páginas "Saiba Mais" visitadas e o período coberto;
+- **assuntos mais frequentes** entre os recortes conquistados (clicar num assunto abre a busca por tags com ele marcado);
+- **uma seção por rua**, com cada recorte conquistado (título, data, instituição, resumo curto e atalho para o "Saiba Mais"). Dos recortes que **ainda não foram** conquistados aparece só a quantidade que falta: o resumo não entrega "spoiler".
+
+A janela tem quatro saídas: **Copiar resumo** (texto simples), **Baixar (.txt)**, **Imprimir / salvar PDF** (imprime só o resumo; no diálogo de impressão, "Salvar como PDF") e **← Inventário**. Quem monta os números e o texto é `src/utils/resumo.js` (sem 3D nem tela, testado em `tests/resumo.test.mjs`); a janela fica em `src/ui/resumo.js` e o visual, incluindo o `@media print`, no bloco "Resumo do inventário" de `src/styles/main.css`.
+
+### 2.8 Desempenho
 
 Cada cartão 3D é uma textura desenhada em canvas, e são 48 recortes. Para o jogo ficar leve (inclusive em celulares), o desenho do cartão é **preguiçoso**: só os cartões **perto da bike** (até ~100 m) têm textura; os distantes são liberados da memória e recriados quando você se aproxima.
 
@@ -141,6 +156,7 @@ Ao abrir o site, um **triângulo neon** é desenhado no chão e a **bike 3D sai 
 | **Piloto automático** | **▶ Piloto automático** (na janela da busca ou na barra da rota) | idem |
 | **Retomar o controle** | qualquer tecla ou arrastar a bike | qualquer botão de direção ou arrastar a bike |
 | **Saiba Mais** | botão na janela presa no chão, no inventário ou na busca | idem |
+| **Resumo do inventário** | botão **Inventário** → **Emitir resumo** | idem |
 | Sobre a Marina | clicar na miniatura da foto ou atropelar o primeiro recorte | tocar na miniatura ou atropelar o primeiro recorte |
 | Guia de navegação | botão **? Ajuda** | botão **? Ajuda** |
 | Som | botão 🔊 (créditos: Daniel Micas Jardim da Silva) | botão 🔊 |
@@ -181,12 +197,13 @@ npm install
 npm run dev       # http://localhost:5173
 npm run build     # gera a pasta dist/
 npm run preview   # serve o dist/ localmente
-npm test          # testes de dados e do piloto automático (rodam no Node, sem navegador)
+npm test          # testes de dados, do resumo do inventário e do piloto automático (rodam no Node, sem navegador)
 ```
 
-- **`tests/dados.test.mjs`** confere os arquivos de dados: 17/5/22 recortes nas três ruas e 3 formações, ids únicos, capas existentes (e sem sobras), tags, links e atalhos `[texto](#/saiba-mais/id)` apontando para recortes que existem.
+- **`tests/dados.test.mjs`** confere os arquivos de dados: 17/5/22 recortes nas três ruas e 3 formações, ids únicos, capas existentes (e sem sobras), tags, links e atalhos `[texto](#/saiba-mais/id)` apontando para recortes que existem, e o **PDF do diploma de cada formação** (link `./docs/diplomas/…pdf` e arquivo em `public/`).
+- **`tests/resumo.test.mjs`** confere o resumo do botão "Emitir resumo": inventário vazio, parcial e completo, números por rua, porcentagem, período, assuntos mais frequentes, que **nenhum recorte não conquistado aparece pelo nome**, links, texto, nome do arquivo e data no padrão brasileiro.
 - **`tests/piloto-automatico.test.mjs`** simula o piloto: ele passa por todos os alvos, não encosta nos outros, fica nas ruas e termina a rota.
-- **`tests/jogo-navegador.e2e.mjs`** joga num navegador de verdade (Chromium via Playwright): busca uma tag, liga o piloto, confere os recortes explodidos, abre o "Saiba Mais" e as Formações. Roda sozinho no GitHub Actions (veja a [seção 7](#7-publicando-no-github-pages-e-verificação-automática)); localmente exige `npm i --no-save playwright` e o servidor `npm run dev` aberto.
+- **`tests/jogo-navegador.e2e.mjs`** joga num navegador de verdade (Chromium via Playwright): busca uma tag, liga o piloto, confere os recortes explodidos, abre o "Saiba Mais" e as Formações (com a capa e o PDF do diploma) e emite o resumo do inventário. Roda sozinho no GitHub Actions (veja a [seção 7](#7-publicando-no-github-pages-e-verificação-automática)); localmente exige `npm i --no-save playwright` e o servidor `npm run dev` aberto.
 
 Em modo dev, `window.__game` expõe `scene`, `camera`, `world`, `rig`, `bike`, `totems`, `state`, `sim`, `particles`, `input` e `showProfile()` no console (F12), para depuração. Exemplo: `__game.bike.body.position` mostra onde a bike está.
 
@@ -286,7 +303,7 @@ Regras que o `npm test` confere:
 
 ### 6.6 Formações: adicionar, editar e remover
 
-As Formações ficam em `src/data/formacoes.js`, com a mesma estrutura das experiências, mais dois campos:
+As Formações ficam em `src/data/formacoes.js`, com a mesma estrutura das experiências, mais o campo `institution` (e o diploma em PDF dentro de `links`):
 
 ```js
 {
@@ -294,21 +311,24 @@ As Formações ficam em `src/data/formacoes.js`, com a mesma estrutura das exper
   group: 'formacoes',                       // sempre 'formacoes'
   title: 'Pós-graduação em Ciência de Dados',
   institution: 'Universidade X',            // aparece na página "Saiba Mais"
-  emblem: 'Univ. X',                        // texto grande do emblema desenhado no cartão (a sigla)
-  date: '2027',
+  date: '2025 – 2027',
   sort: '2027-01-01',
-  cover: null,                              // null = emblema desenhado; ou 'arquivo.webp' em src/assets/covers/
+  cover: 'edu-universidade-x-ciencia-de-dados.webp', // imagem do diploma (src/assets/covers/); null = emblema desenhado, com `emblem: 'Univ. X'`
   summary: 'Resumo curto do cartão.',
   tags: ['Formações', 'Dados', 'Pós-graduação', '2027'],   // a 1ª é sempre 'Formações'
   paragraphs: ['Texto completo da formação.'],
-  links: [],                                // botões extras (pode ficar vazio)
+  links: [                                  // botões da página "Saiba Mais"
+    { label: 'Site oficial', url: 'https://www.universidade-x.edu.br/' },
+    { label: 'Diploma (PDF)', url: './docs/diplomas/diploma-ciencia-de-dados-universidade-x.pdf' }, // arquivo em public/docs/diplomas/
+  ],
   related: ['ux-minha-marca'],              // experiências relacionadas, em "Veja também"
 },
 ```
 
-- **Adicionar:** copie um bloco existente, mude `id`, `title`, `institution`, `emblem`, `date`/`sort`, `tags`, textos. A rua é alongada sozinha.
+- **Adicionar:** copie um bloco existente, mude `id`, `title`, `institution`, `date`/`sort`, `cover`, `tags`, textos e `links`. A rua é alongada sozinha. Coloque a imagem do diploma em `src/assets/covers/` (≈ 640 px de largura, `.webp`) e o PDF em `public/docs/diplomas/`.
 - **Editar:** mude os campos. **Remover:** apague o bloco `{ … },`.
-- **Quer uma imagem em vez do emblema?** Coloque o arquivo em `src/assets/covers/` e escreva o nome em `cover` (o `emblem` deixa de ser usado).
+- **Sem imagem do diploma?** Escreva `cover: null` e `emblem: 'Sigla'`: o jogo desenha um emblema com a sigla no lugar da capa.
+- **Trocar o PDF de um diploma:** substitua o arquivo em `public/docs/diplomas/` mantendo o nome (Ctrl + F5 se o antigo continuar). O `npm test` falha se uma formação ficar sem o PDF ligado ou se o arquivo não existir. Lembre: o PDF fica **público** no site; confira se não traz dados pessoais que você não quer expor.
 - Lembre de atualizar `EXPECTED` do teste se o número de formações mudar (hoje 3).
 
 ### 6.7 Tags (etiquetas) e grupos da busca
@@ -356,7 +376,7 @@ A lógica fica em `src/core/route.js` (planejamento da rota, sem 3D, testável n
 
 ### 6.10 Como conferir se deu certo
 
-1. **`npm test`** (se tiver Node): confere contagens 17/5/22/3, ids únicos, capas, links, `related` e tags, e simula o piloto.
+1. **`npm test`** (se tiver Node): confere contagens 17/5/22/3, ids únicos, capas, links, diplomas em PDF, `related` e tags, o resumo do inventário, e simula o piloto.
 2. **`npm run dev`** e abra o endereço mostrado. Use **Buscar tags** → escolha a tag do recorte → **▶ Piloto automático**: a bike deve ir até ele, explodir e deixar o **"Saiba Mais"** no chão. Abra a página e confira capa, título, data, tags, texto, links e o endereço `#/saiba-mais/<id>`.
 3. **No GitHub:** ao enviar para uma branch ou abrir um Pull Request, a aba **Actions** roda a **Verificar build e jogo**: build, `npm test` e o jogo num navegador de verdade (veja a [seção 7](#7-publicando-no-github-pages-e-verificação-automática)).
 
@@ -420,10 +440,13 @@ Além das ruas dos recortes ([6.8](#68-ruas-espaçamento-e-tamanho-dos-cartões)
 | **Ícones do topo** (LinkedIn, GitHub, e-mail, WhatsApp, CV) | `src/assets/ui/icons/*.svg` | Substitua mantendo o nome. Para um ícone novo, copie um `<a>` em `index.html` (`<nav class="hud-links">`). |
 | **Bicicleta** | não usa imagem | É um modelo 3D montado em `src/world/bike.js` (cores no objeto `COLORS`). |
 | **Primeiro recorte** ("Marina Micas Jardim") | não usa imagem própria | O jogo desenha um cartão com a foto de perfil; é o modelo do visual dos cartões das ruas. |
-| **Música** | `public/som.mp3` | Troque mantendo o nome (ou ajuste `AUDIO.file`). |
+| **Música** | `public/som.mp3` | Troque mantendo o nome (ou ajuste `AUDIO.file`). O arquivo atual já foi **tratado para ficar ambiente**: veja [6.14](#614-como-ajustar-parâmetros-do-jogo) e a nota abaixo da tabela. |
+| **Diplomas e certificados (PDF)** | `public/docs/diplomas/*.pdf` | Um por formação; o endereço vai no campo `links` da formação (`./docs/diplomas/arquivo.pdf`). Veja [6.6](#66-formações-adicionar-editar-e-remover). |
 | **Placas** | `src/assets/cutouts/signs/*.webp` | Opcional: sem imagem o jogo desenha a placa. Nomes: `experiencias`, `formacoes`, `desenvolvimento`, `design`, `diversos`. |
 | **Experiências / Formações** (capa de cada cartão e da página "Saiba Mais") | `src/assets/covers/*.webp` | O nome deve ser idêntico ao campo `cover` do recorte. Veja [6.5](#65-imagens-de-capa). |
 | **Currículo em PDF** | `public/docs/curriculo-marina-micas.pdf` | Nome exato; o botão "CV" do topo aponta para ele. **Tem que ser dentro de `public/`**: a pasta `docs/` da raiz funciona no `npm run dev`, mas não vai para o site publicado. |
+
+> **Música de fundo (`public/som.mp3`):** o arquivo foi **tratado com o ffmpeg** para soar como som ambiente: ficou **~10 dB mais baixo** que o original (de −8,3 para −18,3 LUFS, cerca de metade do volume percebido), teve o **sub-grave abaixo de ~35 Hz** e os **chiados acima de ~12 kHz** suavizados (ruídos que os alto-falantes pequenos distorcem), o **silêncio do começo e do fim** cortado (a música repete sem "buraco") e recebeu título e autor nas informações do arquivo. Não foi usado um "removedor de ruído" porque a música é densa e não tem chiado de fundo mensurável: esse tipo de filtro deixaria o som "aquoso". O volume continua ajustável no jogo (`AUDIO.volume`, em `level.js`). O arquivo original continua no histórico do Git (commits anteriores a este tratamento), caso queira voltar. Ao trocar a música, trate a nova da mesma forma ou ajuste `AUDIO.volume`.
 
 > **Regra da pasta `public/`:** o Vite copia o *conteúdo* de `public/` para a raiz do site publicado. Então `public/docs/x.pdf` vira `https://…/portfolio/docs/x.pdf` e, no HTML, o link é `./docs/x.pdf`. Nunca escreva `/public/` em um endereço. Arquivos fora de `public/` (e que não são importados pelo código) não entram no site.
 
@@ -447,7 +470,7 @@ A foto aparece em três lugares: miniatura no canto superior esquerdo, fundo sut
 | **Vidas** | `src/data/level.js`, `LIVES` | `start: 6`, `treeDamage`, `jaguarDamage`, `cutoutHeal`, `invulnerableSeconds`. |
 | **Floresta, bichos e neve** | `src/data/level.js`, `FOREST`, `CRITTERS`, `SNOW` | Quantidades, cores, caminhos das onças, transparência da neve. |
 | **Abertura** (triângulo neon) | `src/data/level.js`, `INTRO` | Tamanho, tempos e cores. |
-| **Música** | `src/data/level.js`, `AUDIO` | Arquivo (`public/som.mp3`), volume e crédito. |
+| **Música** | `src/data/level.js`, `AUDIO` | Arquivo (`public/som.mp3`), volume e crédito. `volume: 0.30` é o controle do jogo: `0.15` quase sussurro, `0.50` mais presente. |
 | **Placas de fim de rota** | `src/data/level.js`, `END_SIGNS` | Rota, posição e frase poética. |
 | **Piloto automático** (velocidade, desvios, esquinas) | `src/data/level.js`, `AUTOPILOT` | Veja [6.9](#69-piloto-automático-ajustes). |
 | **Espaçamento das ruas e tamanho do cartão** | `src/data/level.js`, `STREETS` e `CARD` | Veja [6.8](#68-ruas-espaçamento-e-tamanho-dos-cartões). |
@@ -503,7 +526,7 @@ O site é publicado por dois arquivos do GitHub Actions, em `.github/workflows/`
 | Arquivo | Quando roda | O que faz |
 |---|---|---|
 | [`deploy.yml`](.github/workflows/deploy.yml) | a cada `push` na branch **`main`** | gera o build e **publica** no GitHub Pages |
-| [`verificar-build.yml`](.github/workflows/verificar-build.yml) | a cada push em **qualquer outra branch** e em todo **Pull Request** | **não publica**: gera o build, roda `npm test` e joga o jogo num Chromium de verdade (busca de tag, piloto automático, "Saiba Mais", Formações e link direto). Fotos da tela ficam no log e em *Artifacts* |
+| [`verificar-build.yml`](.github/workflows/verificar-build.yml) | a cada push em **qualquer outra branch** e em todo **Pull Request** | **não publica**: gera o build, roda `npm test` e joga o jogo num Chromium de verdade (busca de tag, piloto automático, "Saiba Mais", Formações com diploma em PDF, resumo do inventário e link direto). Fotos da tela ficam no log e em *Artifacts* |
 
 **Fluxo recomendado (seguro):**
 
@@ -543,10 +566,12 @@ portfolio/
 │   ├── favicon.svg, apple-touch-icon.png, og-image.jpg
 │   ├── robots.txt, sitemap.xml
 │   ├── som.mp3              # música de fundo (Daniel Micas Jardim da Silva)
-│   └── docs/                # currículo em PDF
+│   └── docs/                # currículo em PDF e diplomas/ (PDF do diploma de cada formação)
 ├── docs/MANUAL-DE-ATUALIZACAO.md  # manual passo a passo para iniciantes
+├── docs/LINKS-DO-GOOGLE-DRIVE.md  # levantamento dos links que podem exigir login e como trocá-los por arquivos do repositório
 ├── tests/
-│   ├── dados.test.mjs            # confere os arquivos de dados (17/5/22/3, capas, links, tags)
+│   ├── dados.test.mjs            # confere os arquivos de dados (17/5/22/3, capas, links, diplomas, tags)
+│   ├── resumo.test.mjs           # confere o resumo do inventário ("Emitir resumo")
 │   ├── piloto-automatico.test.mjs # simula o piloto automático (rota, alvos, desvios, fim)
 │   └── jogo-navegador.e2e.mjs    # joga num Chromium (Playwright); roda no GitHub Actions
 ├── .github/workflows/
@@ -587,12 +612,14 @@ portfolio/
     │   ├── detail.js        # página "Saiba Mais" (montada dos dados) e endereço #/saiba-mais/<id>
     │   ├── pins.js          # janelas presas no chão (com o botão "Saiba Mais")
     │   ├── screens.js       # barra, vidas, item, inventário, zerou, game over, fim das vidas, resetar
+    │   ├── resumo.js        # janela do resumo do inventário (botão "Emitir resumo": copiar, baixar, imprimir)
     │   ├── viewer.js        # visualizador em tela cheia para links externos
     │   ├── onboarding.js, guide.js, controls.js, audio.js, matrix.js, profile.js, modal.js, effects.js
     └── utils/
         ├── cards.js         # desenha o cartão 3D de cada recorte em canvas (capa, título, tags, resumo)
         ├── covers.js        # localiza as imagens de src/assets/covers
         ├── tagIndex.js      # índice de etiquetas: busca sem acento, OU/E, grupos
+        ├── resumo.js        # monta o resumo do inventário (números, assuntos, texto), sem DOM: testado no Node
         ├── richText.js      # mini-marcação [texto](url) dos textos e proteção contra HTML
         └── textures.js, helpers.js, profileImage.js
 ```
@@ -623,7 +650,7 @@ portfolio/
 - **Fim de rota:** cada rua termina numa placa com uma frase poética.
 - **Cabeçalho:** fundo sólido; o canvas do jogo começa abaixo dele, então os contatos ficam sempre visíveis.
 - **Placas magnéticas:** ao passar perto de uma placa sem virar, a bike é puxada suavemente para a rua que ela indica (não atrapalha o piloto automático).
-- **Inventário:** mostra os recortes conquistados, se o link "saiba mais" foi aberto e o botão **Saiba Mais**. Clicar num recorte leva a bike até ele.
+- **Inventário:** mostra os recortes conquistados, se o link "saiba mais" foi aberto e o botão **Saiba Mais**. Clicar num recorte leva a bike até ele. O botão **Emitir resumo** gera o resumo do que foi conquistado (veja [2.7](#27-resumo-do-inventário-emitir-resumo)).
 - **Game Over:** só ao tentar **fechar ou recarregar a aba** sem 100% do inventário (aviso nativo do navegador; se a pessoa ficar, aparece o Game Over).
 - **Contatos do topo** (LinkedIn, GitHub, e-mail, WhatsApp, currículo, também nas janelas "Zerou", "Contatos" e "Sobre"): abrem **direto** no destino, em nova aba (o e-mail abre o app de e-mail). Isso vem do atributo `data-viewer-skip` em cada `<a>` do `index.html`.
 - **Links dos recortes:** abrem num visualizador em tela cheia dentro do jogo. Sites que proíbem iframe mostram um cartão com "Copiar link". PDFs no celular mostram um cartão com "Abrir PDF" e "Baixar", porque celulares não exibem PDF dentro da página.

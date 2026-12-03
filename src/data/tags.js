@@ -32,7 +32,7 @@ export const TAG_GROUPS = [
       'Games', 'Game educativo', 'Game inteligente', 'Gamificação', 'Acessibilidade', 'WCAG',
       'Música', 'Vídeo', 'Fotografia', 'Arte', 'Animação', 'Impressão 3D', 'Escrita', 'Comunicação', 'Oratória',
       'Currículo', 'Carreira', 'Mulheres na tecnologia', 'Gestão', 'Gestão de projetos', 'Vendas', 'RH',
-      'Informática', 'Computação', 'Sistemas de Informação', 'Arquivo digital', 'Repositório digital',
+      'Informática', 'Computação', 'Sistemas de Informação', 'Análise de sistemas', 'TCC', 'Jornal universitário', 'Arquivo digital', 'Repositório digital',
     ],
   },
   {
@@ -51,7 +51,7 @@ export const TAG_GROUPS = [
     label: 'Ferramentas',
     tags: [
       'Figma', 'Figma for VS Code', 'VS Code', 'GitHub Pages', 'HTML', 'HTML/CSS', 'CSS', 'SCSS', 'JavaScript', 'Three.js', 'Vite', 'GSAP', 'cannon-es',
-      'Claude', 'ChatGPT', 'Canva', 'Gamma', 'Hedra', 'Udio', 'Flash', 'Unity', 'Inkscape', 'CorelDraw', 'Photoshop', 'Illustrator',
+      'Claude', 'ChatGPT', 'Canva', 'Gamma', 'Hedra', 'Udio', 'Flash', 'Visual Basic', 'Unity', 'Inkscape', 'CorelDraw', 'Photoshop', 'Illustrator',
       'Azure AI Foundry', 'Python', 'TensorFlow', 'Keras', 'Pandas', 'NumPy', 'Scikit-learn', 'Colaboratory', 'Jupyter Notebook',
     ],
   },

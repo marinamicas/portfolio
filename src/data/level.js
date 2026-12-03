@@ -488,10 +488,18 @@ export const INTRO = {
    O arquivo fica em public/ (copiado para a raiz do site publicado).
    Navegadores bloqueiam som automático até o primeiro toque/clique: nesse caso a
    música começa no primeiro gesto do visitante (por exemplo, o botão "Começar").
+
+   Volume "ambiente": o arquivo public/som.mp3 foi tratado (ffmpeg) para ficar ~10 dB mais baixo que
+   o original (de -8,3 para -18,3 LUFS, mais ou menos metade do volume percebido) e soar como música de
+   fundo, que não cobre a leitura. Além disso, `volume` abaixo é o controle do jogo: 0.30 = ambiente;
+   0.15 = quase sussurro; 0.50 = mais presente. O tratamento também tirou o sub-grave abaixo de ~35 Hz e
+   os chiados de codificação acima de ~12 kHz (ruídos que alto-falantes pequenos distorcem), cortou o
+   silêncio do começo e do fim do arquivo (para a música repetir sem "buraco") e guardou o título e o autor
+   no arquivo. O arquivo original continua no histórico do Git (commits antigos), se um dia quiser voltar.
    ========================================================================== */
 export const AUDIO = {
   file: 'som.mp3', // arquivo dentro de public/
-  volume: 0.30, // 0 a 1
+  volume: 0.30, // 0 a 1 (volume do jogo, em cima do volume já reduzido do arquivo)
   credit: 'Murasaki - música instrumental de Daniel Micas Jardim da Silva', // autor da música (aparece no botão de som)
 }
 
