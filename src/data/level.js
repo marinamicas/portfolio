@@ -1,11 +1,16 @@
 /* ==========================================================================
-   LEVEL DESIGN — todo o conteúdo editável do portfólio fica neste arquivo.
+   LEVEL DESIGN — configuração do mundo do jogo (as experiências ficam em arquivos próprios).
 
-   É o arquivo que você vai abrir com mais frequência. Aqui ficam:
+   Onde ficam os DADOS do portfólio:
+   - src/data/experiencias.js → os 44 recortes das 3 ruas de Experiências (um por slide do PDF)
+   - src/data/formacoes.js    → os recortes da rua Formações
+   - src/data/tags.js         → grupos das etiquetas da busca por tags
+
+   E aqui, neste arquivo, ficam:
    - PALETTE     → cores do mundo 3D (as cores das janelas/HUD ficam em styles/main.css)
    - TEXTS       → todos os textos longos (apresentação, zerou, game over, easter egg da bike…)
    - GROUPS      → categorias dos recortes (rótulo e cor do recorte provisório)
-   - ITEMS       → ★ os recortes colecionáveis (os "objetos do jogo"): posição, imagem, texto, links
+   - STREETS/ITEMS → ★ as ruas e os recortes colecionáveis, montados a partir dos arquivos acima
    - ROADS/SIGNS → ruas e placas magnéticas
    - CHECKPOINTS → pontos de chegada do botão Rebobinar
    - BOUNDS      → limites do mapa
@@ -26,9 +31,13 @@
    A bike nasce em (0, 0) olhando para -Z, ou seja, "para o fundo" do mapa.
    Valores de z mais negativos ficam mais longe do início.
 
-   Este arquivo NÃO tem lógica: só dados. Quem usa esses dados são os módulos de
-   src/world (cenário, bike, recortes), src/ui (janelas) e src/main.js (orquestra).
+   Este arquivo quase não tem lógica: o que há (ordenar os recortes e medir as ruas) só
+   transforma os dados dos arquivos acima. Quem usa isso são os módulos de src/world
+   (cenário, bike, recortes), src/ui (janelas) e src/main.js (orquestra).
    ========================================================================== */
+
+import { EXPERIENCES } from './experiencias.js'
+import { FORMATIONS } from './formacoes.js'
 
 /**
  * Cores do mundo 3D. São códigos hexadecimais (#RRGGBB).
@@ -77,153 +86,203 @@ export const TEXTS = {
 
 /**
  * Categorias dos recortes. A chave (ex.: 'design') é usada no campo `group` de cada item.
- * - label: texto mostrado na janela, no inventário e na janela presa no chão
- * - color: cor do miolo do recorte provisório (enquanto a imagem real não existe)
- * Para criar uma categoria nova, acrescente uma linha aqui e use a chave nos itens.
+ * - label: texto mostrado na janela, no inventário, na janela presa no chão e na busca por tags
+ * - color: cor do miolo do recorte provisório (enquanto o desenho do cartão não está pronto)
+ * Para criar uma categoria nova, acrescente uma linha aqui e uma rua em STREETS (logo abaixo).
  */
 export const GROUPS = {
   intro: { label: 'Apresentação', color: PALETTE.purple },
   desenvolvimento: { label: 'Experiências · Desenvolvimento', color: '#2b1a4a' },
-  design: { label: 'Experiências · Design', color: PALETTE.purple },
-  diversidade: { label: 'Experiências · Diversidade', color: PALETTE.violet },
+  design: { label: 'Experiências · UX/UI Design', color: PALETTE.purple },
+  diversos: { label: 'Experiências · Diversos', color: PALETTE.violet },
   formacoes: { label: 'Formações', color: PALETTE.ink },
 }
 
-/*
-  Cada item é um recorte colecionável (totem). A função `item()` abaixo monta o
-  objeto completo a partir dos valores obrigatórios + um objeto de opções extras.
+/* ==========================================================================
+   RUAS E RECORTES
 
-  Estrutura final de um item (o que os outros módulos recebem):
-  {
-    id: 'dev-1',                 // único, sem espaços/acentos; usado pelo inventário e pelo sessionStorage
-    group: 'desenvolvimento',    // uma das chaves de GROUPS
-    title: 'Projeto Dev 1',      // título na janela, inventário e recorte provisório
-    subtitle: 'Desenvolvimento', // só no recorte provisório
-    position: [x, z],            // posição no chão (metros)
-    size: [largura, altura],     // metros; com imagem real a largura segue a proporção da imagem
-    image: 'pasta/arquivo.webp', // dentro de src/assets/cutouts/; null ou inexistente = recorte provisório
-    body: 'texto…',              // texto da janela e da janela presa no chão
-    links: [{ label, url }],     // botões "saiba mais"; [] para nenhum
-    card: 'profile',             // (opcional) em vez de imagem, desenha um cartão com a foto de perfil (só a intro usa)
-    opens: 'profile',            // (opcional) ao atropelar abre a janela "Sobre a Marina" em vez da janela padrão
-    reveal: true,                // (opcional, legado) mostra o texto em 3D no lugar de abrir janela (nenhum item usa hoje)
-  }
-*/
-const item = (id, group, title, subtitle, x, z, extra = {}) => ({
-  id,
-  group,
-  title,
-  subtitle,
-  position: [x, z],
-  size: [3, 4], // padrão: 3 m de largura por 4 m de altura
-  image: null,
-  body: `Descreva aqui "${title}": contexto, período, desafios e resultados.`,
-  links: [{ label: 'Saiba mais', url: 'https://example.com' }],
-  ...extra, // qualquer chave passada em `extra` sobrescreve os padrões acima
-})
-
-/*
-  Recortes em formato de CARTÃO (imagens das Experiências, 285 px de largura e alturas diferentes).
-  Todos ficam com a mesma largura no mundo (CARD_WIDTH metros); a altura acompanha a altura da imagem,
-  então nenhum cartão fica esticado nem com o texto miúdo.
-  - CARD_WIDTH: largura de todos os cartões em metros. Aumente para cartões maiores (mais legíveis de longe).
-  - CARD_IMAGE_WIDTH: largura das imagens dos cartões, em pixels (todas foram exportadas com 285 px).
-  Uso: size: cardSize(altura da imagem em pixels). Ex.: imagem de 285×563 → cardSize(563).
-  Observação: o jogo já recalcula a largura pela proporção real da imagem ao carregar; cardSize
-  define a ALTURA certa para que essa largura final dê CARD_WIDTH.
-*/
-const CARD_WIDTH = 2.4
-const CARD_IMAGE_WIDTH = 285
-const cardSize = (imageHeightPx) => [CARD_WIDTH, (CARD_WIDTH * imageHeightPx) / CARD_IMAGE_WIDTH]
+   Os recortes NÃO são mais escritos à mão aqui: eles vêm dos arquivos de dados
+   (src/data/experiencias.js e src/data/formacoes.js) e o jogo os distribui sozinho
+   pelas ruas, do mais antigo (perto da entrada) ao mais novo (no fim da rua).
+   Para mudar o espaçamento ou a posição de uma rua, mexa em STREETS.
+   ========================================================================== */
 
 /**
- * ★ Lista de recortes (objetos do jogo). Para adicionar um, copie uma linha e mude
- * id, grupo, textos e posição. O inventário, a porcentagem e o "zerou" se ajustam sozinhos.
- * Ruas: x = -46 (Desenvolvimento), -30 (Design), -14 (Diversidade), 30 (Formações); z de -78 a -165.
+ * Tamanho e proporção dos cartões 3D das experiências e formações (todos iguais).
+ * - width:  largura no mundo, em metros (aumente para cartões maiores e mais legíveis de longe)
+ * - unitW/unitH: proporção do desenho (utils/cards.js desenha o cartão numa grade de 285 × 540 unidades)
+ */
+export const CARD = { width: 2.4, unitW: 285, unitH: 540 }
+/** [largura, altura] em metros dos cartões das ruas. */
+const CARD_SIZE = [CARD.width, (CARD.width * CARD.unitH) / CARD.unitW]
+/** Cartão do primeiro recorte ("Sobre", com a foto de perfil): canvas 570 × 1200, mais alto que os outros. */
+const PROFILE_CARD_SIZE = [CARD.width, (CARD.width * 600) / 285]
+
+/**
+ * Cada rua: x (posição lateral), startZ (onde fica o 1º recorte) e step (metros entre dois recortes).
+ * O comprimento da rua se ajusta sozinho à quantidade de recortes do grupo.
+ * Para a bike chegar antes ao fim de uma rua, diminua o `step`.
+ */
+export const STREETS = {
+  desenvolvimento: { x: -46, startZ: -96, step: 18, label: 'Desenvolvimento' },
+  design: { x: -30, startZ: -96, step: 18, label: 'UX/UI Design' },
+  diversos: { x: -14, startZ: -96, step: 18, label: 'Diversos' },
+  formacoes: { x: 30, startZ: -84, step: 24, label: 'Formações' },
+}
+/** Metros de rua livre depois do último recorte (onde fica a placa de fim de rota). */
+const STREET_TAIL = 30
+
+/**
+ * Cria o texto curto do cartão a partir do 1º parágrafo: tira os links [texto](url) e corta em
+ * ~150 caracteres sem quebrar palavra. Usado só quando a experiência não tem `summary`.
+ * @param {string} text parágrafo (pode ter links no formato [texto](url))
+ * @returns {string}
+ */
+function makeSummary(text = '') {
+  const plain = text.replace(/\[([^\]]+)\]\([^)\s]+\)/g, '$1')
+  if (plain.length <= 150) return plain
+  return `${plain.slice(0, 150).replace(/\s+\S*$/, '')}…`
+}
+
+/**
+ * Converte uma experiência/formação dos arquivos de dados no "item" que o jogo usa e o posiciona na rua.
+ * Estrutura final de um item (o que os outros módulos recebem):
+ * {
+ *   id, group, kind,          // kind: 'experiencia' | 'formacao' | 'intro'
+ *   title, short, date,       // short = título do cartão 3D; date = texto da data
+ *   subtitle,                 // (igual à data) usado pelo recorte provisório e pelo inventário
+ *   tags: [..],               // etiquetas da busca por tags
+ *   cover, emblem,            // imagem de capa (src/assets/covers) ou texto do emblema desenhado
+ *   body,                     // texto curto: cartão, janela e janela presa no chão
+ *   paragraphs: [..],         // texto completo da página "Saiba Mais" ([texto](url) vira link)
+ *   links: [{label,url}],     // botões do slide, na página "Saiba Mais"
+ *   related: [ids],           // atalhos para outras experiências
+ *   position: [x, z], size: [largura, altura],
+ * }
+ * @param {object} e registro de EXPERIENCES ou FORMATIONS
+ * @param {'experiencia'|'formacao'} kind tipo do registro
+ * @param {number} index posição (0, 1, 2…) dentro da rua
+ */
+function toItem(e, kind, index) {
+  const street = STREETS[e.group]
+  return {
+    id: e.id,
+    group: e.group,
+    kind,
+    slide: e.slide ?? null,
+    title: e.title,
+    short: e.short ?? e.title,
+    date: e.date,
+    subtitle: e.date,
+    institution: e.institution ?? null,
+    tags: e.tags ?? [],
+    cover: e.cover ?? null,
+    emblem: e.emblem ?? null,
+    body: e.summary ?? makeSummary(e.paragraphs?.[0]),
+    paragraphs: e.paragraphs ?? [],
+    links: e.links ?? [],
+    related: e.related ?? [],
+    position: [street.x, street.startZ - index * street.step],
+    size: CARD_SIZE,
+  }
+}
+
+/** Ordena do mais antigo para o mais novo (campo `sort`); datas iguais seguem o slide de número maior primeiro. */
+const chronological = (a, b) => a.sort.localeCompare(b.sort) || (b.slide ?? 0) - (a.slide ?? 0)
+
+/**
+ * Monta os itens de uma rua: filtra o grupo, ordena por data e posiciona.
+ * @param {object[]} list registros dos arquivos de dados
+ * @param {string} group chave do grupo (ex.: 'design')
+ * @param {'experiencia'|'formacao'} kind
+ */
+const streetItems = (list, group, kind) =>
+  list
+    .filter((e) => e.group === group)
+    .sort(chronological)
+    .map((e, i) => toItem(e, kind, i))
+
+/**
+ * ★ Lista de recortes (objetos do jogo). Para adicionar, editar ou remover recortes das ruas,
+ * mexa nos arquivos de dados (src/data/experiencias.js e formacoes.js): o inventário, a porcentagem,
+ * a busca por tags, o tamanho das ruas e o "zerou" se ajustam sozinhos.
+ * Ruas (x): -46 Desenvolvimento, -30 UX/UI Design, -14 Diversos, 30 Formações.
  */
 export const ITEMS = [
   // FASE 1 — apresentação (na rua de entrada, antes da bifurcação).
-  // Cartão desenhado pelo jogo com a foto de perfil (mesmo visual dos cartões das Experiências).
-  // Ao ser atropelado abre a janela "Sobre a Marina"; depois a janela fica presa no chão como os outros.
-  item('intro', 'intro', 'Marina Micas Jardim', 'Sobre', 0, -16, {
-    card: 'profile',
-    opens: 'profile',
-    size: cardSize(600),
+  // Cartão desenhado pelo jogo com a foto de perfil. Ao ser atropelado abre a janela "Sobre a Marina";
+  // depois a janela fica presa no chão como os outros.
+  {
+    id: 'intro',
+    group: 'intro',
+    kind: 'intro',
+    title: 'Marina Micas Jardim',
+    short: 'Marina Micas Jardim',
+    subtitle: 'Sobre',
+    date: '',
+    tags: [],
+    cover: null,
+    emblem: null,
+    position: [0, -16],
+    size: PROFILE_CARD_SIZE,
+    card: 'profile', // desenha o cartão com a foto de perfil (só este recorte usa)
+    opens: 'profile', // ao atropelar abre a janela "Sobre a Marina" em vez da janela padrão
     body: TEXTS.intro,
+    paragraphs: [],
+    related: [],
     links: [{ label: 'Ver currículo', url: './docs/curriculo-marina-micas.pdf' }],
-  }),
-
-  // FASE 2 — Experiências › Desenvolvimento (ordem cronológica: o mais antigo aparece primeiro na rua)
-  item('dev-1', 'desenvolvimento', 'Redes Neurais FFNN', '2022', -46, -100, {
-    image: 'experiencias/desenvolvimento/desenvolvimento - Redes Neurais FFNN.png',
-    size: cardSize(773),
-    body: 'Trabalho de Conclusão de Curso da pós da PUC Minas Virtual para ser especialista em Inteligência Artificial e Aprendizagem de Máquina (2022). Ferramentas e temas: Feed-forward Neural Network, Machine Learning, Python, TensorFlow, Keras, Scikit-learn, Pandas, NumPy, Jupyter Notebook, Colaboratory, HTML, CSS, GitHub Pages e VS Code.',
-  }),
-  item('dev-2', 'desenvolvimento', 'Triplo brilho', '2023', -46, -128, {
-    image: 'experiencias/desenvolvimento/desenvolvimento - Triplo brilho.png',
-    size: cardSize(563),
-    body: 'Fiz um projeto chamado Triplo Brilho, que explora o terceiro diamante do tão conhecido duplo diamante em nossos processos de design (2023). Ferramentas e temas: Triplo diamante, Figma for VS Code, HTML, CSS, JavaScript, GitHub Pages e web design.',
-  }),
-  // Experiências › Design
-  item('design-1', 'design', 'Equipe UX/UI Design', '2024', -30, -100, {
-    image: 'experiencias/design/design - equipe UX UI Design.png',
-    size: cardSize(605),
-    body: 'Realizei uma pesquisa com 4 categorias de resumos teóricos para ter um fundamento na estruturação de uma equipe de UX/UI design (2024). Temas: estrutura de equipe, Experiência da Marca (BX), Experiência do Cliente (CX), maturidade UX e profissões de UX/UI design.',
-  }),
-  item('design-2', 'design', 'Minha marca', '2024', -30, -128, {
-    image: 'experiencias/design/design - Minha marca.png',
-    size: cardSize(479),
-    body: 'A ideia da marca veio da tulipa por conta de ser uma flor que é única em cada caule, retratando assim a singularidade do ser humano (2024). Ferramentas e temas: Figma, logo, psicologia da cor, rebranding e tipografia.',
-  }),
-  // Experiências › Diversidade
-  item('div-1', 'diversidade', 'Jogo das Diagonais', '2018', -14, -100, {
-    image: 'experiencias/diversidade/diversidade - Jogo das Diagonais.png',
-    size: cardSize(731),
-    body: 'Proponho um modelo de aprendizado lúdico com games inteligentes usando conteúdos reais em várias áreas, conectando teorias e conceitos (2018). Temas: aprendizagem metacognitiva, artigo científico, cognição, design interativo, game educativo, game inteligente, mapa mental, protótipo analógico e tridimensão da aprendizagem.',
-  }),
-  item('div-2', 'diversidade', 'Ícones Inteligentes', '2018', -14, -128, {
-    image: 'experiencias/diversidade/diversidade - Ícones Inteligentes.png',
-    size: cardSize(563),
-    body: 'Destaco a importância de criar uma exibição para ícones inteligentes dos nossos arquivos digitais, organizando e centralizando a aprendizagem (2018). Temas: arquivo digital, artigo científico, cognição, ícone inteligente, mapa mental e repositório digital.',
-  }),
-
-  // FASE 2 — Formações (rua única)
-  item('edu-1', 'formacoes', 'Formação 1', 'Informática', 30, -84, { image: 'formacoes/edu-1.webp' }),
-  item('edu-2', 'formacoes', 'Formação 2', 'Dados', 30, -108, { image: 'formacoes/edu-2.webp' }),
-  item('edu-3', 'formacoes', 'Formação 3', 'Design', 30, -132, { image: 'formacoes/edu-3.webp' }),
+  },
+  // FASE 2 — Experiências (3 ruas, a partir da encruzilhada) e Formações (rua à direita)
+  ...streetItems(EXPERIENCES, 'desenvolvimento', 'experiencia'),
+  ...streetItems(EXPERIENCES, 'design', 'experiencia'),
+  ...streetItems(EXPERIENCES, 'diversos', 'experiencia'),
+  ...streetItems(FORMATIONS, 'formacoes', 'formacao'),
 ]
+
+/** Itens de uma rua, na ordem em que aparecem (do início ao fim da rua). */
+export const itemsOfStreet = (group) => ITEMS.filter((it) => it.group === group)
+
+/**
+ * z onde cada rua termina: último recorte + STREET_TAIL metros.
+ * Ex.: { desenvolvimento: -198, design: -414, diversos: -504, formacoes: -165 }
+ */
+export const STREET_END = Object.fromEntries(
+  Object.entries(STREETS).map(([key, s]) => [key, s.startZ - s.step * (Math.max(1, itemsOfStreet(key).length) - 1) - STREET_TAIL]),
+)
+/** z do fim da rua mais longa: o horizonte, os limites e a floresta se ajustam a ele. */
+const MAP_END_Z = Math.min(...Object.values(STREET_END))
 
 /** Largura das ruas, em metros. Afeta o desenho da rua e o lado onde a janela presa no chão fica. */
 export const ROAD_WIDTH = 7
 
 /**
  * Ruas: cada linha é um segmento reto [[x1, z1], [x2, z2]].
- * O cenário desenha um plano por segmento; as funções nearRoad() (helpers.js)
- * usam esta lista para não colocar enfeites/prismas em cima da rua.
- * Se mover uma rua, mova também os ITEMS e SIGNS dela.
+ * O cenário desenha um plano por segmento; as funções nearRoad() (helpers.js) e o traçado
+ * de rotas (core/route.js) usam esta lista. As pontas finais acompanham STREET_END.
+ * Se mover uma rua, mova também a entrada dela em STREETS e as SIGNS dela.
  */
 export const ROADS = [
   [[0, 8], [0, -34]], // início → bifurcação
   [[0, -34], [-30, -62]], // rua Experiências
-  [[-30, -62], [-46, -78]], [[-46, -78], [-46, -165]], // Desenvolvimento
-  [[-30, -62], [-30, -165]], // Design
-  [[-30, -62], [-14, -78]], [[-14, -78], [-14, -165]], // Diversidade
-  [[0, -34], [30, -62]], [[30, -62], [30, -165]], // rua Formações
+  [[-30, -62], [-46, -78]], [[-46, -78], [-46, STREET_END.desenvolvimento]], // Desenvolvimento
+  [[-30, -62], [-30, STREET_END.design]], // UX/UI Design
+  [[-30, -62], [-14, -78]], [[-14, -78], [-14, STREET_END.diversos]], // Diversos
+  [[0, -34], [30, -62]], [[30, -62], [30, STREET_END.formacoes]], // rua Formações
 ]
 
 /**
  * Placas magnéticas: ao passar perto sem virar, a bike é puxada suavemente para `pull`.
- * - label: texto do recorte provisório (se a imagem não existir)
+ * - label: texto do recorte provisório (a placa é desenhada pelo jogo; se existir a imagem, ela vale)
  * - x, z:  posição do poste
- * - image: recorte dentro de src/assets/cutouts/
+ * - image: recorte opcional dentro de src/assets/cutouts/ (null = placa desenhada pelo jogo)
  * - pull:  [x, z] do ponto para onde a placa "puxa" a bike (normalmente o começo da rua)
  */
 export const SIGNS = [
   { label: '← Experiências', x: -3, z: -46, image: 'signs/experiencias.webp', pull: [-14, -47] },
   { label: 'Formações →', x: 3, z: -46, image: 'signs/formacoes.webp', pull: [14, -47] },
-  { label: 'Desenvolvimento', x: -51, z: -84, image: 'signs/desenvolvimento.webp', pull: [-46, -86] },
-  { label: 'Design', x: -35, z: -84, image: 'signs/design.webp', pull: [-30, -86] },
-  { label: 'Diversidade', x: -19, z: -84, image: 'signs/diversidade.webp', pull: [-14, -86] },
+  { label: STREETS.desenvolvimento.label, x: -51, z: -84, image: 'signs/desenvolvimento.webp', pull: [-46, -86] },
+  { label: STREETS.design.label, x: -35, z: -84, image: 'signs/design.webp', pull: [-30, -86] },
+  { label: STREETS.diversos.label, x: -19, z: -84, image: 'signs/diversos.webp', pull: [-14, -86] },
 ]
 
 /**
@@ -235,8 +294,8 @@ export const CHECKPOINTS = {
   fork: { x: 0, z: -30, heading: 0 }, // logo antes da bifurcação das placas
 }
 
-/** Limites do mapa em metros: a bike e a câmera (pan) não passam daqui. */
-export const BOUNDS = { minX: -110, maxX: 110, minZ: -195, maxZ: 30 }
+/** Limites do mapa em metros: a bike e a câmera não passam daqui (acompanham a rua mais longa). */
+export const BOUNDS = { minX: -110, maxX: 110, minZ: MAP_END_Z - 30, maxZ: 30 }
 
 /**
  * Enquadramento padrão da câmera, em relação à bike:
@@ -262,14 +321,33 @@ export const ZONES = [
     id: 'crossroad',
     test: (p) => Math.hypot(p.x + 30, p.z + 72) < 15, // círculo de 15 m ao redor de (-30, -72)
     view: { offset: { x: 0, y: 24, z: 22 }, look: { x: 0, y: 0, z: -10 } },
-    message: 'Encruzilhada: Desenvolvimento, Design ou Diversidade?',
+    message: `Encruzilhada: ${STREETS.desenvolvimento.label}, ${STREETS.design.label} ou ${STREETS.diversos.label}?`,
   },
   {
     id: 'horizon',
-    test: (p) => p.z < -150, // fim das ruas: câmera baixa olhando para o horizonte
+    // fim de cada rua (últimos 25 m): câmera baixa olhando para o horizonte
+    test: (p) => Object.entries(STREETS).some(([key, s]) => Math.abs(p.x - s.x) < 12 && p.z < STREET_END[key] + 25),
     view: { offset: { x: 0, y: 6, z: 20 }, look: { x: 0, y: 7, z: -40 } },
   },
 ]
+
+
+/* ==========================================================================
+   PILOTO AUTOMÁTICO E ROTA DA BUSCA POR TAGS (src/core/route.js e src/world/autopilot.js)
+   ----------------------------------------------------------------------------
+   Ao escolher tags, o jogo traça uma rota pelas ruas passando por cima de todos os recortes
+   ligados a elas. No piloto automático a bike percorre essa rota sozinha, usando os mesmos
+   controles do teclado (velocidade, curva e arrancada vêm de BIKE, logo abaixo).
+   ========================================================================== */
+export const AUTOPILOT = {
+  cruiseSpeed: 13, // m/s em reta (BIKE.maxSpeed = 10; acima disso a bike liga o turbo sozinha)
+  turnSpeedFactor: 0.8, // quão perto do limite físico de curva a bike vai (menor = curvas mais lentas e seguras)
+  lookahead: [3.5, 7], // m: distância do ponto que a bike "persegue" à frente na rota [mín, máx]
+  detour: 2.8, // m: quanto a bike desvia para o lado para contornar um recorte NÃO escolhido na rua
+  returnLane: 2.0, // m: no caminho de volta a bike anda deslocada para a direita (como numa mão dupla); é também o raio do retorno em "U"
+  overshoot: 14, // m: quanto a bike segue depois do último recorte de um ramo antes de voltar ou parar
+  cornerRadius: 12, // m: suavização das esquinas da rota (maior = curvas mais abertas)
+}
 
 /* ==========================================================================
    BIKE 3D — direção, velocidade e precisão (src/world/bike.js)
@@ -320,26 +398,30 @@ export const HORIZON_NEON = {
 
 /* ==========================================================================
    PLACAS DE FIM DE ROTA (uma no fim de cada rua)
-   - x, z: posição (metros). As ruas terminam em z = -165.
+   - x, z: posição (metros). Ficam 5 m antes do fim da rua (STREET_END).
    - route: nome da rota (aparece em destaque na placa)
    - text:  frase poética da placa
    ========================================================================== */
 export const END_SIGNS = [
-  { route: 'Desenvolvimento', x: -46, z: -160, text: 'Aqui termina o código, mas não a curiosidade: cada linha escrita é ponte para a próxima pergunta.' },
-  { route: 'Design', x: -30, z: -160, text: 'Toda forma bonita nasceu de alguém que parou para escutar. Fim da rota, começo do olhar.' },
-  { route: 'Diversidade', x: -14, z: -160, text: 'Como a tulipa, única em cada caule: caminhos diferentes florescem melhor juntos.' },
-  { route: 'Formações', x: 30, z: -160, text: 'O estudo não tem linha de chegada: cada diploma é só uma página virada no caderno da vida.' },
+  { route: STREETS.desenvolvimento.label, x: STREETS.desenvolvimento.x, z: STREET_END.desenvolvimento + 5, text: 'Aqui termina o código, mas não a curiosidade: cada linha escrita é ponte para a próxima pergunta.' },
+  { route: STREETS.design.label, x: STREETS.design.x, z: STREET_END.design + 5, text: 'Toda forma bonita nasceu de alguém que parou para escutar. Fim da rota, começo do olhar.' },
+  { route: STREETS.diversos.label, x: STREETS.diversos.x, z: STREET_END.diversos + 5, text: 'Como a tulipa, única em cada caule: caminhos diferentes florescem melhor juntos.' },
+  { route: STREETS.formacoes.label, x: STREETS.formacoes.x, z: STREET_END.formacoes + 5, text: 'O estudo não tem linha de chegada: cada diploma é só uma página virada no caderno da vida.' },
 ]
 
 /* ==========================================================================
    FLORESTA TRIANGULAR (src/world/forest.js)
    As árvores TÊM colisão: a bike para nelas e perde vida (LIVES.treeDamage).
+   A área e as quantidades acompanham o comprimento do mapa (a rua mais longa), mantendo a
+   mesma densidade do mapa original (230 árvores e 420 flores em 216 m de comprimento).
    ========================================================================== */
+const FOREST_MIN_Z = MAP_END_Z - 25
+const FOREST_LENGTH_RATIO = (26 - FOREST_MIN_Z) / 216 // quantas vezes o mapa ficou maior que o original
 export const FOREST = {
-  trees: 230, // quantidade de árvores (menos = mais leve no celular)
-  flowers: 420, // quantidade de flores (só enfeite, sem colisão)
+  trees: Math.round(230 * FOREST_LENGTH_RATIO * 0.85), // quantidade de árvores (menos = mais leve no celular)
+  flowers: Math.round(420 * FOREST_LENGTH_RATIO * 0.85), // quantidade de flores (só enfeite, sem colisão)
   roadClearance: 5.6, // m: distância mínima do centro da rua até uma árvore (a rua tem ROAD_WIDTH = 7 de largura)
-  area: { minX: -105, maxX: 95, minZ: -190, maxZ: 26 }, // retângulo onde a floresta é plantada
+  area: { minX: -105, maxX: 95, minZ: FOREST_MIN_Z, maxZ: 26 }, // retângulo onde a floresta é plantada
   treeHeight: [3.2, 7.5], // altura das árvores em metros [mín, máx]
   hitRadius: 0.75, // m: raio do tronco para contar a batida
   canopyColors: ['#2f6b4f', '#3f8a5f', '#235443', '#5b9e6a', '#6b2fd6', '#8f5cf7'], // copas: verdes + toques do roxo da marca
@@ -351,20 +433,31 @@ export const FOREST = {
    BICHOS TRIANGULARES (src/world/critters.js)
    - butterflies, birds, rabbits: quantidade (só enfeite)
    - jaguars: cada onça anda de um ponto `from` [x, z] a um ponto `to` e volta, a `speed` m/s.
-     Encostar numa onça tira LIVES.jaguarDamage. Elas cruzam as ruas depois da bifurcação.
+     Encostar numa onça tira LIVES.jaguarDamage. Elas cruzam as ruas entre dois recortes.
+     São geradas pelas ruas: uma onça a cada 4 recortes (a primeira entre o 2º e o 3º), sempre no
+     meio do vão entre dois cartões, para nunca ficarem em cima de um recorte.
    ========================================================================== */
-export const CRITTERS = {
-  butterflies: 26,
-  birds: 12,
-  rabbits: 10,
-  jaguarHitRadius: 1.3, // m
-  jaguars: [
-    { from: [-55, -114], to: [-37, -114], speed: 3.2 }, // cruza a rua Desenvolvimento
-    { from: [-39, -142], to: [-21, -142], speed: 3.6 }, // cruza a rua Design
-    { from: [-23, -114], to: [-5, -114], speed: 3 }, // cruza a rua Diversidade
-    { from: [21, -120], to: [39, -120], speed: 3.4 }, // cruza a rua Formações
-  ],
+const JAGUAR_SPEEDS = [3.2, 3.6, 3, 3.4] // velocidades alternadas (m/s)
+/** Gera as onças que cruzam uma rua: uma a cada 4 recortes, 9 m para cada lado do centro da rua. */
+function jaguarsOf(key) {
+  const s = STREETS[key]
+  const n = itemsOfStreet(key).length
+  const list = []
+  for (let i = 1; i < n - 1; i += 4) {
+    const z = s.startZ - s.step * i - s.step / 2 // meio do vão entre o recorte i e o i + 1
+    list.push({ from: [s.x - 9, z], to: [s.x + 9, z], speed: JAGUAR_SPEEDS[(list.length + key.length) % JAGUAR_SPEEDS.length] })
+  }
+  return list
 }
+
+export const CRITTERS = {
+  butterflies: Math.round(26 * FOREST_LENGTH_RATIO * 0.7),
+  birds: Math.round(12 * FOREST_LENGTH_RATIO * 0.7),
+  rabbits: Math.round(10 * FOREST_LENGTH_RATIO * 0.7),
+  jaguarHitRadius: 1.3, // m
+  jaguars: Object.keys(STREETS).flatMap(jaguarsOf),
+}
+
 
 /* ==========================================================================
    NEVE (src/world/snow.js): os triângulos que flutuavam viraram flocos caindo.

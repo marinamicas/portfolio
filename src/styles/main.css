@@ -329,6 +329,87 @@ body.is-rewinding::after { content: '◀◀ REBOBINANDO'; position: fixed; top: 
   animation: blink .5s steps(2) infinite; pointer-events: none; }
 @keyframes blink { 50% { opacity: 0; } }
 
+/* ---------- Etiquetas (chips) ----------
+   Pílulas de etiqueta, no mesmo visual das pílulas desenhadas nos cartões 3D (utils/cards.js).
+   <button class="chip"> clica (busca, página Saiba Mais); <span class="chip"> só mostra (janela do recorte). */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.chip { border: 2px solid var(--purple); background: transparent; color: var(--purple); font: inherit; font-size: 13px; font-weight: 700;
+  padding: 3px 11px; border-radius: 999px; cursor: pointer; touch-action: manipulation; }
+span.chip { cursor: default; background: #efe8ff; border-color: transparent; }
+.chip small { opacity: .65; font-weight: 600; margin-left: 2px; }
+button.chip:hover, button.chip:focus-visible { background: #efe8ff; }
+.chip[aria-pressed="true"], .chip.on { background: var(--purple); border-color: var(--purple); color: var(--white); }
+/* Texto só para leitores de tela */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- Busca por tags (src/ui/search.js) ---------- */
+.search-card { width: min(700px, 94vw); }
+.search-help { font-size: 14px; opacity: .8; margin-bottom: 12px !important; }
+.search-filter input { width: 100%; padding: 10px 12px; margin-bottom: 10px; font: inherit; border: 2px solid var(--black); background: #fff; color: var(--black); }
+.search-mode { display: flex; gap: 6px; margin-bottom: 10px; }
+.search-mode button { flex: 1; padding: 8px; border: 2px solid var(--black); background: transparent; color: var(--black); font: inherit; font-weight: 800; cursor: pointer; }
+.search-mode button[aria-pressed="true"] { background: var(--black); color: var(--white); }
+.search-selected { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 32px; margin-bottom: 8px; }
+.search-empty { font-size: 13px; opacity: .65; }
+.search-groups { max-height: 32vh; overflow: auto; padding: 0 4px 0 0; border-block: 2px solid var(--lilac); overscroll-behavior: contain; }
+.search-group h3 { margin: 10px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--purple); }
+.search-group .chips { margin-bottom: 4px; }
+.search-summary { margin: 12px 0 8px !important; min-height: 1.2em; font-weight: 700; }
+.search-results { list-style: none; padding: 0; display: grid; gap: 6px; max-height: 22vh; overflow: auto; margin-bottom: 14px; overscroll-behavior: contain; }
+.search-results li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; background: #efe8ff; }
+.search-results li.got { background: #e4f4e8; }
+.search-results small { display: block; opacity: .7; }
+.search-results em { font-size: 12px; opacity: .7; white-space: nowrap; }
+.search-results .btn { padding: 6px 10px; font-size: 13px; white-space: nowrap; }
+/* Botões da busca ficam sempre à vista, no rodapé da janela rolável */
+.search-actions { position: sticky; bottom: -32px; margin: 0 -32px -32px; padding: 14px 32px 22px; background: var(--white); }
+.search-actions .btn:disabled { cursor: not-allowed; }
+
+/* ---------- Barra da rota (dentro do HUD; src/ui/search.js) ---------- */
+.route-bar { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 600px; padding: 6px 10px;
+  background: rgba(13, 11, 16, .88); border: 2px solid var(--lilac); color: var(--white); font-weight: 800; }
+.route-bar .route-text { flex: 1 1 auto; }
+.route-bar .btn { padding: 6px 10px; font-size: 14px; }
+.route-bar .btn:not(.ghost) { background: var(--purple); color: var(--white); }
+.route-bar .btn.ghost { border: 2px solid var(--lilac); }
+.route-bar .btn:hover, .route-bar .btn:focus-visible { background: var(--lilac); color: var(--black); }
+
+/* ---------- Página Saiba Mais (src/ui/detail.js) ----------
+   Cobre a tela (z-index 70, abaixo do visualizador de links, que fica em 80). Duas colunas como o slide:
+   capa à esquerda (fixa ao rolar) e texto à direita; no celular, uma coluna. */
+.detail { position: fixed; inset: 0; z-index: 70; overflow: auto; background: var(--white); color: var(--black);
+  touch-action: pan-y; user-select: text; -webkit-user-select: text; overscroll-behavior: contain; }
+.detail-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 8px 12px;
+  padding-top: max(8px, env(safe-area-inset-top)); background: var(--purple); color: var(--white); }
+.detail-crumb { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; opacity: .9; }
+.detail-back, .detail-copy { flex: none; border: 0; padding: 10px 14px; font: inherit; font-weight: 800; cursor: pointer; background: var(--white); color: var(--black);
+  clip-path: polygon(3% 0, 100% 6%, 97% 100%, 0 92%); touch-action: manipulation; }
+.detail-back:hover, .detail-copy:hover, .detail-back:focus-visible, .detail-copy:focus-visible { background: var(--lilac); }
+.detail-page { display: grid; grid-template-columns: minmax(260px, 5fr) minmax(300px, 6fr); gap: 36px; max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+.detail-media { position: sticky; top: 76px; align-self: start; margin: 0; }
+.detail-media img { display: block; width: 100%; height: auto; border: 3px solid var(--lilac); box-shadow: 10px 10px 0 var(--purple); }
+.detail-emblem { display: grid; place-content: center; aspect-ratio: 4 / 3; padding: 20px; text-align: center; background: var(--ink); color: #fff; border: 3px solid var(--lilac); box-shadow: 10px 10px 0 var(--purple); }
+.detail-emblem strong { font: 900 clamp(32px, 7vw, 58px) / 1 "Arial Black", Impact, sans-serif; text-transform: uppercase; }
+.detail-emblem span { margin-top: 12px; color: var(--lilac); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.detail-text .tag { color: var(--purple); font-weight: 800; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+.detail-text h1 { margin: 4px 0 8px; font-size: clamp(26px, 4vw, 40px); line-height: 1.05; text-transform: uppercase; }
+.detail-meta { margin-bottom: 4px; font-weight: 700; opacity: .75; }
+.detail-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 20px; }
+.detail-body p { margin-bottom: 14px; font-size: 17px; line-height: 1.65; }
+.detail-body a { color: var(--purple); font-weight: 700; }
+.detail-text h2 { margin: 26px 0 10px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--purple); }
+.detail .actions .btn:not(.ghost) { background: var(--purple); color: var(--white); }
+.detail .actions .btn:not(.ghost):hover, .detail .actions .btn:not(.ghost):focus-visible { background: var(--black); }
+.detail-nav { margin-top: 28px; padding-top: 16px; border-top: 2px dashed var(--lilac); }
+@media (max-width: 760px) {
+  .detail-page { grid-template-columns: 1fr; gap: 22px; padding-top: 20px; }
+  .detail-media { position: static; }
+  .detail-copy { display: none; }
+}
+
+/* Inventário: título de cada rua */
+.inventory .group-title { margin-top: 10px; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--purple); }
+
 /* ---------- Celular (telas até 600 px de largura) ---------- */
 @media (max-width: 600px) {
   :root { --pad-size: 58px; }

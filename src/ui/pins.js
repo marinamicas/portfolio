@@ -10,7 +10,8 @@ import { clamp, escapeHTML } from '../utils/helpers.js'
 
    Papel deste arquivo: depois que um recorte é atropelado, deixar uma versão
    pequena da janela dele "presa" no chão, ao lado de onde ele estava, com o
-   botão "Saiba mais" clicável a qualquer momento.
+   botão "Saiba Mais" clicável a qualquer momento. O botão abre a página "Saiba Mais"
+   do recorte (ui/detail.js), montada com todas as informações do slide.
 
    Como é feito: cada pin é HTML de verdade (um <div class="pin"> dentro de uma
    camada fixa .pins que cobre a tela). A cada frame, o ponto 3D do chão onde o
@@ -21,7 +22,7 @@ import { clamp, escapeHTML } from '../utils/helpers.js'
    Depende de: three (projeção), gsap (animações), camera de stage.js,
    markLink de state.js, GROUPS/ROAD_WIDTH de level.js, helpers.
    Quem usa: main.js (showPin ao atropelar e ao recarregar; updatePins a cada
-   frame), timeMachine.js (hidePin ao resetar), screens.js (linksHTML).
+   frame), timeMachine.js (hidePin ao resetar), screens.js (actionsHTML).
    Aparência: bloco "Janelas presas no chão" em src/styles/main.css.
 
    Onde mexer:
@@ -36,25 +37,29 @@ const MAX_DIST = 55
 const FADE_DIST = 40
 
 /**
- * Gera o HTML dos botões "saiba mais" de um item: um <a class="btn"> por link,
- * com data-link-id para o inventário marcar "visitado" ao clicar.
+ * Gera o HTML dos botões de um item.
+ * - Experiências e formações: o botão "Saiba Mais", que abre a página dele (data-detail="<id>";
+ *   o clique é tratado em ui/detail.js). Os links do slide ficam dentro dessa página.
+ * - Primeiro recorte ("Sobre"): continua com os botões próprios dele (ex.: "Ver currículo"),
+ *   com data-link-id para o inventário marcar "visitado" ao clicar.
  * Também é usado por screens.js nas janelas grandes.
  * @param {object} item item de ITEMS (data/level.js)
  * @returns {string} HTML
  */
-export const linksHTML = (item) =>
-  item.links
-    .map((l) => `<a class="btn" href="${encodeURI(l.url)}" data-link-id="${item.id}">${escapeHTML(l.label)} ↗</a>`)
-    .join('')
+export const actionsHTML = (item) =>
+  item.kind === 'intro'
+    ? item.links.map((l) => `<a class="btn" href="${encodeURI(l.url)}" data-link-id="${item.id}">${escapeHTML(l.label)} ↗</a>`).join('')
+    : `<a class="btn" href="#/saiba-mais/${encodeURIComponent(item.id)}" data-detail="${escapeHTML(item.id)}">Saiba Mais</a>`
 
 // Camada fixa que cobre a tela e contém todos os pins (criada uma vez, no carregamento)
 const layer = document.createElement('div')
 layer.className = 'pins'
 document.body.appendChild(layer)
 
-// Clique em qualquer "Saiba mais" de qualquer pin (delegação na camada): marca o link
+// Clique em qualquer botão com link externo de qualquer pin (delegação na camada): marca o link
 // como visitado no progresso. O viewer.js intercepta o mesmo clique (fase de captura)
 // para abrir o link no visualizador em tela cheia; aqui só registramos a visita.
+// (O botão "Saiba Mais" é tratado em ui/detail.js, que também registra a visita.)
 layer.addEventListener('click', (e) => {
   const link = e.target.closest('[data-link-id]')
   if (!link) return
@@ -86,10 +91,10 @@ function createPin(totem) {
   const el = document.createElement('div')
   el.className = 'pin'
   el.innerHTML = `<article class="pin-card">
-      <p class="tag">${GROUPS[item.group].label}</p>
-      <h3>${escapeHTML(item.title)}</h3>
+      <p class="tag">${GROUPS[item.group].label}${item.date ? ` · ${escapeHTML(item.date)}` : ''}</p>
+      <h3>${escapeHTML(item.short)}</h3>
       <p>${escapeHTML(item.body)}</p>
-      <div class="actions">${linksHTML(item)}</div>
+      <div class="actions">${actionsHTML(item)}</div>
     </article>`
   layer.appendChild(el)
   const [x, z] = item.position

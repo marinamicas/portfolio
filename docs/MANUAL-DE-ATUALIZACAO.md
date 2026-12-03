@@ -6,6 +6,8 @@ com o arquivo exato que você vai abrir, o trecho que deve procurar e como confe
 > **Regra de ouro:** altere uma coisa de cada vez, salve, olhe o resultado no navegador
 > e só então passe para a próxima. Se algo quebrar, você sabe exatamente o que foi.
 
+> 🆕 **Atualização:** os recortes de Experiências e Formações agora são **dados** (`src/data/experiencias.js` e `formacoes.js`) e os cartões 3D são **desenhados pelo jogo**: não é mais preciso cadastrar coordenadas nem exportar cartões do Figma. O passo a passo novo está na [seção 5.0](#50--passo-a-passo-completo-inserir-recortes-de-experiências-e-formações); o resumo de como tudo funciona está no [README](../README.md).
+
 ---
 
 ## Sumário
@@ -17,10 +19,11 @@ com o arquivo exato que você vai abrir, o trecho que deve procurar e como confe
 5. [Receitas de alteração](#5-receitas-de-alteração)
    - ★ [5.0 Passo a passo completo: inserir recortes de Experiências e Formações](#50--passo-a-passo-completo-inserir-recortes-de-experiências-e-formações)
    - 5.1 Mudar os textos gerais
-   - 5.2 Editar um recorte existente (título, texto, links)
+   - 5.2 Editar um recorte existente (título, texto, links, tags)
    - 5.3 Adicionar um novo recorte
    - 5.4 Remover um recorte
-   - 5.5 Colocar as imagens reais dos recortes
+   - 5.5 Imagens de capa
+   - 5.5b Busca por tags e piloto automático
    - 5.6 Trocar os contatos do topo e o currículo
    - 5.7 Mudar as cores
    - 5.8 Ajustar a janela presa no chão
@@ -75,7 +78,7 @@ Se aparecerem números de versão (ex.: `v24.1.0`), está tudo certo.
 ## 2. Abrindo e rodando o projeto
 
 1. Abra o **VS Code**.
-2. Vá em **Arquivo → Abrir Pasta…** e escolha a pasta `marina-portfolio`.
+2. Vá em **Arquivo → Abrir Pasta…** e escolha a pasta `portfolio`.
 3. Abra o terminal dentro do VS Code: menu **Terminal → Novo Terminal**.
 4. **Só na primeira vez** (ou quando o `package.json` mudar), instale as dependências:
    ```bash
@@ -110,7 +113,7 @@ __game.bike.body.position  // posição atual da bike (x, y, z)
 ## 3. Entendendo as pastas
 
 ```
-marina-portfolio/
+portfolio/
 ├── index.html              ← estrutura da página + SEO (título, descrição, prévia, favicon)
 ├── public/                 ← arquivos copiados sem alteração
 │   ├── favicon.svg         ← ícone da aba
@@ -120,13 +123,20 @@ marina-portfolio/
 │   ├── som.mp3             ← música de fundo (de Daniel Micas Jardim da Silva)
 │   └── docs/               ← currículo em PDF
 ├── docs/                   ← este manual
+├── tests/                  ← testes automáticos (dados, piloto automático e jogo no navegador)
+├── .github/workflows/      ← publicação (deploy.yml) e verificação automática (verificar-build.yml)
 └── src/
     ├── main.js             ← "maestro": junta tudo, roda o loop do jogo, atropelos, batidas e vidas
-    ├── data/level.js       ← ★ CONTEÚDO E AJUSTES: textos, recortes, ruas, placas, bike, vidas, floresta, bichos, som…
+    ├── data/
+    │   ├── experiencias.js ← ★ as 44 Experiências (texto, links, tags, capa)
+    │   ├── formacoes.js    ← ★ as 3 Formações
+    │   ├── tags.js         ← ★ grupos da janela "Buscar tags"
+    │   └── level.js        ← ajustes: ruas, cartões, placas, piloto automático, bike, vidas, floresta, bichos, som…
     ├── styles/main.css     ← aparência do cabeçalho, botões, janelas, controles na tela, rebobinar
     ├── assets/
     │   ├── images/         ← ★ FOTO DE PERFIL (profile.jpeg)
-    │   ├── cutouts/        ← ★ IMAGENS dos recortes (experiências, formações, placas)
+    │   ├── covers/         ← ★ CAPAS dos recortes (a imagem da esquerda de cada slide)
+    │   ├── cutouts/        ← imagens de placas, avatar, horizonte e decoração
     │   └── ui/icons/       ← ícones do topo (LinkedIn, GitHub, e-mail…)
     ├── core/
     │   ├── state.js        ← inventário e vidas salvos na aba do navegador
@@ -137,10 +147,12 @@ marina-portfolio/
     │   ├── device.js       ← descobre se o visitante usa dedo (celular) ou mouse (PC)
     │   ├── invalidGestures.js ← percebe gestos que o site não suporta
     │   ├── physics.js      ← física (gravidade, colisões)
+    │   ├── route.js        ← planejador da rota do piloto automático (sem 3D)
     │   ├── visitors.js     ← contador de visitantes
     │   └── stage.js        ← cena 3D, luzes, câmera e a área do canvas (abaixo do cabeçalho)
     ├── world/
-    │   ├── totems.js       ← os recortes colecionáveis e a explosão em papel
+    │   ├── totems.js       ← os cartões colecionáveis (textura sob demanda) e a explosão em papel
+    │   ├── autopilot.js    ← piloto automático: linha neon da rota, marcadores e direção da bike
     │   ├── bike.js         ← a bike 3D (modelo, velocidade, curvas, arraste, placas magnéticas)
     │   ├── intro.js        ← abertura: triângulo neon e bike saindo da terra
     │   ├── forest.js       ← árvores (com colisão) e flores triangulares
@@ -156,17 +168,19 @@ marina-portfolio/
     │   ├── profile.js      ← foto de perfil: miniatura, foto no céu e janela "Sobre a Marina"
     │   ├── screens.js      ← cabeçalho (barra e vidas) e janelas: item, inventário, zerou, game over, fim das vidas, resetar
     │   ├── viewer.js       ← visualizador em tela cheia para os links "Saiba mais"
-    │   ├── pins.js         ← janelas presas no chão depois que o recorte é destruído
+    │   ├── pins.js         ← janelas presas no chão depois que o recorte é destruído (com o "Saiba Mais")
+    │   ├── detail.js       ← página "Saiba Mais" montada dos dados (#/saiba-mais/<id>)
+    │   ├── search.js       ← janela "Buscar tags" e barra da rota
     │   ├── guide.js        ← instruções de jogo (celular x PC, botões x arrastar) e guia de gestos
     │   ├── modal.js        ← a janela flutuante (abrir/fechar)
     │   └── effects.js      ← avisos (toast), papeizinhos e clarão vermelho de dano
-    └── utils/              ← funções auxiliares, texturas e localização da foto de perfil
+    └── utils/              ← cards.js (desenha o cartão 3D), covers.js, tagIndex.js, richText.js, texturas e helpers
 ```
 
 **Na maioria das vezes você só vai mexer em 4 lugares:**
 
-1. `src/data/level.js` → conteúdo e ajustes do jogo (textos, recortes, links, bike, vidas, floresta, som).
-2. `src/assets/cutouts/` e `src/assets/images/` → imagens.
+1. `src/data/experiencias.js` e `src/data/formacoes.js` → os recortes (texto, links, tags); `src/data/level.js` → ajustes do jogo (textos gerais, ruas, bike, vidas, floresta, som).
+2. `src/assets/covers/` e `src/assets/images/` → imagens (capas dos recortes e foto de perfil).
 3. `index.html` → contatos do topo e textos de SEO.
 4. `public/` → favicon, prévia de compartilhamento e currículo.
 
@@ -183,8 +197,13 @@ Entender as regras ajuda a saber onde mexer:
 0. **Abertura**: ao carregar a página, um triângulo neon é desenhado no chão e a bike sai da terra de dentro
    dele. Em seguida aparece a **janela de instruções**, adaptada ao aparelho (celular ou computador) e ao modo
    de controle, com um botão grande **"Ver o currículo agora"** para quem não quer jogar.
-1. **Atropelar um recorte**: a bike precisa estar em movimento. O recorte explode em pedaços de papel,
-   entra no **inventário**, **devolve 1 vida** e abre uma janela com o texto e o botão **"Saiba mais"**.
+1. **Atropelar um recorte**: a bike precisa estar em movimento. O cartão (desenhado pelo jogo a partir dos dados) explode em
+   pedaços de papel, entra no **inventário**, **devolve 1 vida** e abre uma janela com o resumo. Depois da explosão o botão
+   **"Saiba Mais"** abre a **página completa** do recorte (capa, título, data, tags, texto e links), com endereço próprio
+   `#/saiba-mais/<id>`.
+1b. **Busca por tags e piloto automático**: o botão **Buscar tags** do topo lista as etiquetas dos recortes; ao escolher
+   algumas, o jogo traça uma linha neon no chão até os recortes encontrados e, com o **piloto automático**, a bike vai
+   sozinha explodindo todos eles (e só eles). Qualquer comando manual devolve o controle.
    O primeiro recorte ("Marina Micas Jardim") abre a janela **"Sobre a Marina"**.
 2. **Janela presa no chão**: depois da explosão, uma versão pequena da janela fica fixa no chão, ao lado
    de onde o recorte estava. O link "Saiba mais" dela pode ser clicado a qualquer momento.
@@ -238,224 +257,101 @@ Entender as regras ajuda a saber onde mexer:
 
 ### 5.0 ★ Passo a passo completo: inserir recortes de Experiências e Formações
 
-Esta é a tarefa mais frequente do portfólio. Você só precisa de **dois arquivos**:
+Esta é a tarefa mais frequente do portfólio. Desde a atualização gamificada, você só precisa de **três lugares** (e nunca de coordenadas):
 
 | O quê | Onde |
 |---|---|
-| A **imagem** do recorte (o cartão) | uma pasta dentro de `src/assets/cutouts/` |
-| O **cadastro** do recorte (título, texto, posição, links) | `src/data/level.js`, na lista `ITEMS` |
+| O **cadastro** do recorte (título, data, texto, links, tags, nome da capa) | `src/data/experiencias.js` (Experiências) ou `src/data/formacoes.js` (Formações) |
+| A **capa** (a imagem da esquerda do slide) | `src/assets/covers/` |
+| (Só se criar tags novas e quiser organizá-las) o **grupo da tag** | `src/data/tags.js` |
 
-Inventário, porcentagem de "Conhecimento sobre Marina", vidas, janela presa no chão, explosão em
-papel e "Você zerou!" se ajustam **sozinhos**. Você não precisa mexer em nenhum outro arquivo.
+O **cartão 3D é desenhado pelo jogo** a partir do cadastro: você **não** exporta mais cartão do Figma. Inventário, porcentagem de "Conhecimento sobre Marina", vidas, janela presa no chão, explosão em papel, página **"Saiba Mais"**, busca por tags, piloto automático e "Você zerou!" se ajustam **sozinhos**. A posição na rua vem da **data** (`sort`): o mais antigo fica perto da bifurcação.
+
+> As ruas têm **contagem fixa**: UX/UI Design = 17, Desenvolvimento = 5, Diversos = 22, Formações = 3. Ao adicionar ou remover um recorte, o teste `npm test` avisa que a contagem mudou. Se foi de propósito, atualize os números em `tests/dados.test.mjs` (`EXPECTED`).
 
 ---
 
-#### Passo 1 — Preparar a imagem do cartão
+#### Passo 1 — Preparar a capa
 
-Os cartões atuais foram exportados do Figma com **285 px de largura** e altura variável
-(de 479 a 773 px). Siga o mesmo padrão para o novo cartão combinar com os outros:
+1. Exporte a imagem da esquerda do slide em **WebP** (aceita também PNG, JPG e AVIF), com cerca de **640 px de largura**, proporção próxima de **1,3 : 1** e **até ~150 KB**. No navegador, sem instalar nada: <https://squoosh.app>.
+2. Dê o mesmo nome do `id` que vai escolher (ex.: `ux-meu-novo-projeto.webp`), sem espaços e sem acentos.
+3. Coloque o arquivo em `src/assets/covers/`.
 
-1. No Figma (ou outro editor), monte o cartão com: título, imagem, etiquetas (ano e ferramentas),
-   texto curto e o botão "Atropele para saber mais". Use os cartões existentes como modelo:
-   abra um deles em `src/assets/cutouts/experiencias/design/` para conferir.
-2. Exporte em **PNG**, **285 px de largura**, com **fundo transparente** fora do cartão
-   (os cantos arredondados precisam ficar transparentes). É o contorno transparente que vira os
-   pedaços de papel na explosão.
-3. **Anote a altura em pixels** da imagem exportada. Você vai usar esse número no passo 5.
-   - No Windows: clique com o botão direito no arquivo → **Propriedades → Detalhes → Altura**.
-   - No VS Code: abra a imagem; o tamanho aparece no canto inferior direito.
-4. Tamanho do arquivo: tente ficar abaixo de **150 KB** (os atuais têm de 38 a 86 KB).
+No cartão 3D a capa preenche o quadro (o excesso é cortado nas bordas); na página "Saiba Mais" ela aparece inteira.
 
-#### Passo 2 — Salvar a imagem na pasta certa
+#### Passo 2 — Abrir o arquivo de dados e copiar um recorte parecido
 
-| Tipo de recorte | Pasta |
-|---|---|
-| Experiência de Desenvolvimento | `src/assets/cutouts/experiencias/desenvolvimento/` |
-| Experiência de Design | `src/assets/cutouts/experiencias/design/` |
-| Experiência de Diversidade | `src/assets/cutouts/experiencias/diversidade/` |
-| Formação | `src/assets/cutouts/formacoes/` |
+1. Abra `src/data/experiencias.js`.
+2. Procure o bloco da rua certa: ele começa com um comentário como `/* ══════════ UX/UI DESIGN · 17 recortes ══════════ */` (também existem `DESENVOLVIMENTO` e `DIVERSOS`).
+3. Copie **um recorte inteiro** (da `{` até a `},`) e cole logo abaixo dele. A ordem dentro do arquivo não importa.
 
-Sobre o **nome do arquivo**:
-
-- Pode ter espaços e acentos (os atuais têm, ex.: `design - Minha marca.png`), mas o nome no
-  código precisa ser **idêntico letra por letra**, inclusive maiúsculas, acentos e a extensão `.png`.
-- Para evitar erro de digitação, prefira nomes simples, sem acento: `design-novo-projeto.png`.
-- Dica: no Explorador de Arquivos, clique no arquivo, aperte **F2** e **Ctrl + C** para copiar o nome exato.
-
-#### Passo 3 — Abrir o cadastro
-
-1. No VS Code, abra `src/data/level.js`.
-2. Aperte **Ctrl + F** e procure por `export const ITEMS`.
-3. A lista está organizada por blocos com comentários. Procure o bloco da sua rua:
-   - `// FASE 2 — Experiências › Desenvolvimento`
-   - `// Experiências › Design`
-   - `// Experiências › Diversidade`
-   - `// FASE 2 — Formações (rua única)`
-
-#### Passo 4 — Escolher a posição na rua
-
-Cada rua é uma linha reta. O `x` diz **qual rua**; o `z` diz **em que altura da rua**
-(quanto mais negativo, mais longe do início).
-
-| Rua | `x` (sempre este) | `z` permitido | Recortes que já existem (`z`) |
-|---|---|---|---|
-| Desenvolvimento | `-46` | de `-84` até `-152` | `-100`, `-128` |
-| Design | `-30` | de `-84` até `-152` | `-100`, `-128` |
-| Diversidade | `-14` | de `-84` até `-152` | `-100`, `-128` |
-| Formações | `30` | de `-70` até `-152` | `-84`, `-108`, `-132` |
-
-Regras para o `z`:
-
-1. Deixe **pelo menos 14 de distância** de qualquer outro recorte da mesma rua (os cartões têm
-   2,4 m de largura e a janela presa no chão precisa de espaço).
-2. **Não passe de `-152`**: em `-160` fica a placa de fim de rota.
-3. **Evite o caminho das onças** (fique a 5 ou mais de distância destes `z`):
-   Desenvolvimento `-114`, Design `-142`, Diversidade `-114`, Formações `-120`.
-   (Os caminhos estão em `CRITTERS.jaguars`, no mesmo arquivo.)
-4. As árvores se afastam dos recortes **sozinhas**: não precisa se preocupar com elas.
-5. Ordem cronológica: o mais antigo fica mais perto do início (z menos negativo).
-
-Exemplos de vagas livres hoje: Desenvolvimento/Design/Diversidade em `z = -86` e `z = -150`
-(Design: evite `-142`, use `-150` só se o recorte de `-128` continuar lá); Formações em `z = -150`.
-
-> **Quer conferir um lugar no mapa?** Rode `npm run dev`, abra o console (F12) e teleporte a bike:
-> `__game.bike.body.position.set(-46, 0.6, -86)`. A câmera vai até lá.
-
-#### Passo 5 — Copiar o modelo e preencher
-
-Copie o modelo abaixo e cole **dentro do bloco da rua**, logo depois do último `item(...)` dele:
+#### Passo 3 — Preencher os campos
 
 ```js
-  item('dev-3', 'desenvolvimento', 'Título do projeto', '2025', -46, -150, {
-    image: 'experiencias/desenvolvimento/dev-novo-projeto.png',
-    size: cardSize(600),
-    body: 'Texto que aparece na janela ao atropelar. Conte o contexto, o que você fez e o resultado (2025). Ferramentas e temas: Python, Figma.',
-    links: [{ label: 'Saiba mais', url: 'https://link-do-projeto.com' }],
-  }),
+{
+  id: 'ux-meu-novo-projeto',
+  slide: 50,
+  group: 'design',
+  title: 'Meu novo projeto de UX',
+  date: '10/03/27',
+  sort: '2027-03-10',
+  cover: 'ux-meu-novo-projeto.webp',
+  tags: ['UX/UI Design', 'Figma', 'Prototipação', '2027'],
+  paragraphs: [
+    'Primeiro parágrafo, com [um link](https://exemplo.com) no meio do texto.',
+    'Segundo parágrafo. Para ligar a outro recorte: [veja também](#/saiba-mais/ux-minha-marca).',
+  ],
+  links: [
+    { label: 'Protótipo no Figma', url: 'https://www.figma.com/…' },
+  ],
+},
 ```
 
-O que é cada parte (a ordem dentro de `item( ... )` **não pode mudar**):
-
-| Parte | Exemplo | O que é | Regras |
-|---|---|---|---|
-| 1º id | `'dev-3'` | Nome interno único | Sem espaços e sem acentos. **Nunca repita** um id existente e **nunca mude** o id de um recorte já publicado (o inventário dos visitantes usa o id). Padrão: `dev-N`, `design-N`, `div-N`, `edu-N`. |
-| 2º grupo | `'desenvolvimento'` | Categoria | Um destes: `desenvolvimento`, `design`, `diversidade`, `formacoes`. Define a etiqueta roxa na janela ("Experiências · Desenvolvimento"). |
-| 3º título | `'Título do projeto'` | Título | Aparece na janela grande, na janela do chão e no inventário. |
-| 4º subtítulo | `'2025'` | Texto curto | Só aparece se a imagem não carregar (recorte provisório). Use o ano. |
-| 5º `x` | `-46` | Rua | Copie da tabela do passo 4. |
-| 6º `z` | `-150` | Posição na rua | Escolha seguindo as regras do passo 4. |
-| `image:` | `'experiencias/desenvolvimento/dev-novo-projeto.png'` | Caminho da imagem | Começa **depois** de `src/assets/cutouts/`. Nome idêntico ao arquivo. |
-| `size:` | `cardSize(600)` | Tamanho no mundo | Coloque entre parênteses a **altura em pixels** anotada no passo 1. Todos os cartões ficam com a mesma largura (2,4 m) e a altura proporcional. |
-| `body:` | `'Texto…'` | Texto da janela | Aparece completo na janela grande e resumido (3 linhas) na janela presa no chão. |
-| `links:` | `[{ label: 'Saiba mais', url: 'https://…' }]` | Botões | Veja o passo 6. |
-
-**Pontuação que mais quebra o código** (confira duas vezes):
-
-- Cada `item(...)` termina com `}),` — **chave, parêntese e vírgula**.
-- Cada opção (`image`, `size`, `body`, `links`) termina com **vírgula**.
-- Textos ficam entre **aspas simples** `'...'`. Se o texto tiver apóstrofo (`d'água`), escreva
-  `d\'água` ou troque as aspas externas por crases: `` `d'água` ``.
-
-#### Passo 6 — Links do recorte ("Saiba mais")
-
-`links` é uma lista entre colchetes `[ ]`. Cada link é `{ label: 'Texto do botão', url: 'endereço' }`,
-separados por vírgula:
-
-```js
-    links: [
-      { label: 'Saiba mais', url: 'https://www.behance.net/meu-projeto' },
-      { label: 'Ver código', url: 'https://github.com/marinamicas/projeto' },
-      { label: 'Vídeo', url: 'https://www.youtube.com/watch?v=XXXXXXXX' },
-      { label: 'Certificado (PDF)', url: './docs/certificado-x.pdf' },
-    ],
-```
-
-- **Sites comuns e vídeos** (YouTube/Vimeo) abrem num visualizador em tela cheia dentro do jogo.
-- **PDF próprio** (certificado, artigo): coloque o arquivo em `public/docs/` e use `./docs/nome.pdf`
-  (sem `public/` no endereço!). No celular, o PDF abre no leitor do aparelho.
-- **LinkedIn, GitHub, Instagram…** não deixam ser exibidos dentro de outro site: aparece um cartão com
-  "Copiar link".
-- Sem links: `links: []`.
-
-#### Passo 7 — Salvar e conferir
-
-1. Salve (**Ctrl + S**). Com `npm run dev` rodando, a página recarrega sozinha.
-2. Confira a lista:
-   - [ ] O contador do inventário aumentou (ex.: `0/10` → `0/11`).
-   - [ ] O cartão aparece na rua, com a imagem real (se aparecer um papel colorido com o título,
-         o caminho em `image:` não bate com o arquivo; volte ao passo 2).
-   - [ ] O cartão não está esticado (se estiver, o número em `cardSize(...)` não é a altura da imagem).
-   - [ ] Atropelar o cartão abre a janela com o seu texto e devolve 1 vida.
-   - [ ] Depois de fechar, a janela fica presa no chão, à direita da rua.
-   - [ ] O console (F12) não mostra erro em vermelho.
-3. Atalhos de teste no console (F12):
-   ```js
-   __game.totems.map((t) => t.item.id)                 // lista os ids: o novo precisa aparecer
-   __game.bike.body.position.set(-46, 0.6, -150 + 8)   // leva a bike para 8 m antes do cartão (troque x e z)
-   ```
-   Depois aperte **W** (ou ▲) para atropelar.
-
-#### Exemplo completo: nova Formação
-
-As três formações atuais (`edu-1`, `edu-2`, `edu-3`) ainda são **provisórias** ("Formação 1/2/3").
-Para trocar uma delas pelo seu cartão real, **mantenha o id** e substitua o resto. Antes:
-
-```js
-  item('edu-1', 'formacoes', 'Formação 1', 'Informática', 30, -84, { image: 'formacoes/edu-1.webp' }),
-```
-
-Depois (imagem `src/assets/cutouts/formacoes/formacao - Tecnico em Informatica.png`, 285 × 520 px):
-
-```js
-  item('edu-1', 'formacoes', 'Técnico em Informática', '2014', 30, -84, {
-    image: 'formacoes/formacao - Tecnico em Informatica.png',
-    size: cardSize(520),
-    body: 'Curso técnico onde comecei na programação e no design de interfaces (2014). Temas: lógica, redes, banco de dados e web.',
-    links: [{ label: 'Certificado', url: './docs/certificado-tecnico.pdf' }],
-  }),
-```
-
-Para **acrescentar** uma quarta formação, use um id novo (`edu-4`) e um `z` livre (ex.: `-150`).
-
-#### Exemplo completo: nova Experiência de Diversidade
-
-Imagem `src/assets/cutouts/experiencias/diversidade/div-mentoria.png`, 285 × 640 px:
-
-```js
-  // Experiências › Diversidade
-  item('div-1', 'diversidade', 'Jogo das Diagonais', '2018', -14, -100, { /* …já existe… */ }),
-  item('div-2', 'diversidade', 'Ícones Inteligentes', '2018', -14, -128, { /* …já existe… */ }),
-  item('div-3', 'diversidade', 'Mentoria de Mulheres na Tecnologia', '2025', -14, -150, {
-    image: 'experiencias/diversidade/div-mentoria.png',
-    size: cardSize(640),
-    body: 'Mentorei mulheres em transição de carreira para tecnologia (2025). Temas: carreira, UX, dados e diversidade.',
-    links: [{ label: 'Saiba mais', url: 'https://link-da-iniciativa.org' }],
-  }),
-```
-
-#### A rua ficou cheia? Aumentando o comprimento
-
-Se não couber mais nenhum recorte entre `-84` e `-152`:
-
-1. Em `ROADS`, troque o `-165` do fim da rua por um número mais negativo, ex.: `-205`.
-   Ex.: `[[-46, -78], [-46, -165]]` → `[[-46, -78], [-46, -205]]`.
-2. Em `END_SIGNS`, mova a placa de fim dessa rua para 5 a menos que o novo fim (ex.: `z: -200`).
-3. Em `BOUNDS`, confira se `minZ` (hoje `-195`) é mais negativo que o novo fim; se não, ajuste (ex.: `-215`).
-4. A frase do horizonte e a zona da câmera "horizon" (`p.z < -150` em `ZONES`) também podem ser
-   ajustadas para o novo fim (ex.: `p.z < -190`).
-5. Mova a linha do horizonte em `src/world/environment.js` (`line.position.set(0, 0.05, -205)` e
-   `horizon.position.set(0, 13, -225)`) para depois do novo fim.
-
-#### Problemas comuns ao inserir recortes
-
-| Sintoma | Causa | Solução |
+| Campo | Para quê | Regras |
 |---|---|---|
-| Tela preta, nada carrega | Vírgula, aspas ou `})` faltando | Veja o erro no console (F12): ele indica a linha. Compare com o modelo do passo 5. |
-| Aparece um papel colorido com o título no lugar da imagem | Caminho de `image:` diferente do arquivo | Confira pasta, maiúsculas, acentos, espaços e a extensão `.png`. |
-| Cartão esticado ou achatado | `cardSize(...)` com altura errada | Use a altura em pixels real da imagem. |
-| Inventário mostra um recorte a mais "fantasma" | id repetido | Cada `item(...)` precisa de um id diferente. |
-| Recorte sumiu do inventário de quem já jogou | id de um recorte antigo foi alterado | Volte o id original. |
-| O recorte fica dentro de uma árvore ou no caminho da onça | `z` perto do caminho das onças | Afaste 5 ou mais dos `z` da regra 3 do passo 4. As árvores se reorganizam sozinhas ao recarregar. |
+| `id` | Nome único do recorte; vira o endereço `#/saiba-mais/<id>` | Só letras minúsculas sem acento, números e hífen. Nunca repita. |
+| `slide` | (opcional) número do slide de origem | Só para você se orientar. |
+| `group` | Rua onde o recorte fica | Exatamente `'design'`, `'desenvolvimento'` ou `'diversos'`. |
+| `title` | Título completo (página "Saiba Mais") | Texto livre. |
+| `short` | (opcional) título curto do cartão 3D | Use quando o título for muito longo. |
+| `date` | Data mostrada | Texto livre (`'04 a 07/08/26'`). |
+| `sort` | Ordem na rua | `'AAAA-MM-DD'`, do mais antigo (perto da entrada) ao mais novo. |
+| `cover` | Nome do arquivo da capa | Igual ao arquivo em `src/assets/covers/`, com extensão. |
+| `summary` | (opcional) resumo do cartão e da janela | Sem ele, usa o início do 1º parágrafo. |
+| `tags` | Etiquetas da busca | Pelo menos 3. A 1ª é a **categoria** (`'UX/UI Design'`, `'Desenvolvimento'` ou `'Diversos'`); a última costuma ser o **ano**. |
+| `paragraphs` | Texto completo da página "Saiba Mais" | Lista de parágrafos. Link no texto: `[texto](https://…)`. Atalho: `[texto](#/saiba-mais/id)`. |
+| `links` | Botões de link da página | `{ label, url }`; use `[]` se não houver. |
+| `related` | (opcional) ids que aparecem em "Veja também" | Precisam existir. |
+
+Cuidados de escrita: cada campo termina com **vírgula**; cada recorte termina com `},`; textos ficam entre **aspas simples** `'…'` (se o texto tiver uma aspa simples, escreva-o entre crases `` `…` `` ou troque por ’).
+
+#### Passo 4 — Salvar e ver no jogo
+
+1. Salve (Ctrl + S). Com `npm run dev` rodando, a página atualiza sozinha.
+2. Clique em **Buscar tags**, escolha a tag nova (ou o ano) e toque **▶ Piloto automático**: a bike vai até o recorte, explode e deixa o botão **"Saiba Mais"** no chão. Abra a página e confira capa, título, data, tags, texto e links.
+
+#### Passo 5 — Rodar o teste
+
+`npm test` (ou veja o resultado na aba **Actions** do GitHub, depois de enviar). Ele confere ids únicos, capas existentes, links, `related`, tags e as contagens 17/5/22/3.
+
+#### Formações
+
+Mesma ideia, no arquivo `src/data/formacoes.js`, com mais dois campos: `institution` (instituição) e `emblem` (sigla desenhada no cartão no lugar da capa). `group` é sempre `'formacoes'`, a 1ª tag é `'Formações'` e `cover: null` usa o emblema desenhado (para usar uma imagem, ponha o arquivo em `src/assets/covers/` e escreva o nome em `cover`).
+
+---
+
+#### Problemas comuns
+
+| Sintoma | Causa provável | Como resolver |
+|---|---|---|
+| Tela em branco / erro vermelho no `npm run dev` | Faltou vírgula, aspa ou chave no arquivo de dados | Veja a linha citada no erro; compare com um recorte vizinho. |
+| `npm test`: "esperado 17 recortes, encontrado 18" | Você adicionou/removeu um recorte (aviso de propósito) | Se foi intencional, atualize `EXPECTED` em `tests/dados.test.mjs`. |
+| `npm test`: "a capa … não existe" | Nome do `cover` diferente do arquivo, ou arquivo em outra pasta | Confira nome, extensão e pasta `src/assets/covers/`. |
+| O cartão mostra um espaço lilás no lugar da imagem | Mesmo caso acima | Idem. |
+| Tag nova aparece em "Outras" na busca | Ela não está em nenhum grupo de `src/data/tags.js` | Acrescente-a numa das listas de `TAG_GROUPS` (opcional). |
+| A busca não encontra o recorte | A tag foi escrita diferente (`IA` x `Inteligência artificial`) | Reaproveite as tags que já aparecem na janela de busca. |
+| Inventário mostra um recorte "fantasma" | `id` repetido | Cada recorte precisa de um `id` diferente. |
+| O atalho `[texto](#/saiba-mais/id)` não abre | O `id` não existe | Copie o `id` exato do recorte de destino. |
 
 ---
 
@@ -485,130 +381,48 @@ Os textos dos **botões** e dos **títulos** das janelas ficam em `src/ui/screen
 
 ---
 
-### 5.2 Editar um recorte existente (título, texto, links)
+### 5.2 Editar um recorte existente (título, texto, links, tags)
 
-**Arquivo:** `src/data/level.js` → procure por `export const ITEMS`.
+**Arquivo:** `src/data/experiencias.js` (ou `src/data/formacoes.js`). Use Ctrl + F para achar pelo título.
 
-Cada recorte é uma linha `item(...)`. A ordem dos valores é sempre:
+Mude o campo que quiser (`title`, `date`, `summary`, `paragraphs`, `links`, `tags`…). O cartão 3D, a janela, a janela presa no chão, a página "Saiba Mais" e a busca se atualizam sozinhos. Os campos estão explicados no [passo 3 da seção 5.0](#50--passo-a-passo-completo-inserir-recortes-de-experiências-e-formações).
 
-```js
-item('id', 'grupo', 'Título', 'Subtítulo', x, z, { opções extras })
-```
-
-| Valor | O que é |
-|---|---|
-| `'id'` | Nome único, sem espaços nem acentos (ex.: `'dev-1'`). **Nunca repita.** |
-| `'grupo'` | Um dos grupos de `GROUPS`: `intro`, `desenvolvimento`, `design`, `diversidade`, `formacoes` |
-| `'Título'` | Aparece no recorte provisório, na janela e no inventário |
-| `'Subtítulo'` | Aparece só no recorte provisório |
-| `x, z` | Posição no mapa (veja a tabela das ruas na receita 5.3) |
-| `{ ... }` | Opções extras: `image`, `body`, `links`, `size` |
-
-**Exemplo — trocar texto e links do "Projeto Dev 1":**
-
-Antes:
-```js
-item('dev-1', 'desenvolvimento', 'Projeto Dev 1', 'Desenvolvimento', -46, -100, { image: 'experiencias/desenvolvimento/dev-1.webp' }),
-```
-
-Depois:
-```js
-item('dev-1', 'desenvolvimento', 'App de Agendamentos', 'React + Node', -46, -100, {
-  image: 'experiencias/desenvolvimento/dev-1.webp',
-  body: 'Liderei o redesign do app de agendamentos em 2023, reduzindo em 30% o abandono do fluxo.',
-  links: [
-    { label: 'Saiba mais', url: 'https://www.behance.net/seu-projeto' },
-    { label: 'Ver código', url: 'https://github.com/seu-usuario/projeto' },
-  ],
-}),
-```
-
-**Cuidados:**
-
-- Cada link é `{ label: 'Texto do botão', url: 'https://...' }`, separados por vírgula.
-- Para um recorte **sem links**, use `links: []`.
-- Não esqueça a **vírgula no final** de cada `item(...)`, e as vírgulas entre as opções.
-- O texto `body` aparece completo na janela grande e resumido (3 linhas) na janela presa no chão.
-
----
+- **Mudar a data** (`date` e `sort`) pode mudar a posição do recorte na rua.
+- **Mudar de rua:** troque `group` **e** a 1ª tag (a categoria) e acerte as contagens fixas (veja a nota da 5.0).
+- **Mudar o `id`** muda o endereço da página e apaga o "conquistado" guardado no navegador de quem já jogou; troque também nos `related`, nos atalhos `[…](#/saiba-mais/id)` e renomeie a capa.
+- **Trocar o texto de um botão ou o endereço:** edite `label` e `url` dentro de `links`.
 
 ### 5.3 Adicionar um novo recorte
 
-**Arquivo:** `src/data/level.js` → lista `ITEMS`.
+Siga a [seção 5.0](#50--passo-a-passo-completo-inserir-recortes-de-experiências-e-formações) (capa → copiar um recorte parecido → preencher → salvar → `npm test`).
 
-1. Escolha a rua onde ele vai ficar:
-
-   | Rua | `x` | `z` (de… até) |
-   |---|---|---|
-   | Desenvolvimento | `-46` | `-78` até `-165` |
-   | Design | `-30` | `-62` até `-165` |
-   | Diversidade | `-14` | `-78` até `-165` |
-   | Formações | `30` | `-62` até `-165` |
-
-   O `z` fica **mais negativo** quanto mais longe do início. Deixe pelo menos **20 de distância**
-   entre recortes da mesma rua (os atuais estão em -100 e -128, por exemplo).
-
-2. Copie uma linha parecida e cole logo abaixo dela. Exemplo para uma nova formação:
-   ```js
-   item('edu-4', 'formacoes', 'Pós em Ciência de Dados', 'Dados', 30, -155, {
-     image: 'formacoes/edu-4.webp',
-     body: 'Especialização concluída em 2025, com foco em engenharia de dados e machine learning.',
-     links: [{ label: 'Certificado', url: 'https://link-do-certificado' }],
-   }),
-   ```
-3. Troque o `id` por um nome **que ainda não existe** (`'edu-4'`).
-4. Salve e confira:
-   - o contador do inventário passa a mostrar `/11` em vez de `/10`;
-   - o novo recorte aparece na rua (com um desenho provisório, se a imagem ainda não existir);
-   - ao atropelar, ele entra no inventário e deixa a janela presa no chão.
-
-> Não precisa mexer em mais nada: inventário, porcentagem de conhecimento e "Você zerou!"
-> se ajustam sozinhos à quantidade de itens.
-
-#### Criando um grupo novo (opcional)
-
-Se quiser uma categoria nova (ex.: "Voluntariado"):
-
-1. Em `GROUPS`, adicione uma linha:
-   ```js
-   voluntariado: { label: 'Voluntariado', color: PALETTE.violet },
-   ```
-2. Use `'voluntariado'` como grupo nos novos `item(...)`.
-3. (Opcional) Crie a pasta `src/assets/cutouts/voluntariado/` para as imagens.
-
----
+**Criar uma categoria (rua) nova:** além de um novo `group`, é preciso uma rua em `STREETS` e uma categoria em `GROUPS` (`src/data/level.js`), uma placa em `SIGNS`, um trecho em `ROADS` e as placas de fim de rota em `END_SIGNS`. Atualize também `EXPECTED` e `CATEGORY` em `tests/dados.test.mjs` e a lista de categorias em `src/data/tags.js`. É uma mudança maior: faça uma coisa de cada vez.
 
 ### 5.4 Remover um recorte
 
-1. Em `src/data/level.js`, apague a linha `item(...)` inteira (incluindo a vírgula final).
-2. Salve. O total do inventário diminui automaticamente.
-3. Se esse recorte já estava no inventário salvo da aba, ele é ignorado sozinho
-   (o jogo descarta ids que não existem mais).
-4. Se quiser, apague a imagem correspondente em `src/assets/cutouts/`.
+1. Em `src/data/experiencias.js` (ou `formacoes.js`), apague o bloco inteiro `{ … },`.
+2. Apague a capa dele em `src/assets/covers/` (o teste só avisa "capa sem uso").
+3. Procure (Ctrl + F) o `id` apagado e retire-o de qualquer `related` ou atalho `[…](#/saiba-mais/id)`.
+4. Acerte a contagem fixa da rua (nota da 5.0). Ids antigos guardados no navegador de quem já jogou são ignorados automaticamente.
 
----
+### 5.5 Imagens de capa
 
-### 5.5 Colocar as imagens reais dos recortes
-
-1. Prepare a imagem em **PNG ou WebP com fundo transparente**, de no máximo **2048 px** no maior lado.
-   O contorno transparente é o que vira os pedaços de papel na explosão.
-2. Salve o arquivo na pasta indicada no campo `image` do item. Exemplo: se o item tem
-   `image: 'formacoes/edu-1.webp'`, o arquivo deve ser `src/assets/cutouts/formacoes/edu-1.webp`.
-3. O nome precisa ser **idêntico**, inclusive maiúsculas/minúsculas e a extensão.
-4. Salve e recarregue a página. Enquanto o arquivo não existir, o jogo mostra um recorte provisório.
-
-| Arte | Caminho |
+| Quero… | Faça |
 |---|---|
-| Bicicleta | não usa imagem: é um modelo 3D (receita 5.28) |
-| Primeiro recorte ("Marina Micas Jardim") | não usa imagem: o jogo desenha o cartão com a foto de perfil (`src/assets/images/profile.jpeg`) |
-| Placas | `cutouts/signs/experiencias.webp`, `formacoes.webp`, `desenvolvimento.webp`, `design.webp`, `diversidade.webp` |
-| Experiências | `cutouts/experiencias/{desenvolvimento,design,diversidade}/*.webp` |
-| Formações | `cutouts/formacoes/*.webp` |
+| Trocar a capa de um recorte | Substitua o arquivo em `src/assets/covers/` mantendo o nome (Ctrl + F5 se a antiga continuar). Com nome novo, mude também o campo `cover`. |
+| Formato e tamanho | WebP (ou PNG/JPG/AVIF), ~640 px de largura, proporção ≈ 1,3 : 1, até ~150 KB. |
+| Como a capa aparece | No cartão 3D preenche o quadro e corta o excesso; na página "Saiba Mais" aparece inteira. |
+| Formação sem imagem | `cover: null`: o jogo desenha um emblema com a sigla (`emblem`). |
+| Placas, avatar, horizonte, decoração | Continuam em `src/assets/cutouts/` (as pastas de Experiências e Formações foram aposentadas: o cartão agora é desenhado pelo jogo). |
 
-**Tamanho do recorte no mapa:** a altura vem de `size: [largura, altura]` (em metros). Exemplo:
-`size: [3, 5]` deixa o recorte mais alto. Com imagem real, a largura se ajusta à proporção.
+Outros ativos (foto de perfil, favicon, prévia ao compartilhar, ícones, currículo) estão na [seção 5.6](#56-trocar-os-contatos-do-topo-e-o-currículo) e no README, item 6.13.
 
----
+### 5.5b Busca por tags e piloto automático (novo)
+
+- **Grupos da janela de busca:** `src/data/tags.js` (`TAG_GROUPS`). Tag fora dos grupos aparece em "Outras"; anos entram sozinhos em "Ano".
+- **Textos da janela e da barra da rota:** `src/ui/search.js` (`shellHTML`) e o bloco da `#route-bar` em `index.html`.
+- **Comportamento do piloto automático** (velocidade, desvios, esquinas): `AUTOPILOT` em `src/data/level.js`; a explicação campo a campo está no README, item 6.9.
+- **Página "Saiba Mais":** textos e ordem dos blocos em `pageHTML()` de `src/ui/detail.js`; aparência no bloco "Página Saiba Mais" de `src/styles/main.css`.
 
 ### 5.6 Trocar os contatos do topo e o currículo
 
@@ -659,7 +473,7 @@ As cores são códigos hexadecimais (`#RRGGBB`). Use um seletor como https://htm
 | Que ela fique maior quando a bike está perto | `pin.card.style.scale = clamp(16 / dist, 0.55, 1)`: `0.55` é o tamanho mínimo, `1` o máximo. |
 | Largura da janela | `.pin-card { width: 250px; ... }` no CSS |
 | Quantidade de linhas do texto | `-webkit-line-clamp: 3; line-clamp: 3;` no CSS |
-| Cor do botão "Saiba mais" | `.pin-card .btn { background: var(--purple); ... }` no CSS |
+| Cor do botão "Saiba Mais" | `.pin-card .btn { background: var(--purple); ... }` no CSS. O botão abre a página `src/ui/detail.js`. |
 | Tempo até ela aparecer depois do atropelo | Em `src/main.js`, função `hitTotem`: `showPin(totem, 1.2)`. O `1.2` é o atraso em segundos. |
 
 O primeiro recorte ("Marina Micas Jardim", apresentação) também deixa uma janela no chão, no mesmo
@@ -698,7 +512,7 @@ toda vez que o estado muda (função `updateHUD` em `src/ui/screens.js`).
 `state.js`:
 
 ```js
-const STORAGE_KEY = 'mmj-portfolio:v2'  // mude para 'mmj-portfolio:v3'
+const STORAGE_KEY = 'mmj-portfolio:v3'  // mude para 'mmj-portfolio:v4'
 ```
 
 ---
@@ -1021,7 +835,7 @@ Quem ativou "reduzir movimento" no sistema recebe menos partículas automaticame
 ### 5.20 SEO, favicon e prévia ao compartilhar
 
 Tudo fica no `<head>` do `index.html`, em blocos comentados. Veja o passo a passo completo no
-[README, seção 4.1 (favicon) e 4.5 (SEO)](../README.md#41-como-alterar-o-favicon).
+[README, seção 6.11 (favicon) e 6.15 (SEO)](../README.md#611-como-alterar-o-favicon).
 
 Resumo:
 
@@ -1029,7 +843,7 @@ Resumo:
 - **Prévia no WhatsApp/LinkedIn:** tags `og:*` e `twitter:*` + a imagem `public/og-image.jpg` (1200×630).
   Troque a imagem mantendo o nome. Teste em https://www.opengraph.xyz.
 - **Favicon:** troque `public/favicon.svg` e `public/apple-touch-icon.png` mantendo os nomes.
-- **Endereço do site mudou?** Procure `https://marinamicas.github.io/marina-portfolio/` em `index.html`,
+- **Endereço do site mudou?** Procure `https://marinamicas.github.io/portfolio/` em `index.html`,
   `public/robots.txt` e `public/sitemap.xml` e troque em todos.
 
 ---
@@ -1184,6 +998,12 @@ Rode o projeto (`npm run dev`) e confira esta lista:
 - [ ] A miniatura da foto aparece no canto superior esquerdo e abre a janela "Sobre a Marina" com a frase da bike.
 - [ ] A foto no céu está sutil e, com `?olhos` no endereço, a mira fica sobre os olhos em qualquer tamanho de tela.
 - [ ] Arrastar a bike solta um rastro de partículas que encolhem e somem.
+- [ ] **Buscar tags**: a janela abre, escolher uma etiqueta mostra os recortes que combinam e a contagem confere com a rua.
+- [ ] **Traçar rota**: uma linha neon com setas aparece no chão até os recortes encontrados, e a barra da rota mostra `0/N recortes`.
+- [ ] **Piloto automático**: a bike vai sozinha, explode todos os recortes da rota (e só eles), não perde vidas e qualquer tecla devolve o controle.
+- [ ] **Saiba Mais**: depois da explosão, o botão na janela do chão abre a página completa (capa à esquerda, texto e tags à direita, links clicáveis); Esc ou "voltar" fecham e o jogo continua de onde parou.
+- [ ] Abrir `…/#/saiba-mais/<id>` direto no endereço mostra a página do recorte.
+- [ ] A rua das **Formações** tem 3 cartões e funciona igual (busca, rota, piloto e Saiba Mais).
 - [ ] O console (F12) não mostra erros em vermelho.
 
 Depois, gere a versão final e teste:
@@ -1194,6 +1014,8 @@ npm run preview   # abre a versão final em http://localhost:4173
 ```
 
 Se o `npm run build` mostrar erro, leia a mensagem: ela indica o arquivo e a linha do problema.
+
+Rode também **`npm test`**: ele confere os arquivos de dados (17 UX/UI Design, 5 Desenvolvimento, 22 Diversos e 3 Formações, ids únicos, capas, links e tags) e simula o piloto automático. Qualquer erro de digitação aparece ali com uma mensagem em português. No GitHub, a verificação **"Verificar build e jogo"** (aba Actions) roda tudo isso e ainda joga num navegador de verdade.
 
 ---
 
@@ -1227,6 +1049,8 @@ git push                         # envia e publica
 Acompanhe a publicação na aba **Actions** do repositório. Um ✅ verde significa que deu certo;
 um ❌ vermelho mostra o erro ao clicar nele.
 
+**Caminho seguro (recomendado): branch + Pull Request.** Em vez de enviar direto para a `main`, envie para outra branch e abra um *Pull Request*. A aba **Actions** roda a **Verificar build e jogo** (build, `npm test` e o jogo no navegador) **sem publicar nada**. Só quando estiver ✅, clique em **Merge pull request**: aí o `deploy.yml` publica o site.
+
 **Voltar atrás se algo der errado:** no VS Code, a aba **Controle do Código-Fonte** (ícone de ramificação
 na lateral) mostra cada arquivo alterado; clique com o botão direito → **Descartar Alterações** para voltar
 à última versão salva no Git.
@@ -1240,7 +1064,7 @@ na lateral) mostra cada arquivo alterado; clique com o botão direito → **Desc
 | Tela preta / nada aparece | Erro de digitação no código | Abra o console (F12) e leia a mensagem em vermelho: ela mostra arquivo e linha. Normalmente é vírgula, aspas ou chave faltando. |
 | `Unexpected token` no console | Vírgula, aspas ou `}` faltando | Confira a linha indicada e a linha anterior a ela. |
 | A imagem do recorte não aparece | Nome ou pasta diferente do `image` | Confira letra por letra, inclusive a extensão (`.webp` x `.png`). |
-| O contador mostra mais itens do que deveria | `id` repetido em `ITEMS` | Cada `item(...)` precisa de um `id` diferente. |
+| O contador mostra mais itens do que deveria | `id` repetido em `experiencias.js`/`formacoes.js` | Cada recorte precisa de um `id` diferente (o `npm test` acusa). |
 | Já atropelei tudo, mas não aparece "Você zerou!" | Algum recorte está fora da rua ou inalcançável | Abra o inventário e veja qual está com "???". Confira o `x`/`z` dele. |
 | Quero testar do zero, mas o progresso continua | O progresso fica salvo na aba | Botão ↺ Resetar, ou `sessionStorage.clear()` no console. |
 | `npm` não é reconhecido | Node.js não instalado ou terminal aberto antes da instalação | Instale o Node e feche/abra o VS Code. |

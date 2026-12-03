@@ -20,6 +20,7 @@ import { bike, clampToBounds, knockBack, lockBike, syncBike, unlockBike, updateB
 import { checkHits, shatter, showDestroyed, syncTotems, totems } from './world/totems.js'
 import { burstAt, particles, resetParticleTrail, updateParticles } from './world/particles.js'
 import { playIntro } from './world/intro.js'
+import { clearRoute, isRouteTarget, noteHit, onAutopilotFinish, routeState, setDriveGuard, stepAutopilot, updateRouteVisuals } from './world/autopilot.js'
 import { ui } from './ui/modal.js'
 import { hurtFlash, paperBurst, toast } from './ui/effects.js'
 import { enableExitGuard, initVisitorCounter, maybeWin, openItem, showLivesOver, updateHUD } from './ui/screens.js'
@@ -28,6 +29,8 @@ import { syncControls } from './ui/controls.js'
 import { showOnboarding } from './ui/onboarding.js'
 import { initAudio } from './ui/audio.js'
 import './ui/viewer.js' // visualizador em tela cheia: intercepta os links externos dos recortes
+import './ui/detail.js' // página "Saiba Mais" de cada recorte (endereço #/saiba-mais/<id>)
+import './ui/search.js' // busca por tags, rota e barra do piloto automático
 import { showPin, updatePins } from './ui/pins.js'
 import './ui/guide.js' // guia de navegação: escuta os gestos inválidos e o botão ? Ajuda
 
@@ -46,12 +49,16 @@ import './ui/guide.js' // guia de navegação: escuta os gestos inválidos e o b
       atualiza câmera, bichos, neve, partículas e janelas, e desenha o quadro.
    4. REGRAS DE VIDA: batida em árvore/onça tira vida; explodir um recorte devolve;
       com zero vidas aparece a janela "Fim das vidas".
+   5. PILOTO AUTOMÁTICO: com uma rota traçada pela busca por tags (ui/search.js), a bike
+      anda sozinha (world/autopilot.js escreve no `input`, como o teclado) e só os recortes
+      escolhidos explodem; nesse modo não abre janela, não há câmera lenta e as onças não
+      tiram vida. Tocar nos controles ou arrastar a bike devolve o controle.
 
    Dependências: praticamente todos os módulos de src/ (veja os imports acima).
 
    Onde mexer:
    - Efeito do atropelo (câmera lenta, tremida) → cinematicHit().
-   - O que acontece ao atropelar um recorte → hitTotem().
+   - O que acontece ao atropelar um recorte → hitTotem() (com piloto automático ligado, sem janela).
    - O que acontece ao bater numa árvore/onça → hurt().
    - Ordem das atualizações por quadro → gsap.ticker.add(...) abaixo.
    - Abertura e início do jogo → bloco "Início" no fim do arquivo.
@@ -63,6 +70,13 @@ let playing = false
 
 // Gestos inválidos só contam com o jogo rodando, sem janela aberta e com a bike livre
 setDetectorGuard(() => playing && !ui.isBlocked() && !bike.locked)
+// O piloto automático só liga com o jogo rodando e a bike livre (nada de abertura, rebobinar ou viagem)
+setDriveGuard(() => playing && !bike.locked && state.lives > 0)
+// Quando o piloto termina a rota: aviso e, se foi o último recorte, a janela "Você zerou!"
+onAutopilotFinish(() => {
+  toast('🏁 Piloto automático concluído!', 3)
+  maybeWin()
+})
 
 // Monta o mundo: chão, ruas, prismas, placas e horizonte; depois floresta, bichos e neve
 buildEnvironment()
@@ -131,21 +145,29 @@ function cinematicHit() {
 /**
  * Tudo o que acontece quando a bike passa por cima de um recorte vivo:
  * solta a bike, explode o recorte em papel, efeito de câmera, papeizinhos na tela,
- * registra no inventário, devolve 1 vida, fixa a janela no chão e abre a janela:
+ * registra no inventário, devolve 1 vida, fixa a janela no chão (com o botão "Saiba Mais")
+ * e abre a janela:
  * - recorte com `opens: 'profile'` (o primeiro, "Sobre") → janela "Sobre a Marina";
- * - os outros → janela do item (título, texto e links).
+ * - os outros → janela do item (título, resumo, etiquetas e "Saiba Mais").
+ * Com o piloto automático ligado a bike não para: nenhuma janela abre e não há câmera lenta
+ * (a janela presa no chão aparece logo, com o "Saiba Mais" para clicar quando quiser).
  * @param {object} totem recorte retornado por checkHits()
  */
 function hitTotem(totem) {
+  const auto = routeState.active // piloto automático ligado?
   const screen = worldToScreen(totem.mesh.position) // posição do recorte na tela (px)
   cancelPointerDrag() // solta a bike: o atropelo assume o controle por um instante
   shatter(totem)
-  cinematicHit()
+  if (auto) rig.shake(0.3, 0.3) // sem câmera lenta: o piloto não pode parar a cada recorte
+  else cinematicHit()
   paperBurst(screen.x, screen.y)
   const isNew = collect(totem.item.id)
   const healed = gainLife(LIVES.cutoutHeal)
-  showPin(totem, 1.2) // a janela presa no chão aparece depois que a janela grande fecha
-  if (isNew) toast(`✂ Recorte conquistado: ${totem.item.title}${healed ? ' · +1 ♥' : ''}`, 2.5)
+  showPin(totem, auto ? 0.3 : 1.2) // a janela presa no chão aparece depois que a janela grande fecha
+  if (isNew) toast(`✂ Recorte conquistado: ${totem.item.short}${healed ? ' · +1 ♥' : ''}`, auto ? 1.6 : 2.5)
+  const left = noteHit(totem) // andamento da rota traçada pela busca por tags
+  if (auto) return
+  if (routeState.showing && left === 0) clearRoute() // pilotando na mão: chegou ao último recorte da rota
 
   if (totem.item.opens === 'profile') {
     gsap.delayedCall(0.7, () => showProfile({ onClose: maybeWin }))
@@ -189,7 +211,8 @@ function hurt(damage, from, message, colors) {
 
 /** Confere batidas em árvores e onças (só com o jogo rodando, bike livre e fora da imunidade). */
 function checkHazards() {
-  if (!playing || bike.locked || ui.isBlocked() || clock < bike.invulnerableUntil || state.lives <= 0) return
+  // o piloto automático não perde vidas (e o jogo todo congela com janela aberta)
+  if (!playing || bike.locked || bike.autopilot || ui.isBlocked() || clock < bike.invulnerableUntil || state.lives <= 0) return
   const p = bike.body.position
   const tree = checkTreeHit(p)
   if (tree) return hurt(LIVES.treeDamage, tree, '🌲 Bateu numa árvore!', ['#3f8a5f', '#5b9e6a', '#4a3426'])
@@ -221,7 +244,7 @@ function maybeTellBikeStory(dt) {
    Loop: gsap.ticker mantém física, câmera e tweens no mesmo relógio
    ----------------------------------------------------------------------------
    Ordem de cada quadro (cada passo usa o resultado do anterior):
-   1. ponteiro (arraste/pinça) e teclado + botões → comando da bike
+   1. ponteiro (arraste/pinça) e teclado + botões → comando da bike (ou piloto automático)
    2. física (cannon-es) → move a bike e os prismas; limites do mapa
    3. atropelos de recortes e batidas em árvores/onças
    4. zonas, gravação para o rebobinar, animações do cenário, bichos e neve
@@ -233,13 +256,17 @@ let clock = 0
 
 gsap.ticker.add((time, deltaMs) => {
   clock = time
-  // Visualizador de link aberto: o jogo congela exatamente onde estava (e economiza bateria)
-  if (ui.viewerOpen) return
+  // Visualizador de link ou página "Saiba Mais" aberta: o jogo congela exatamente onde estava (e economiza bateria)
+  if (ui.viewerOpen || ui.detailOpen) return
   const dt = Math.min(deltaMs / 1000, 1 / 20) // tempo real do quadro em s (limitado a 50 ms)
   const simDt = dt * sim.timeScale // tempo da simulação (fica lento no atropelo)
 
   updatePointerControls()
-  readInput(!playing || ui.isBlocked() || bike.locked || state.lives <= 0)
+  const blocked = !playing || ui.isBlocked() || bike.locked || state.lives <= 0
+  readInput(blocked)
+  // Piloto automático: escreve em `input` como se fosse o teclado (e devolve o controle se a pessoa mexer)
+  if (stepAutopilot(blocked).stoppedByUser) toast('Você assumiu o controle. A rota continua traçada: use ▶ para retomar o piloto.', 3.5)
+  if (playing && bike.locked && routeState.showing) clearRoute() // rebobinar/viagem do inventário: a rota antiga não vale mais
   syncControls(input) // acende o botão da tela correspondente à tecla apertada
   updateBike(input, bike.dragging ? dt : simDt)
   world.step(1 / 60, simDt, 3) // passo fixo de 1/60 s, até 3 subpassos por quadro
@@ -248,7 +275,8 @@ gsap.ticker.add((time, deltaMs) => {
   syncTotems(time)
 
   if (playing && !bike.locked && !ui.isBlocked()) {
-    const hit = checkHits()
+    // com o piloto ligado só os recortes da rota podem explodir
+    const hit = checkHits(routeState.active ? isRouteTarget : undefined)
     if (hit) hitTotem(hit)
   } else {
     // teletransportes (rebobinar, viagens, abertura) não contam como "passar por cima" de recortes
@@ -264,6 +292,7 @@ gsap.ticker.add((time, deltaMs) => {
   animateEnvironment(time, simDt, bike.body.position)
   updateCritters(time, simDt)
   updateSnow(time, dt, rig.target, camera.position)
+  updateRouteVisuals(time, dt) // setas da rota correndo e marcadores sobre os recortes-alvo
   maybeTellBikeStory(dt)
 
   // Zoom acumulado pelos gestos desde o último frame (sempre consumido, para não "vazar" depois)
