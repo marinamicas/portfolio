@@ -211,7 +211,8 @@ export function showContacts() {
 }
 
 /**
- * Inventário: lista todos os recortes. Conquistados (.got) viram botões que levam a bike
+ * Inventário: lista todos os recortes, rua por rua e, dentro de cada rua, do mais recente ao mais antigo
+ * (a mesma ordem de ITEMS). Conquistados (.got) viram botões que levam a bike
  * até eles (data-travel); os outros (.locked) aparecem como "???" desabilitados.
  * Mostra também se o "saiba mais" de cada um já foi visitado e, se houver um ponto de
  * retorno (viagem anterior), o botão "Voltar ao ponto anterior".

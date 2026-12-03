@@ -18,7 +18,12 @@
     7. a rua das Formações funciona do mesmo jeito (3 recortes) e cada uma abre com a capa e o PDF do diploma;
     8. o botão "Emitir resumo" (na janela do Inventário) gera o resumo do que foi conquistado: números certos,
        um item por recorte conquistado, copiar e baixar (.txt) funcionam e "← Inventário" volta à lista;
-    9. abrir o link direto  #/saiba-mais/<id>  mostra a página logo de cara.
+    9. abrir o link direto  #/saiba-mais/<id>  mostra a página logo de cara;
+   10. ORDEM: a lista da busca por tags e os botões ← / → do "Saiba Mais" seguem a ordem cronológica
+       decrescente (do mais recente ao mais antigo);
+   11. arquivos do próprio site abrem no visualizador: vídeo (.mp4), áudio (.mp3) e imagem (.jpg) com o player
+       certo, o arquivo é servido pelo site e a música de fundo é avisada para pausar (evento portfolio:media).
+       (Conforme o Chromium do teste, H.264/AAC pode não decodificar: o teste confere o player e o arquivo servido, não o som nem o movimento do vídeo.)
    No fim imprime números úteis (quadros por segundo, tempo, posição) e uma foto pequena da tela
    entre os marcadores ===FOTO=== (base64), para dar para ver o resultado pelo log do Actions.
 
@@ -29,7 +34,7 @@ import fs from 'node:fs'
 import { chromium } from 'playwright'
 import { EXPERIENCES } from '../src/data/experiencias.js'
 import { FORMATIONS } from '../src/data/formacoes.js'
-import { ITEMS } from '../src/data/level.js'
+import { ITEMS, itemsOfStreet, mostRecentFirst } from '../src/data/level.js'
 import { buildTagIndex, matchItems, normalize } from '../src/utils/tagIndex.js'
 
 const URL_BASE = process.env.URL ?? 'http://localhost:5173/'
@@ -53,7 +58,7 @@ const assert = (cond, name, extra = '') => {
 }
 
 /** Mensagens do console que não indicam defeito do jogo (ambiente de teste sem GPU, sem internet). */
-const IGNORE = [/GPU stall/i, /swiftshader/i, /WebGL.*(performance|deprecated)/i, /Failed to load resource/i, /net::ERR/i, /favicon/i, /AudioContext|autoplay|play\(\)/i, /Automatic fallback to software WebGL/i]
+const IGNORE = [/GPU stall/i, /swiftshader/i, /WebGL.*(performance|deprecated)/i, /Failed to load resource/i, /net::ERR/i, /favicon/i, /AudioContext|autoplay|play\(\)/i, /Automatic fallback to software WebGL/i, /DEMUXER_ERROR|PIPELINE_ERROR|no supported sources/i] // os 3 últimos: avisos de codec, caso o Chromium de teste não decodifique H.264/AAC
 const consoleProblems = []
 
 /** Imprime uma foto pequena (JPEG em base64) entre marcadores, para o log do Actions. */
@@ -120,6 +125,10 @@ async function buscarEtiqueta(page, etiqueta) {
   const resumo = await page.locator('.search-summary').innerText()
   const encontrados = Number(/^(\d+)/.exec(resumo)?.[1] ?? 0)
   assert(encontrados === esperados.length, `busca "${etiqueta}" mostra ${esperados.length} recortes`, resumo)
+  // a lista de resultados vem em ordem cronológica decrescente, mesmo misturando ruas (textContent: o CSS usa MAIÚSCULAS)
+  const emOrdem = ITEMS.filter((i) => esperados.includes(i.id)).sort(mostRecentFirst).map((i) => i.short)
+  const mostrados = await page.locator('.search-results li strong').allTextContents()
+  assert(JSON.stringify(mostrados) === JSON.stringify(emOrdem), `a lista da busca "${etiqueta}" vem do mais recente ao mais antigo`, mostrados.join(' | '))
   return esperados
 }
 
@@ -300,6 +309,61 @@ try {
   await outra.goto(`${URL_BASE}#/saiba-mais/${idLink}`, { waitUntil: 'domcontentloaded' })
   await outra.waitForSelector('.detail:not(.hidden) h1', { timeout: 120000 })
   assert((await outra.locator('.detail h1').textContent()) === EXPERIENCES[0].title, 'abrir o link #/saiba-mais/<id> mostra a página direto')
+
+  /* 10) Ordem cronológica decrescente nos botões ← / → da página "Saiba Mais" */
+  log('10) Ordem cronológica decrescente')
+  /** Troca a página aberta para outro recorte (o mesmo módulo que o jogo usa) e espera o título aparecer. */
+  const abrirPagina = async (id) => {
+    await outra.evaluate(async (i) => (await import('/src/ui/detail.js')).openDetail(i), id)
+    const titulo = ITEMS.find((i) => i.id === id).title
+    await outra.waitForFunction((t) => document.querySelector('.detail h1')?.textContent === t, titulo)
+  }
+  const rua = itemsOfStreet('design')
+  const iMeio = Math.floor(rua.length / 2)
+  await abrirPagina(rua[iMeio].id)
+  const anterior = outra.locator('.detail-nav a[data-detail]', { hasText: '←' })
+  const proximo = outra.locator('.detail-nav a[data-detail]', { hasText: '→' })
+  assert((await anterior.getAttribute('data-detail')) === rua[iMeio - 1].id, '"←" leva ao recorte anterior da rua', rua[iMeio - 1].id)
+  assert(rua[iMeio - 1].sort >= rua[iMeio].sort && (await anterior.getAttribute('title')) === 'Mais recente', '"←" é o mais RECENTE', `${rua[iMeio - 1].sort} ≥ ${rua[iMeio].sort}`)
+  assert((await proximo.getAttribute('data-detail')) === rua[iMeio + 1].id, '"→" leva ao próximo recorte da rua', rua[iMeio + 1].id)
+  assert(rua[iMeio + 1].sort <= rua[iMeio].sort && (await proximo.getAttribute('title')) === 'Mais antigo', '"→" é o mais ANTIGO', `${rua[iMeio + 1].sort} ≤ ${rua[iMeio].sort}`)
+  await abrirPagina(rua[0].id)
+  assert((await outra.locator('.detail-nav a', { hasText: '←' }).count()) === 0, 'o recorte mais recente da rua não tem "←"')
+  await abrirPagina(rua.at(-1).id)
+  assert((await outra.locator('.detail-nav a', { hasText: '→' }).count()) === 0, 'o recorte mais antigo da rua não tem "→"')
+
+  /* 11) Arquivos do próprio site no visualizador (vídeo, áudio, imagem) */
+  log('11) Arquivos do site no visualizador')
+  await outra.evaluate(() => {
+    window.__midia = []
+    document.addEventListener('portfolio:media', (e) => window.__midia.push(Boolean(e.detail?.playing)))
+  })
+  const arquivos = [
+    { id: 'ux-eu-em-pixar-num-video', ext: /\.mp4$/i, art: 'o', chave: 'video', nome: 'vídeo', seletor: '.viewer-video-box video', tipo: /^video\/mp4/, eventos: [true, false] },
+    { id: 'div-letras-para-musicar', ext: /\.mp3$/i, art: 'o', chave: 'audio', nome: 'áudio', seletor: '.viewer-audio audio', tipo: /^audio\/mpeg/, eventos: [true, false] },
+    { id: 'div-carta-de-recomendacao-anp', ext: /\.jpe?g$/i, art: 'a', chave: 'imagem', nome: 'imagem', seletor: '.viewer-image-box img', tipo: /^image\/jpeg/, eventos: [] },
+  ]
+  for (const a of arquivos) {
+    await abrirPagina(a.id)
+    const botao = EXPERIENCES.find((e) => e.id === a.id).links.find((l) => a.ext.test(l.url))
+    assert(botao, `${a.id} tem um botão com ${a.nome} do próprio site`, botao?.url)
+    await outra.evaluate(() => (window.__midia.length = 0))
+    await outra.locator(`.detail a.btn[href="${botao.url}"]`).evaluate((el) => el.click())
+    await outra.waitForSelector(`.viewer:not(.hidden) ${a.seletor}`, { timeout: 30000 })
+    const src = await outra.locator(a.seletor).getAttribute('src')
+    assert(src === new URL(botao.url, outra.url()).href, `${a.art} ${a.nome} abre no player do visualizador`, botao.url)
+    const resp = await outra.request.get(src, { headers: { Range: 'bytes=0-1023' } })
+    assert([200, 206].includes(resp.status()) && a.tipo.test(resp.headers()['content-type'] ?? ''), `o site serve ${a.art} ${a.nome}`, `${resp.status()} ${resp.headers()['content-type']}`)
+    if (a.nome === 'imagem') await outra.waitForFunction((sel) => document.querySelector(sel)?.naturalWidth > 0, a.seletor)
+    assert((await outra.locator('.viewer .viewer-hint a[download]').count()) === 1, `o visualizador tem o botão "Baixar" d${a.art} ${a.nome}`)
+    await outra.waitForTimeout(500) // deixa o player desenhar o primeiro quadro antes da foto
+    await foto(outra, `11-visualizador-${a.chave}`)
+    await outra.locator('.viewer [data-viewer="close"]').evaluate((el) => el.click())
+    await outra.waitForSelector('.viewer.hidden', { state: 'attached' })
+    const eventos = await outra.evaluate(() => window.__midia)
+    assert(JSON.stringify(eventos) === JSON.stringify(a.eventos), `música de fundo: ${a.eventos.length ? 'pausa ao abrir e volta ao fechar' : 'imagem não mexe na música'}`, JSON.stringify(eventos))
+    await outra.waitForTimeout(400) // o "voltar" do histórico (fechar o visualizador) termina antes do próximo recorte
+  }
   await outra.close()
 
   assert(consoleProblems.length === 0, 'nenhum erro no console durante todo o teste', consoleProblems.join(' | '))

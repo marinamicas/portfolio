@@ -4,7 +4,7 @@
    Papel deste arquivo: transformar o que a pessoa já conquistou (os ids em `state.collected`
    e os "Saiba Mais" visitados em `state.links`) num RESUMO organizado:
    - quantos recortes foram conquistados, em porcentagem e por rua;
-   - quais foram (título, data, instituição, resumo curto, etiquetas);
+   - quais foram (título, data, instituição, resumo curto, etiquetas), do mais recente ao mais antigo em cada rua;
    - os assuntos que mais apareceram e o período que a trajetória conquistada cobre;
    - quais "Saiba Mais" já foram visitados.
    Os recortes que AINDA NÃO foram conquistados nunca aparecem pelo nome (o jogo não entrega
@@ -120,7 +120,8 @@ export function buildSummary({ items, groups, collected, visited = [], now = new
   const got = new Set(collected)
   const seen = new Set(visited)
 
-  // 1) uma seção por rua/categoria, na ordem em que aparecem em ITEMS
+  // 1) uma seção por rua/categoria, na ordem em que aparecem em ITEMS; dentro de cada seção os recortes
+  //    seguem a ordem de ITEMS, ou seja, cronológica decrescente (do mais recente ao mais antigo)
   /** @type {Map<string, object>} */
   const sections = new Map()
   for (const it of items) {

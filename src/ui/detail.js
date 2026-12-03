@@ -13,7 +13,8 @@ import { ui } from './modal.js'
    - a capa (a imagem da esquerda do slide) — nas Formações, um emblema desenhado;
    - título, data, instituição, categoria e TODAS as etiquetas;
    - todo o texto, com os links clicáveis; e os botões de link do slide;
-   - atalhos para experiências relacionadas e para o recorte anterior/próximo da mesma rua.
+   - atalhos para experiências relacionadas e para o recorte anterior/próximo da mesma rua
+     (a rua vai do mais recente ao mais antigo: "←" = mais recente, "→" = mais antigo).
    Nada é escrito aqui à mão: a página é gerada de src/data/experiencias.js e formacoes.js.
    Por isso, ao editar um recorte nesses arquivos, a página dele muda sozinha.
 
@@ -88,10 +89,12 @@ function pageHTML(it) {
     .filter(Boolean)
     .map((r) => `<a class="btn ghost" href="${detailHash(r.id)}" data-detail="${escapeHTML(r.id)}">${escapeHTML(r.short)}</a>`)
     .join('')
-  // anterior / próximo na mesma rua (ordem cronológica)
+  // anterior / próximo na mesma rua, que está em ordem cronológica decrescente:
+  // "←" leva ao recorte MAIS RECENTE (o anterior na rua) e "→" ao MAIS ANTIGO (o próximo na rua)
   const street = itemsOfStreet(it.group)
   const at = street.findIndex((s) => s.id === it.id)
-  const nav = (other, label) => (other ? `<a class="btn ghost" href="${detailHash(other.id)}" data-detail="${escapeHTML(other.id)}">${label} ${escapeHTML(other.short)}</a>` : '')
+  const nav = (other, label, hint) =>
+    other ? `<a class="btn ghost" href="${detailHash(other.id)}" data-detail="${escapeHTML(other.id)}" title="${hint}">${label} ${escapeHTML(other.short)}</a>` : ''
   return `
     <header class="detail-bar">
       <button type="button" class="detail-back" data-detail-close>← Voltar ao jogo</button>
@@ -108,7 +111,7 @@ function pageHTML(it) {
         <div class="detail-body">${paragraphs}</div>
         ${links ? `<div class="actions">${links}</div>` : ''}
         ${related ? `<h2>Veja também</h2><div class="actions">${related}</div>` : ''}
-        <nav class="detail-nav actions" aria-label="Outros recortes desta rua">${nav(street[at - 1], '←')}${nav(street[at + 1], '→')}</nav>
+        <nav class="detail-nav actions" aria-label="Outros recortes desta rua">${nav(street[at - 1], '←', 'Mais recente')}${nav(street[at + 1], '→', 'Mais antigo')}</nav>
       </div>
     </article>`
 }

@@ -1,4 +1,4 @@
-import { GROUPS, ITEMS } from '../data/level.js'
+import { GROUPS, ITEMS, mostRecentFirst } from '../data/level.js'
 import { state } from '../core/state.js'
 import { escapeHTML } from '../utils/richText.js'
 import { buildTagIndex, filterGroups, matchItems, normalize } from '../utils/tagIndex.js'
@@ -11,7 +11,8 @@ import { ui } from './modal.js'
 
    Botão "Buscar tags" do HUD → janela com todas as etiquetas dos recortes, organizadas em grupos
    (src/data/tags.js). A pessoa escolhe etiquetas e vê na hora quais recortes combinam
-   ("qualquer uma" = OU, ou "todas" = E). Dali:
+   ("qualquer uma" = OU, ou "todas" = E), na lista de resultados em ordem cronológica
+   decrescente (do mais recente ao mais antigo, misturando as ruas). Dali:
    - "Traçar rota": o jogo desenha no chão a linha neon até os recortes encontrados (ainda de pé);
    - "Piloto automático": além de traçar, a bike percorre a rota sozinha explodindo todos eles.
    Enquanto há uma rota, a barra #route-bar (dentro do HUD) mostra o progresso e os botões
@@ -20,7 +21,7 @@ import { ui } from './modal.js'
    As etiquetas vêm dos próprios recortes (campo `tags` em src/data/experiencias.js e formacoes.js):
    etiqueta nova aparece aqui sozinha. A escolha fica guardada enquanto a página estiver aberta.
 
-   Depende de: level.js (ITEMS, GROUPS), state.js (o que já foi conquistado), tagIndex.js,
+   Depende de: level.js (ITEMS, GROUPS, mostRecentFirst), state.js (o que já foi conquistado), tagIndex.js,
    world/autopilot.js (rota e piloto), modal.js (a janela) e effects.js (avisos).
    Quem usa: main.js (só importa este arquivo, que se liga sozinho ao botão e à barra).
    Aparência: blocos "Busca por tags" e "Barra da rota" em src/styles/main.css.
@@ -106,7 +107,8 @@ function refresh() {
     : '<span class="search-empty">Nenhuma etiqueta escolhida.</span>'
   // recortes encontrados
   const ids = matched()
-  const found = ITEMS.filter((it) => ids.has(it.id))
+  // lista única misturando as ruas: do mais recente ao mais antigo (a ordem da rota, no autopilot.js, é outra: a do caminho)
+  const found = ITEMS.filter((it) => ids.has(it.id)).sort(mostRecentFirst)
   const pending = found.filter((it) => !state.collected.includes(it.id))
   els.summary.textContent = !selected.size
     ? ''

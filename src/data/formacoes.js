@@ -17,7 +17,9 @@
    - title:       curso (título do cartão e da página "Saiba Mais")
    - short:       (opcional) título curto do cartão 3D, para títulos muito longos
    - institution: instituição (aparece na página "Saiba Mais")
-   - date:        período como aparece no slide (texto livre); sort: AAAA-MM-DD só para ordenar na rua
+   - date:        período como aparece no slide (texto livre)
+   - sort:        AAAA-MM-DD (use o fim do curso) só para ordenar: o jogo mostra do mais recente ao mais antigo
+                  (ordem cronológica decrescente). A ordem dos registros neste arquivo NÃO importa.
    - cover:       imagem de capa em src/assets/covers/ (a imagem do diploma no slide).
                   Sem capa (null), o jogo desenha um emblema com o texto de `emblem`.
    - emblem:      (só sem capa) texto grande do emblema desenhado, normalmente a sigla da instituição
