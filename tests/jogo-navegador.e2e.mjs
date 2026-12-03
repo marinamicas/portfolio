@@ -339,9 +339,9 @@ try {
     document.addEventListener('portfolio:media', (e) => window.__midia.push(Boolean(e.detail?.playing)))
   })
   const arquivos = [
-    { id: 'ux-eu-em-pixar-num-video', ext: /\.mp4$/i, nome: 'vídeo', seletor: '.viewer-video-box video', tipo: /^video\/mp4/, eventos: [true, false] },
-    { id: 'div-letras-para-musicar', ext: /\.mp3$/i, nome: 'áudio', seletor: '.viewer-audio audio', tipo: /^audio\/mpeg/, eventos: [true, false] },
-    { id: 'div-carta-de-recomendacao-anp', ext: /\.jpe?g$/i, nome: 'imagem', seletor: '.viewer-image-box img', tipo: /^image\/jpeg/, eventos: [] },
+    { id: 'ux-eu-em-pixar-num-video', ext: /\.mp4$/i, art: 'o', chave: 'video', nome: 'vídeo', seletor: '.viewer-video-box video', tipo: /^video\/mp4/, eventos: [true, false] },
+    { id: 'div-letras-para-musicar', ext: /\.mp3$/i, art: 'o', chave: 'audio', nome: 'áudio', seletor: '.viewer-audio audio', tipo: /^audio\/mpeg/, eventos: [true, false] },
+    { id: 'div-carta-de-recomendacao-anp', ext: /\.jpe?g$/i, art: 'a', chave: 'imagem', nome: 'imagem', seletor: '.viewer-image-box img', tipo: /^image\/jpeg/, eventos: [] },
   ]
   for (const a of arquivos) {
     await abrirPagina(a.id)
@@ -351,11 +351,13 @@ try {
     await outra.locator(`.detail a.btn[href="${botao.url}"]`).evaluate((el) => el.click())
     await outra.waitForSelector(`.viewer:not(.hidden) ${a.seletor}`, { timeout: 30000 })
     const src = await outra.locator(a.seletor).getAttribute('src')
-    assert(src === new URL(botao.url, outra.url()).href, `o ${a.nome} abre no player do visualizador`, botao.url)
+    assert(src === new URL(botao.url, outra.url()).href, `${a.art} ${a.nome} abre no player do visualizador`, botao.url)
     const resp = await outra.request.get(src, { headers: { Range: 'bytes=0-1023' } })
-    assert([200, 206].includes(resp.status()) && a.tipo.test(resp.headers()['content-type'] ?? ''), `o site serve o ${a.nome}`, `${resp.status()} ${resp.headers()['content-type']}`)
+    assert([200, 206].includes(resp.status()) && a.tipo.test(resp.headers()['content-type'] ?? ''), `o site serve ${a.art} ${a.nome}`, `${resp.status()} ${resp.headers()['content-type']}`)
     if (a.nome === 'imagem') await outra.waitForFunction((sel) => document.querySelector(sel)?.naturalWidth > 0, a.seletor)
-    assert((await outra.locator('.viewer .viewer-hint a[download]').count()) === 1, `o visualizador tem o botão "Baixar" do ${a.nome}`)
+    assert((await outra.locator('.viewer .viewer-hint a[download]').count()) === 1, `o visualizador tem o botão "Baixar" d${a.art} ${a.nome}`)
+    await outra.waitForTimeout(500) // deixa o player desenhar o primeiro quadro antes da foto
+    await foto(outra, `11-visualizador-${a.chave}`)
     await outra.locator('.viewer [data-viewer="close"]').evaluate((el) => el.click())
     await outra.waitForSelector('.viewer.hidden', { state: 'attached' })
     const eventos = await outra.evaluate(() => window.__midia)
