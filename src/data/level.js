@@ -11,6 +11,7 @@
    - TEXTS       → todos os textos longos (apresentação, zerou, game over, easter egg da bike…)
    - GROUPS      → categorias dos recortes (rótulo e cor do recorte provisório)
    - STREETS/ITEMS → ★ as ruas e os recortes colecionáveis, montados a partir dos arquivos acima
+                   (em ordem cronológica decrescente: o mais recente primeiro)
    - ROADS/SIGNS → ruas e placas magnéticas
    - CHECKPOINTS → pontos de chegada do botão Rebobinar
    - BOUNDS      → limites do mapa
@@ -103,7 +104,8 @@ export const GROUPS = {
 
    Os recortes NÃO são mais escritos à mão aqui: eles vêm dos arquivos de dados
    (src/data/experiencias.js e src/data/formacoes.js) e o jogo os distribui sozinho
-   pelas ruas, do mais antigo (perto da entrada) ao mais novo (no fim da rua).
+   pelas ruas em ordem cronológica DECRESCENTE: o mais recente perto da entrada (bifurcação)
+   e o mais antigo no fim da rua.
    Para mudar o espaçamento ou a posição de uma rua, mexa em STREETS.
    ========================================================================== */
 
@@ -119,7 +121,7 @@ const CARD_SIZE = [CARD.width, (CARD.width * CARD.unitH) / CARD.unitW]
 const PROFILE_CARD_SIZE = [CARD.width, (CARD.width * 600) / 285]
 
 /**
- * Cada rua: x (posição lateral), startZ (onde fica o 1º recorte) e step (metros entre dois recortes).
+ * Cada rua: x (posição lateral), startZ (onde fica o 1º recorte, o MAIS RECENTE) e step (metros entre dois recortes).
  * O comprimento da rua se ajusta sozinho à quantidade de recortes do grupo.
  * Para a bike chegar antes ao fim de uma rua, diminua o `step`.
  */
@@ -170,6 +172,7 @@ function toItem(e, kind, index) {
     group: e.group,
     kind,
     slide: e.slide ?? null,
+    sort: e.sort, // AAAA-MM-DD: guardado no item para quem precisa reordenar (ex.: a lista da busca por tags)
     title: e.title,
     short: e.short ?? e.title,
     date: e.date,
@@ -187,11 +190,25 @@ function toItem(e, kind, index) {
   }
 }
 
-/** Ordena do mais antigo para o mais novo (campo `sort`); datas iguais seguem o slide de número maior primeiro. */
-const chronological = (a, b) => a.sort.localeCompare(b.sort) || (b.slide ?? 0) - (a.slide ?? 0)
+/**
+ * ★ ORDEM CRONOLÓGICA DECRESCENTE: do mais recente para o mais antigo (campo `sort`, AAAA-MM-DD).
+ * É a ordem de TODAS as experiências e formações: na rua (o mais recente fica logo na bifurcação
+ * e o mais antigo no fim da rua), no inventário, no resumo, na busca por tags e nos atalhos
+ * "←" / "→" da página "Saiba Mais".
+ * Datas iguais seguem a ordem dos slides do PDF original (slide de número menor primeiro);
+ * sem slide (as formações), vale a ordem em que foram escritas no arquivo de dados.
+ * Serve para registros dos arquivos de dados e para itens do jogo (ambos têm `sort` e `slide`).
+ * Para voltar à ordem do mais antigo para o mais novo, troque `b` por `a` no `localeCompare`
+ * e inverta a ordem dos slides no desempate.
+ * @param {{sort?: string, slide?: number|null}} a
+ * @param {{sort?: string, slide?: number|null}} b
+ * @returns {number} negativo se `a` vem antes de `b`
+ */
+export const mostRecentFirst = (a, b) => (b.sort ?? '').localeCompare(a.sort ?? '') || (a.slide ?? 0) - (b.slide ?? 0)
 
 /**
- * Monta os itens de uma rua: filtra o grupo, ordena por data e posiciona.
+ * Monta os itens de uma rua: filtra o grupo, ordena do mais recente ao mais antigo e posiciona
+ * (índice 0 = o mais recente, o mais próximo da bifurcação).
  * @param {object[]} list registros dos arquivos de dados
  * @param {string} group chave do grupo (ex.: 'design')
  * @param {'experiencia'|'formacao'} kind
@@ -199,7 +216,7 @@ const chronological = (a, b) => a.sort.localeCompare(b.sort) || (b.slide ?? 0) -
 const streetItems = (list, group, kind) =>
   list
     .filter((e) => e.group === group)
-    .sort(chronological)
+    .sort(mostRecentFirst)
     .map((e, i) => toItem(e, kind, i))
 
 /**

@@ -10,10 +10,11 @@
    6. links do texto (#/saiba-mais/<id>) com o endereço do site, sem levar o #… da página atual;
    7. cada emissão é nova (reflete o inventário do momento) e não altera os dados recebidos;
    8. as etiquetas são contadas sem diferenciar maiúsculas/acentos e o ranking respeita TOP_TAGS;
-   9. data/hora e nome do arquivo no padrão brasileiro.
+   9. data/hora e nome do arquivo no padrão brasileiro;
+  10. dentro de cada rua, os recortes listados seguem a ordem cronológica decrescente (do mais recente ao mais antigo).
    Sai com código 1 se algum teste falhar (usado também pelo GitHub Actions).
    ========================================================================== */
-import { GROUPS, ITEMS } from '../src/data/level.js'
+import { GROUPS, ITEMS, itemsOfStreet } from '../src/data/level.js'
 import { buildSummary, clip, formatDateTime, plural, SUMMARY_MAX, summaryFileName, summaryToText, TOP_TAGS } from '../src/utils/resumo.js'
 
 let failed = 0
@@ -123,6 +124,23 @@ test('inventário completo: 100%, sem "faltam" e sem "… e mais"', () => {
   ok(!text.includes('… e mais') && !text.includes('Faltam'), 'não deveria sobrar nada a descobrir')
   ok(text.includes('Trajetória completa'), 'faltou a frase final de trajetória completa')
   eq(text.split('\n').filter((l) => l.startsWith('• ')).length, ITEMS.length, 'recortes listados')
+})
+
+test('em cada rua os recortes saem do mais recente ao mais antigo (resumo e texto)', () => {
+  const s = emit(ITEMS.map((i) => i.id))
+  const dataDe = new Map(ITEMS.map((i) => [i.id, i.sort]))
+  for (const sec of s.sections.filter((x) => x.id !== 'intro')) {
+    const esperado = itemsOfStreet(sec.id).map((i) => i.id)
+    eq(sec.items.map((i) => i.id).join(','), esperado.join(','), `ordem da seção "${sec.label}"`)
+    const datas = sec.items.map((i) => dataDe.get(i.id))
+    ok(datas.every((d, n) => n === 0 || datas[n - 1] >= d), `seção "${sec.label}" fora de ordem decrescente: ${datas.join(' → ')}`)
+  }
+  // no texto, os "•" de uma rua aparecem na mesma ordem (a 1ª formação listada é a mais recente)
+  const linhas = summaryToText(s).split('\n').filter((l) => l.startsWith('• '))
+  const formacoes = itemsOfStreet('formacoes').map((i) => i.short)
+  const nasFormacoes = linhas.filter((l) => formacoes.some((f) => l.startsWith(`• ${f}`)))
+  eq(nasFormacoes.length, formacoes.length, 'formações no texto')
+  ok(nasFormacoes[0].startsWith(`• ${formacoes[0]}`) && nasFormacoes.at(-1).startsWith(`• ${formacoes.at(-1)}`), 'formações fora de ordem no texto')
 })
 
 test('ids que não existem mais são ignorados', () => {

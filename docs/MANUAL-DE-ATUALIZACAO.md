@@ -121,8 +121,8 @@ portfolio/
 │   ├── og-image.jpg        ← imagem de prévia ao compartilhar o link (1200×630)
 │   ├── robots.txt, sitemap.xml ← ajudam o Google a indexar
 │   ├── som.mp3             ← música de fundo (de Daniel Micas Jardim da Silva)
-│   └── docs/               ← currículo em PDF e a pasta diplomas/ (PDF do diploma de cada formação)
-├── docs/                   ← este manual e o levantamento dos links do Google Drive (LINKS-DO-GOOGLE-DRIVE.md)
+│   └── docs/               ← currículo em PDF, diplomas/ (PDF do diploma de cada formação) e experiencias/ (PDF, vídeo, áudio e imagem dos botões dos recortes)
+├── docs/                   ← este manual e o controle dos links do Google Drive (LINKS-DO-GOOGLE-DRIVE.md): o que já veio para o site e o que falta
 ├── tests/                  ← testes automáticos (dados, resumo do inventário, piloto automático e jogo no navegador)
 ├── .github/workflows/      ← publicação (deploy.yml) e verificação automática (verificar-build.yml)
 └── src/
@@ -167,7 +167,7 @@ portfolio/
     │   ├── matrix.js       ← chuva de caracteres verdes do rebobinar
     │   ├── profile.js      ← foto de perfil: miniatura, foto no céu e janela "Sobre a Marina"
     │   ├── screens.js      ← cabeçalho (barra e vidas) e janelas: item, inventário, zerou, game over, fim das vidas, resetar
-    │   ├── viewer.js       ← visualizador em tela cheia para os links "Saiba mais"
+    │   ├── viewer.js       ← visualizador em tela cheia: links "Saiba mais", PDFs e vídeo/áudio/imagem do site
     │   ├── pins.js         ← janelas presas no chão depois que o recorte é destruído (com o "Saiba Mais")
     │   ├── detail.js       ← página "Saiba Mais" montada dos dados (#/saiba-mais/<id>)
     │   ├── search.js       ← janela "Buscar tags" e barra da rota
@@ -265,7 +265,7 @@ Esta é a tarefa mais frequente do portfólio. Desde a atualização gamificada,
 | A **capa** (a imagem da esquerda do slide) | `src/assets/covers/` |
 | (Só se criar tags novas e quiser organizá-las) o **grupo da tag** | `src/data/tags.js` |
 
-O **cartão 3D é desenhado pelo jogo** a partir do cadastro: você **não** exporta mais cartão do Figma. Inventário, porcentagem de "Conhecimento sobre Marina", vidas, janela presa no chão, explosão em papel, página **"Saiba Mais"**, busca por tags, piloto automático e "Você zerou!" se ajustam **sozinhos**. A posição na rua vem da **data** (`sort`): o mais antigo fica perto da bifurcação.
+O **cartão 3D é desenhado pelo jogo** a partir do cadastro: você **não** exporta mais cartão do Figma. Inventário, porcentagem de "Conhecimento sobre Marina", vidas, janela presa no chão, explosão em papel, página **"Saiba Mais"**, busca por tags, piloto automático e "Você zerou!" se ajustam **sozinhos**. A posição na rua vem da **data** (`sort`) e a ordem é **cronológica decrescente**: o **mais recente** fica perto da bifurcação e o **mais antigo** no fim da rua. A mesma ordem vale no inventário, no resumo, na lista da busca por tags e nos botões ← / → do "Saiba Mais".
 
 > As ruas têm **contagem fixa**: UX/UI Design = 17, Desenvolvimento = 5, Diversos = 22, Formações = 3. Ao adicionar ou remover um recorte, o teste `npm test` avisa que a contagem mudou. Se foi de propósito, atualize os números em `tests/dados.test.mjs` (`EXPECTED`).
 
@@ -315,12 +315,12 @@ No cartão 3D a capa preenche o quadro (o excesso é cortado nas bordas); na pá
 | `title` | Título completo (página "Saiba Mais") | Texto livre. |
 | `short` | (opcional) título curto do cartão 3D | Use quando o título for muito longo. |
 | `date` | Data mostrada | Texto livre (`'04 a 07/08/26'`). |
-| `sort` | Ordem na rua | `'AAAA-MM-DD'`, do mais antigo (perto da entrada) ao mais novo. |
+| `sort` | Ordem na rua (e em todas as listas) | `'AAAA-MM-DD'`. A ordem é cronológica **decrescente**: o mais recente fica perto da bifurcação e o mais antigo no fim da rua. Em período (`'04 a 07/08/26'`), use a data **final**. Precisa bater com `date` (o `npm test` confere). A ordem em que o recorte está escrito no arquivo não importa. |
 | `cover` | Nome do arquivo da capa | Igual ao arquivo em `src/assets/covers/`, com extensão. |
 | `summary` | (opcional) resumo do cartão e da janela | Sem ele, usa o início do 1º parágrafo. |
 | `tags` | Etiquetas da busca | Pelo menos 3. A 1ª é a **categoria** (`'UX/UI Design'`, `'Desenvolvimento'` ou `'Diversos'`); a última costuma ser o **ano**. |
 | `paragraphs` | Texto completo da página "Saiba Mais" | Lista de parágrafos. Link no texto: `[texto](https://…)`. Atalho: `[texto](#/saiba-mais/id)`. |
-| `links` | Botões de link da página | `{ label, url }`; use `[]` se não houver. |
+| `links` | Botões de link da página | `{ label, url }`; use `[]` se não houver. A `url` pode ser um endereço (`https://…`) ou um arquivo do próprio site, como `'./docs/experiencias/<arquivo>.pdf'` (veja "Arquivos dos botões", abaixo). |
 | `related` | (opcional) ids que aparecem em "Veja também" | Precisam existir. |
 
 Cuidados de escrita: cada campo termina com **vírgula**; cada recorte termina com `},`; textos ficam entre **aspas simples** `'…'` (se o texto tiver uma aspa simples, escreva-o entre crases `` `…` `` ou troque por ’).
@@ -332,11 +332,23 @@ Cuidados de escrita: cada campo termina com **vírgula**; cada recorte termina c
 
 #### Passo 5 — Rodar o teste
 
-`npm test` (ou veja o resultado na aba **Actions** do GitHub, depois de enviar). Ele confere ids únicos, capas existentes, links, `related`, tags, as contagens 17/5/22/3, o PDF do diploma de cada formação e o resumo do inventário.
+`npm test` (ou veja o resultado na aba **Actions** do GitHub, depois de enviar). Ele confere ids únicos, capas existentes, links, `related`, tags, as contagens 17/5/22/3, o PDF do diploma de cada formação, a **ordem cronológica decrescente** de cada rua (e se `sort` bate com `date`), os arquivos ligados por `./docs/…` e o resumo do inventário. Ele também **avisa** (⚠, sem falhar) sobre arquivo sobrando em `public/docs/experiencias/` e sobre botões que ainda apontam para o Google Drive/Docs.
+
+#### Arquivos dos botões (PDF, vídeo, áudio e imagem do próprio site)
+
+Quando o arquivo de um botão está no Google Drive e exige permissão, o visitante vê "Você precisa de permissão". Para evitar isso, o arquivo fica **dentro do site**:
+
+1. Coloque o arquivo em `public/docs/experiencias/`. Nome sugerido: `<id-do-recorte>--<descrição>.<extensão>` (só letras minúsculas sem acento, números, hífen e ponto).
+2. No `links` do recorte, escreva o caminho: `{ label: 'Arquivo em PDF', url: './docs/experiencias/<arquivo>.pdf' }`. Atenção: o caminho **começa com `./docs/`**, sem `public/`.
+3. Formatos aceitos pelo visualizador: **PDF**, **vídeo** (`.mp4`, `.webm`, `.m4v`, `.mov`), **áudio** (`.mp3`, `.m4a`, `.aac`, `.ogg`, `.wav`) e **imagem** (`.jpg`, `.png`, `.webp`, `.gif`, `.avif`). Recomendado: vídeo em **MP4 (H.264/AAC)** e áudio em **MP3**.
+4. O GitHub não aceita arquivo acima de **100 MB** (o `npm test` falha acima de 95 MB). Para vídeo maior, use um link do YouTube "não listado".
+5. Rode o `npm test`: ele falha se o arquivo ligado não existir e avisa se sobrar arquivo na pasta.
+
+Os **4 links que ainda estão no Google** e os links do Google que existem **dentro de PDFs** (como o currículo) estão no arquivo `docs/LINKS-DO-GOOGLE-DRIVE.md`, com o que enviar para cada um.
 
 #### Formações
 
-Mesma ideia, no arquivo `src/data/formacoes.js`, com mais um campo: `institution` (instituição). `group` é sempre `'formacoes'` e a 1ª tag é `'Formações'`.
+Mesma ideia, no arquivo `src/data/formacoes.js`, com mais um campo: `institution` (instituição). `group` é sempre `'formacoes'` e a 1ª tag é `'Formações'`. O `sort` é o fim do curso (AAAA-MM-DD) e a rua vai do mais recente ao mais antigo (PUC Minas, FEUC, FAETERJ-Rio).
 
 - **Capa:** a imagem do diploma (do slide). Ponha o arquivo em `src/assets/covers/` e escreva o nome em `cover`. Sem imagem, use `cover: null` e `emblem: 'Sigla'` (o jogo desenha um emblema).
 - **Diploma em PDF:** coloque o arquivo em `public/docs/diplomas/` e acrescente em `links` o botão `{ label: 'Diploma (PDF)', url: './docs/diplomas/nome-do-arquivo.pdf' }`. O `npm test` falha se uma formação ficar sem esse botão ou se o arquivo não existir.
@@ -745,7 +757,7 @@ simular a pinça com dois dedos.
 
 **Arquivo:** `src/ui/viewer.js`.
 
-Links para outro site, PDF, e-mail ou telefone (por exemplo, os "Saiba mais" dos recortes) são interceptados e
+Links para outro site, PDF, vídeo, áudio, imagem, e-mail ou telefone (por exemplo, os "Saiba mais" dos recortes) são interceptados e
 abertos por cima do jogo, em tela cheia. O jogo fica pausado e, ao fechar (botão **✕ Voltar ao jogo**, tecla **Esc**
 ou botão **voltar** do celular), tudo continua exatamente de onde parou.
 
@@ -759,6 +771,7 @@ copiam o topo da página, elas seguem a mesma regra. Para um contato voltar ao v
 | Site comum (ex.: portfólio no Behance, artigo) | O site dentro de um quadro (iframe) |
 | YouTube / Vimeo | O player de vídeo (o endereço é convertido para a versão "embed") |
 | PDF | No computador, o PDF no leitor do navegador. No celular, um cartão com "Abrir PDF" (leitor do aparelho, nova aba) e "Baixar": celulares não mostram PDF dentro da página e o visualizador do Google recusa arquivos grandes |
+| Vídeo, áudio ou imagem **do próprio site** (ex.: `./docs/experiencias/x.mp4`) | Um player do navegador (`<video>`, `<audio>` ou `<img>`) com o botão "Baixar", em qualquer aparelho. Enquanto um vídeo ou áudio está aberto, a **música de fundo pausa** (evento `portfolio:media`, ouvido por `src/ui/audio.js`) e volta ao fechar. Formatos reconhecidos: lista `MEDIA_TYPES` em `viewer.js` |
 | E-mail / telefone | Cartão com o endereço, "Copiar" e "Abrir app de e-mail" / "Ligar" |
 | LinkedIn, GitHub, WhatsApp, Instagram… | Cartão com o link e "Copiar" (esses sites proíbem ser exibidos dentro de outras páginas) |
 
@@ -1013,6 +1026,8 @@ Rode o projeto (`npm run dev`) e confira esta lista:
 - [ ] O botão de som liga/desliga a música e mostra "Daniel Micas Jardim da Silva".
 - [ ] Rebobinar: cena verde, chuva de caracteres e volta rápida.
 - [ ] O "Saiba mais" (janela e janela do chão) abre no visualizador em tela cheia, sem nova aba, e o inventário mostra "🔗 saiba mais visitado".
+- [ ] Em cada rua, o recorte perto da bifurcação é o **mais recente** e o do fim da rua é o **mais antigo**; no "Saiba Mais", ← leva ao mais recente e → ao mais antigo.
+- [ ] Um botão com vídeo (.mp4) ou áudio (.mp3) do site toca no visualizador, a música de fundo pausa enquanto toca e volta ao fechar; um botão com imagem (.jpg) mostra a imagem.
 - [ ] Os contatos do topo (LinkedIn, GitHub, WhatsApp, currículo) abrem direto em nova aba e o e-mail abre o app de e-mail, sem aviso de saída.
 - [ ] Rebobinar para a bifurcação e para o início: os recortes conquistados **continuam destruídos**.
 - [ ] Apertar F5: os recortes conquistados continuam destruídos e o contador continua igual.
