@@ -1,5 +1,6 @@
 import { isTouchDevice } from '../core/device.js'
 import { escapeHTML } from '../utils/helpers.js'
+import { blocksIframe, displayHost } from '../utils/hosts.js'
 import { toast } from './effects.js'
 import { ui } from './modal.js'
 import iconCurriculo from '../assets/ui/icons/curriculo.png'
@@ -39,24 +40,13 @@ import iconCurriculo from '../assets/ui/icons/curriculo.png'
    Aparência: bloco "Visualizador em tela cheia" em src/styles/main.css.
 
    Onde mexer:
-   - NO_IFRAME_HOSTS: sites que aparecem em branco no iframe → adicione o domínio.
+   - NO_IFRAME_HOSTS (em src/utils/hosts.js): sites que aparecem em branco ou "recusados" no iframe → adicione o domínio.
+     Atenção: links curtos (como lnkd.in, do LinkedIn) precisam do domínio do link curto.
    - embeddableUrl: conversões de URL para versão incorporável (vídeos).
    - MEDIA_TYPES: extensões de vídeo/áudio/imagem que abrem no player próprio (arquivos deste site).
    - card(): textos e botões dos cartões (e-mail, telefone, site bloqueado).
    - Para um link específico NÃO passar pelo visualizador: atributo data-viewer-skip no <a>.
    ========================================================================== */
-
-// Sites que bloqueiam exibição em iframe (cabeçalhos X-Frame-Options / CSP frame-ancestors).
-// Comparação por domínio: 'linkedin.com' também vale para 'www.linkedin.com' e 'br.linkedin.com'.
-const NO_IFRAME_HOSTS = ['linkedin.com', 'github.com', 'wa.me', 'whatsapp.com', 'instagram.com', 'facebook.com', 'x.com', 'twitter.com', 'medium.com', 'dribbble.com', 'tiktok.com']
-
-/**
- * true se `host` é igual a algum domínio da lista ou é subdomínio dele.
- * @param {string} host ex.: 'www.linkedin.com'
- * @param {string[]} list domínios
- * @returns {boolean}
- */
-const matchesHost = (host, list) => list.some((h) => host === h || host.endsWith(`.${h}`))
 
 /** Extensões de arquivos do PRÓPRIO site que abrem no player do navegador, por tipo. */
 const MEDIA_TYPES = {
@@ -215,8 +205,8 @@ function render(url) {
     return card('✉', 'E-mail', 'Copie o endereço ou abra no seu aplicativo de e-mail.', `<a class="btn" href="${escapeHTML(url.href)}" data-viewer-skip>Abrir app de e-mail</a>`)
   }
   if (url.protocol === 'tel:') return card('☎', 'Telefone', 'Copie o número para ligar ou salvar nos contatos.', `<a class="btn" href="${escapeHTML(url.href)}" data-viewer-skip>Ligar</a>`)
-  if (matchesHost(host, NO_IFRAME_HOSTS)) {
-    return card('🔒', host, 'Este site não permite ser exibido dentro de outras páginas. Copie o link para visitá-lo depois, sem perder seu progresso no jogo.')
+  if (blocksIframe(host)) {
+    return card('🔒', displayHost(host), 'Este site não permite ser exibido dentro de outras páginas. Copie o link para visitá-lo depois, sem perder seu progresso no jogo.')
   }
   const kind = mediaKind(url)
   if (kind) return mediaHTML(kind, url)

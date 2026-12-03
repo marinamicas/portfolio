@@ -11,6 +11,8 @@
    - links dos botões e dos textos têm endereço válido e os atalhos [..](#/saiba-mais/id) apontam para ids que existem;
    - arquivos locais ligados por botões (./docs/...) existem em public/ e nenhum passa de 95 MB (limite do GitHub: 100 MB);
      arquivo sobrando em public/docs/experiencias/ e link que ainda aponta para o Google Drive/Docs viram AVISOS (⚠);
+   - LINKEDIN: todo link do LinkedIn (completo ou curto, lnkd.in), nos botões e dentro dos textos, abre no cartão
+     "Copiar link" do visualizador e não num quadro que o LinkedIn recusa (regras em src/utils/hosts.js);
    - ORDEM: o `sort` bate com a data escrita em `date` e as ruas ficam em ordem cronológica decrescente
      (do mais recente, perto da bifurcação, ao mais antigo, no fim da rua);
    - "related" aponta para recortes que existem;
@@ -23,6 +25,7 @@ import { FORMATIONS } from '../src/data/formacoes.js'
 import { ITEMS, STREETS, itemsOfStreet, mostRecentFirst } from '../src/data/level.js'
 import { buildTagIndex } from '../src/utils/tagIndex.js'
 import { isSafeUrl } from '../src/utils/richText.js'
+import { blocksIframe, displayHost } from '../src/utils/hosts.js'
 
 const problems = []
 const warn = []
@@ -123,6 +126,27 @@ if (fs.existsSync(experienciasDir)) {
 // 1c) botões que ainda apontam para o Google Drive/Docs (podem pedir permissão ao visitante): aviso, não erro
 const noGoogle = all.flatMap((e) => (e.links ?? []).filter((l) => /^https?:\/\/(drive|docs)\.google\.com\//i.test(l.url)).map((l) => `${e.id} → "${l.label}"`))
 if (noGoogle.length) warn.push(`${noGoogle.length} botão(ões) ainda apontam para o Google Drive/Docs (veja docs/LINKS-DO-GOOGLE-DRIVE.md): ${noGoogle.join('; ')}`)
+
+// 1c2) LINKEDIN: o LinkedIn recusa ser exibido dentro de outra página ("A conexão com www.linkedin.com foi recusada").
+//      Todo link dele, completo (linkedin.com) ou curto (lnkd.in/p/…), precisa cair no cartão "Copiar link" do visualizador.
+let linksLinkedin = 0
+for (const e of all) {
+  const enderecos = [...(e.links ?? []).map((l) => l.url), ...(e.paragraphs ?? []).flatMap((p) => [...p.matchAll(/\]\((https?:[^)\s]+)\)/g)].map((m) => m[1]))]
+  for (const url of enderecos) {
+    if (!/^https?:/i.test(url)) continue
+    let host
+    try {
+      host = new URL(url).hostname.replace(/^www\./, '')
+    } catch {
+      continue // endereço inválido: já acusado acima
+    }
+    if (host !== 'lnkd.in' && !host.endsWith('linkedin.com')) continue
+    linksLinkedin++
+    if (!blocksIframe(host)) fail(`${e.id}: o link do LinkedIn ${url} abriria num quadro que o LinkedIn recusa (acrescente "${host}" em NO_IFRAME_HOSTS, src/utils/hosts.js)`)
+  }
+}
+if (displayHost('lnkd.in') !== 'linkedin.com') fail('o cartão de um link curto lnkd.in deveria mostrar "linkedin.com" (HOST_ALIASES em src/utils/hosts.js)')
+if (linksLinkedin === 0) warn.push('nenhum link do LinkedIn encontrado nos dados (o teste de LinkedIn não conferiu nada)')
 
 // 1d) ORDEM CRONOLÓGICA DECRESCENTE: em cada rua, o recorte seguinte nunca é mais novo que o anterior
 for (const g of Object.keys(CATEGORY)) {

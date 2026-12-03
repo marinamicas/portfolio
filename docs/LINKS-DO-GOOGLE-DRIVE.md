@@ -92,4 +92,4 @@ Estes não dependem de PDF: são páginas de outras plataformas. Vale conferir n
 
 - Protótipos do **Figma** precisam estar com o compartilhamento "Qualquer pessoa com o link pode ver".
 - **Notion:** a página precisa estar em "Compartilhar → Publicar na web".
-- **LinkedIn/Instagram:** costumam mostrar uma tela de login para quem não tem conta; isso é do próprio serviço e não tem como mudar daqui. Se algum post for importante, o ideal é guardar uma captura ou PDF dele aqui no repositório.
+- **LinkedIn (`lnkd.in` e `linkedin.com`) e Instagram:** dentro do jogo abrem como cartão com "Copiar link" (esses sites recusam ser exibidos em quadro). Fora do jogo, costumam mostrar uma tela de login para quem não tem conta; isso é do próprio serviço e não tem como mudar daqui. Se algum post for importante, o ideal é guardar uma captura ou PDF dele aqui no repositório.

@@ -625,6 +625,7 @@ portfolio/
         ├── tagIndex.js      # índice de etiquetas: busca sem acento, OU/E, grupos
         ├── resumo.js        # monta o resumo do inventário (números, assuntos, texto), sem DOM: testado no Node
         ├── richText.js      # mini-marcação [texto](url) dos textos e proteção contra HTML
+        ├── hosts.js         # sites que não podem aparecer dentro do jogo (LinkedIn, lnkd.in, Instagram…): viram o cartão "Copiar link"
         └── textures.js, helpers.js, profileImage.js
 ```
 
@@ -657,7 +658,7 @@ portfolio/
 - **Inventário:** mostra os recortes de cada rua em ordem cronológica decrescente, os conquistados em destaque, se o link "saiba mais" foi aberto e o botão **Saiba Mais**. Clicar num recorte leva a bike até ele. O botão **Emitir resumo** gera o resumo do que foi conquistado (veja [2.7](#27-resumo-do-inventário-emitir-resumo)).
 - **Game Over:** só ao tentar **fechar ou recarregar a aba** sem 100% do inventário (aviso nativo do navegador; se a pessoa ficar, aparece o Game Over).
 - **Contatos do topo** (LinkedIn, GitHub, e-mail, WhatsApp, currículo, também nas janelas "Zerou", "Contatos" e "Sobre"): abrem **direto** no destino, em nova aba (o e-mail abre o app de e-mail). Isso vem do atributo `data-viewer-skip` em cada `<a>` do `index.html`.
-- **Links dos recortes:** abrem num visualizador em tela cheia dentro do jogo. Sites que proíbem iframe mostram um cartão com "Copiar link". PDFs no celular mostram um cartão com "Abrir PDF" e "Baixar", porque celulares não exibem PDF dentro da página. Vídeo, áudio e imagem do próprio site abrem num player (`<video>`, `<audio>`, `<img>`) com botão "Baixar"; enquanto um vídeo ou áudio toca, a música de fundo pausa e volta ao fechar.
+- **Links dos recortes:** abrem num visualizador em tela cheia dentro do jogo. Sites que proíbem iframe (LinkedIn, inclusive os links curtos `lnkd.in`, Instagram, GitHub etc.) mostram um cartão com "Copiar link"; a lista fica em `src/utils/hosts.js` e o `npm test` falha se algum link do LinkedIn dos recortes não cair no cartão. PDFs no celular mostram um cartão com "Abrir PDF" e "Baixar", porque celulares não exibem PDF dentro da página. Vídeo, áudio e imagem do próprio site abrem num player (`<video>`, `<audio>`, `<img>`) com botão "Baixar"; enquanto um vídeo ou áudio toca, a música de fundo pausa e volta ao fechar.
 - **Contador de visitantes:** via API gratuita [Abacus](https://abacus.jasoncameron.dev); configuração em `VISITORS` (`level.js`).
 - **Sobre a Marina:** a miniatura da foto abre a janela com foto, apresentação, easter egg da bike e contatos.
 - **Zerou:** aparece quando o último recorte é atropelado.
