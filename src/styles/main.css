@@ -189,8 +189,10 @@ body.controls-off .touch-controls { display: none; }
    Fica no alto da área do jogo, logo abaixo dos botões de ação: assim nunca cobre a bike
    (que fica no meio/baixo da tela) nem os botões de direção. Começa invisível; src/ui/effects.js anima. */
 #toast { position: fixed; top: calc(var(--hud-h) + 66px); left: 50%; translate: -50% 0; max-width: min(560px, 86vw); padding: 10px 18px;
-  background: var(--purple); color: var(--white); font-weight: 700; text-align: center; z-index: 15; opacity: 0; visibility: hidden; pointer-events: none;
+  background: var(--purple); color: var(--white); font-weight: 700; text-align: center; z-index: 90; opacity: 0; visibility: hidden; pointer-events: none;
   clip-path: polygon(2% 0, 100% 8%, 98% 100%, 0 90%); }
+/* z-index 90: o aviso aparece por cima de TODAS as camadas (janela 20, página Saiba Mais 70, visualizador 80),
+   por exemplo o "Resumo copiado!" com a janela do resumo aberta. Não captura cliques (pointer-events: none). */
 /* Variante de dano (perdeu vida) */
 #toast.hurt { background: #b3123a; }
 
@@ -222,6 +224,53 @@ body.controls-off .touch-controls { display: none; }
 .inventory .got button:hover { background: var(--purple); }
 .inventory .locked button { opacity: .45; cursor: not-allowed; }
 .inventory small { display: block; opacity: .75; margin-top: 4px; }
+
+/* ---------- Resumo do inventário (src/ui/resumo.js, botão "Emitir resumo") ---------- */
+/* Janela um pouco mais larga que as outras: o resumo tem lista de recortes por rua */
+.summary-card { width: min(680px, 94vw); }
+.summary-card h3 { font-size: 15px; text-transform: uppercase; letter-spacing: .04em; margin: 18px 0 8px; }
+.summary-card h3 small { color: var(--purple); font-size: 13px; margin-left: 6px; }
+.summary-meta { font-size: 13px; opacity: .7; margin-bottom: 10px !important; }
+/* Barra de progresso (mesmo desenho da barra do cabeçalho, mas sobre fundo claro) */
+.summary-progress { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.summary-progress .bar { flex: 1; height: 12px; background: rgba(13, 11, 16, .15); clip-path: polygon(0 0, 100% 20%, 100% 100%, 0 80%); }
+.summary-progress .bar > div { height: 100%; background: linear-gradient(90deg, var(--purple), var(--violet)); }
+.summary-progress strong { font-size: 20px; color: var(--purple); }
+.summary-lead { font-weight: 700; }
+/* Três números em destaque lado a lado */
+.summary-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 16px; }
+.summary-stats > div { padding: 8px 12px; background: #efe8ff; }
+.summary-stats dt { font-size: 12px; font-weight: 700; opacity: .7; }
+.summary-stats dd { margin: 0; font-size: 22px; font-weight: 800; color: var(--purple); }
+.summary-actions { margin-bottom: 8px; }
+.summary-group { margin-bottom: 6px; break-inside: avoid; }
+.summary-list { list-style: none; padding: 0; display: grid; gap: 10px; margin-bottom: 8px; }
+.summary-list li { padding: 8px 0 8px 12px; border-left: 4px solid var(--purple); }
+.summary-list small { display: block; opacity: .7; margin: 2px 0 4px; }
+.summary-list p { margin: 0 0 6px; font-size: 14px; line-height: 1.45; }
+.summary-more { color: var(--purple); font-weight: 800; font-size: 14px; }
+.summary-seen { font-size: 13px; opacity: .7; margin-left: 6px; }
+.summary-missing { font-size: 14px; opacity: .7; margin-bottom: 8px !important; }
+@media (max-width: 600px) {
+  .summary-card { padding: 32px 18px 22px; }
+  .summary-actions .btn { flex: 1 1 calc(50% - 5px); text-align: center; padding: 10px 8px; font-size: 14px; } /* botões em duas colunas */
+}
+
+/* Impressão do resumo ("Imprimir / salvar PDF"): o <html> ganha a classe printing-summary (ui/resumo.js).
+   Some tudo, menos a janela, e o cartão deixa de ser uma caixa rolável recortada: vira texto corrido
+   em preto sobre branco, que o navegador divide em quantas páginas precisar. */
+@media print {
+  html.printing-summary, html.printing-summary body { height: auto; overflow: visible; background: #fff; color: #000; }
+  html.printing-summary body > *:not(#modal) { display: none !important; }
+  html.printing-summary .modal { position: static; display: block; background: none; }
+  html.printing-summary .modal-card { width: auto; max-height: none; overflow: visible; clip-path: none; padding: 0; background: #fff; color: #000; transform: none !important; opacity: 1 !important; visibility: visible !important; }
+  html.printing-summary .modal-close, html.printing-summary .summary-actions { display: none !important; }
+  html.printing-summary .summary-stats > div { background: none; border: 1px solid #999; }
+  html.printing-summary .summary-list li { break-inside: avoid; }
+  html.printing-summary .summary-more { color: #000; text-decoration: none; }
+  /* No papel não dá para clicar: o endereço completo (data-url, montado em ui/resumo.js) aparece depois de "Saiba Mais" */
+  html.printing-summary .summary-more::after { content: ' — ' attr(data-url); font-weight: 400; font-size: 12px; word-break: break-all; }
+}
 
 /* ---------- Janela inicial de instruções (src/ui/onboarding.js) ---------- */
 /* Botão do currículo: o destaque principal da janela, para quem quer ver as experiências sem jogar */
