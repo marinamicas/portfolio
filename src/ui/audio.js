@@ -16,6 +16,8 @@ import iconSomDesligado from '../assets/ui/icons/som_desligado.png'
    - Botão 🔊/🔇 no topo (#btn-sound) liga/desliga e mostra o crédito do autor:
      AUDIO.credit ("Daniel Micas Jardim da Silva"). A escolha fica salva no localStorage.
    - Pausa sozinha quando a aba fica escondida e volta quando ela reaparece.
+   - Pausa também enquanto o visualizador (ui/viewer.js) toca um vídeo ou áudio de um recorte
+     (evento portfolio:media) e volta quando ele fecha, para as duas músicas não tocarem juntas.
 
    Por que o arquivo é .mp3: o arquivo original "som.mpeg" é um MP3. O GitHub Pages
    entrega arquivos .mpeg como vídeo (video/mpeg), e o Firefox se recusa a tocar.
@@ -116,6 +118,13 @@ export function initAudio() {
   // Aba escondida: pausa (economiza bateria); voltou: retoma se o visitante quer som
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) audio.pause()
+    else if (wanted) audio.play().then(render, render)
+    render()
+  })
+  // Visualizador tocando vídeo/áudio de um recorte: a música de fundo pausa e depois retoma (se o visitante quer som).
+  // Não mexe em `wanted`: é uma pausa temporária, não uma escolha do visitante.
+  document.addEventListener('portfolio:media', (e) => {
+    if (e.detail?.playing) audio.pause()
     else if (wanted) audio.play().then(render, render)
     render()
   })

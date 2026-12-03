@@ -23,12 +23,16 @@ import iconCurriculo from '../assets/ui/icons/curriculo.png'
      celular/tablet aparece um cartão com "Abrir PDF" (leitor nativo, outra aba)
      e "Baixar". Celulares não exibem PDF em iframe, e o visualizador do Google
      Docs recusa arquivos grandes como o currículo.
+   - Vídeo, áudio e imagem DESTE site (arquivos em public/docs/, ex.: './docs/experiencias/x.mp4')
+     abrem num player do próprio navegador (<video>, <audio> ou <img>), em qualquer aparelho. Enquanto
+     um vídeo ou áudio está aberto, a música de fundo do jogo pausa (evento portfolio:media, ouvido
+     por ui/audio.js) e volta quando o visualizador fecha.
    - Fechar (botão, Esc ou "voltar" do celular) devolve o jogador exatamente
      para onde estava: o jogo fica pausado enquanto o visualizador está aberto
      (ui.viewerOpen = true faz o loop de main.js não rodar).
 
    Depende de: device.js (touch x desktop), helpers (escapeHTML), effects.js
-   (toast) e modal.js (a flag ui.viewerOpen).
+   (toast) e modal.js (a flag ui.viewerOpen). Avisa ui/audio.js pelo evento portfolio:media.
    Quem usa: main.js importa este arquivo só para ele instalar os escutadores
    de clique globais (efeito colateral). screens.js e pins.js não chamam nada
    daqui: os links deles são interceptados automaticamente.
@@ -37,6 +41,7 @@ import iconCurriculo from '../assets/ui/icons/curriculo.png'
    Onde mexer:
    - NO_IFRAME_HOSTS: sites que aparecem em branco no iframe → adicione o domínio.
    - embeddableUrl: conversões de URL para versão incorporável (vídeos).
+   - MEDIA_TYPES: extensões de vídeo/áudio/imagem que abrem no player próprio (arquivos deste site).
    - card(): textos e botões dos cartões (e-mail, telefone, site bloqueado).
    - Para um link específico NÃO passar pelo visualizador: atributo data-viewer-skip no <a>.
    ========================================================================== */
@@ -52,6 +57,24 @@ const NO_IFRAME_HOSTS = ['linkedin.com', 'github.com', 'wa.me', 'whatsapp.com', 
  * @returns {boolean}
  */
 const matchesHost = (host, list) => list.some((h) => host === h || host.endsWith(`.${h}`))
+
+/** Extensões de arquivos do PRÓPRIO site que abrem no player do navegador, por tipo. */
+const MEDIA_TYPES = {
+  video: /\.(mp4|webm|m4v|mov)$/i,
+  audio: /\.(mp3|m4a|aac|ogg|oga|wav)$/i,
+  image: /\.(jpe?g|png|webp|gif|avif)$/i,
+}
+
+/**
+ * Tipo de mídia de um arquivo deste mesmo site ('video', 'audio' ou 'image'); null para qualquer outro
+ * endereço (outro site, PDF, página…). Só olha a extensão do caminho.
+ * @param {URL} url
+ * @returns {'video'|'audio'|'image'|null}
+ */
+export function mediaKind(url) {
+  if (url.origin !== location.origin) return null
+  return Object.keys(MEDIA_TYPES).find((kind) => MEDIA_TYPES[kind].test(url.pathname)) ?? null
+}
 
 /**
  * Converte endereços de vídeo para a versão "incorporável" (player), que
@@ -73,14 +96,15 @@ function embeddableUrl(url) {
 /**
  * true se o link deve abrir no visualizador (e não navegar a página).
  * Regra: e-mail e telefone sempre; http/https só se for de OUTRO site
- * (origem diferente) ou um PDF deste site; qualquer outro protocolo, não.
+ * (origem diferente), um PDF deste site ou um vídeo/áudio/imagem deste site;
+ * qualquer outro protocolo, não.
  * @param {URL} url
  * @returns {boolean}
  */
 export function isViewerLink(url) {
   if (url.protocol === 'mailto:' || url.protocol === 'tel:') return true
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return false
-  return url.origin !== location.origin || url.pathname.toLowerCase().endsWith('.pdf')
+  return url.origin !== location.origin || url.pathname.toLowerCase().endsWith('.pdf') || mediaKind(url) !== null
 }
 
 /* ---------------- Estrutura (criada uma vez) ----------------
@@ -107,6 +131,8 @@ const closeBtn = root.querySelector('.viewer-close') // botão "✕ Voltar ao jo
 
 // Endereço completo que está aberto agora (usado por "Copiar link")
 let currentUrl = ''
+// true enquanto um vídeo/áudio do site está aberto (a música de fundo fica pausada)
+let playingMedia = false
 // Elemento que tinha o foco antes de abrir (o foco volta para ele ao fechar: acessibilidade)
 let returnFocus = null
 
@@ -154,8 +180,31 @@ function iframeHTML(src, { sandbox = true } = {}) {
 }
 
 /**
+ * Player para um arquivo de vídeo, áudio ou imagem do próprio site, com o link "Baixar" no rodapé.
+ * - vídeo: <video controls autoplay playsinline> (o clique que abriu o visualizador libera o autoplay com som);
+ * - áudio: <audio controls autoplay> sobre um cartão com o título;
+ * - imagem: <img> ajustada à tela.
+ * @param {'video'|'audio'|'image'} kind
+ * @param {URL} url
+ * @returns {string} HTML
+ */
+function mediaHTML(kind, url) {
+  const src = escapeHTML(url.href)
+  const title = escapeHTML(titleEl.textContent)
+  const file = escapeHTML(decodeURIComponent(url.pathname.split('/').pop()))
+  const player = {
+    video: `<video src="${src}" controls autoplay playsinline preload="auto"></video>`,
+    audio: `<div class="viewer-audio"><span class="viewer-card-icon" aria-hidden="true">♪</span><h2>${title}</h2><audio src="${src}" controls autoplay preload="auto"></audio></div>`,
+    image: `<img src="${src}" alt="${title}">`,
+  }[kind]
+  return `<div class="viewer-media viewer-${kind}-box">${player}</div>
+    <p class="viewer-hint">Arquivo: ${file}
+      <a class="viewer-link" href="${src}" download="${file}" data-viewer-skip>Baixar</a></p>`
+}
+
+/**
  * Decide o que mostrar para a URL e devolve o HTML correspondente.
- * Ordem das regras: e-mail → telefone → site bloqueado → PDF → site comum (iframe).
+ * Ordem das regras: e-mail → telefone → site bloqueado → vídeo/áudio/imagem do site → PDF → site comum (iframe).
  * @param {URL} url
  * @returns {string} HTML
  */
@@ -169,6 +218,8 @@ function render(url) {
   if (matchesHost(host, NO_IFRAME_HOSTS)) {
     return card('🔒', host, 'Este site não permite ser exibido dentro de outras páginas. Copie o link para visitá-lo depois, sem perder seu progresso no jogo.')
   }
+  const kind = mediaKind(url)
+  if (kind) return mediaHTML(kind, url)
   if (url.pathname.toLowerCase().endsWith('.pdf')) {
     // Computador: o leitor de PDF do próprio navegador funciona dentro do iframe (sem sandbox, senão ele não carrega).
     if (!isTouchDevice()) return iframeHTML(url.href, { sandbox: false })
@@ -229,6 +280,10 @@ export function openViewer(href, { title = '' } = {}) {
   root.classList.remove('hidden')
   ui.viewerOpen = true
   closeBtn.focus({ preventScroll: true })
+  // Vídeo ou áudio: pede para a música de fundo pausar (ui/audio.js) até o visualizador fechar
+  const kind = mediaKind(url)
+  playingMedia = kind === 'video' || kind === 'audio'
+  if (playingMedia) document.dispatchEvent(new CustomEvent('portfolio:media', { detail: { playing: true } }))
   // Entrada no histórico: o botão "voltar" do celular fecha o visualizador em vez de sair do site
   if (!history.state?.viewer) history.pushState({ viewer: true }, '')
 }
@@ -245,6 +300,10 @@ export function closeViewer(fromHistory = false) {
   ui.viewerOpen = false
   root.classList.add('hidden')
   body.innerHTML = '' // descarrega o site (para vídeos/áudios que estivessem tocando)
+  if (playingMedia) {
+    playingMedia = false
+    document.dispatchEvent(new CustomEvent('portfolio:media', { detail: { playing: false } })) // a música de fundo volta
+  }
   returnFocus?.focus?.({ preventScroll: true })
   if (!fromHistory && history.state?.viewer) history.back()
 }
