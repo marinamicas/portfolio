@@ -174,7 +174,7 @@ portfolio/
     │   ├── guide.js        ← instruções de jogo (celular x PC, botões x arrastar) e guia de gestos
     │   ├── modal.js        ← a janela flutuante (abrir/fechar)
     │   └── effects.js      ← avisos (toast), papeizinhos e clarão vermelho de dano
-    └── utils/              ← cards.js (desenha o cartão 3D), covers.js, tagIndex.js, richText.js, texturas e helpers
+    └── utils/              ← cards.js (desenha o cartão 3D), covers.js, tagIndex.js, richText.js, hosts.js (sites que não abrem no jogo), texturas e helpers
 ```
 
 **Na maioria das vezes você só vai mexer em 4 lugares:**
@@ -773,11 +773,15 @@ copiam o topo da página, elas seguem a mesma regra. Para um contato voltar ao v
 | PDF | No computador, o PDF no leitor do navegador. No celular, um cartão com "Abrir PDF" (leitor do aparelho, nova aba) e "Baixar": celulares não mostram PDF dentro da página e o visualizador do Google recusa arquivos grandes |
 | Vídeo, áudio ou imagem **do próprio site** (ex.: `./docs/experiencias/x.mp4`) | Um player do navegador (`<video>`, `<audio>` ou `<img>`) com o botão "Baixar", em qualquer aparelho. Enquanto um vídeo ou áudio está aberto, a **música de fundo pausa** (evento `portfolio:media`, ouvido por `src/ui/audio.js`) e volta ao fechar. Formatos reconhecidos: lista `MEDIA_TYPES` em `viewer.js` |
 | E-mail / telefone | Cartão com o endereço, "Copiar" e "Abrir app de e-mail" / "Ligar" |
-| LinkedIn, GitHub, WhatsApp, Instagram… | Cartão com o link e "Copiar" (esses sites proíbem ser exibidos dentro de outras páginas) |
+| LinkedIn (inclusive os **links curtos `lnkd.in/p/…`**), GitHub, WhatsApp, Instagram… | Cartão com o link e "Copiar" (esses sites proíbem ser exibidos dentro de outras páginas) |
 
-**Um site novo aparece em branco?** Ele provavelmente proíbe exibição em iframe. Adicione o domínio na lista
-`NO_IFRAME_HOSTS` no topo de `viewer.js` (ex.: `'behance.net'`). A partir daí, ele mostra o cartão com
+**Um site novo aparece em branco, ou com "A conexão com … foi recusada"?** Ele proíbe exibição em iframe. Adicione o domínio na lista
+`NO_IFRAME_HOSTS` em `src/utils/hosts.js` (ex.: `'behance.net'`). A partir daí, ele mostra o cartão com
 "Copiar link" em vez do quadro vazio.
+
+⚠️ **Links curtos** (como `lnkd.in`, do LinkedIn) precisam do domínio **do link curto** na lista: o navegador só descobre
+para onde ele leva depois de carregar o quadro. É por isso que `lnkd.in` está lá junto de `linkedin.com`. O `npm test`
+confere todos os links do LinkedIn dos recortes e falha se algum abrir num quadro.
 
 **Quero que um link específico funcione normalmente (sem visualizador):** adicione o atributo
 `data-viewer-skip` no `<a>`.

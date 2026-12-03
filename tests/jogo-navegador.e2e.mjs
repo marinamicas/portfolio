@@ -22,7 +22,8 @@
    10. ORDEM: a lista da busca por tags e os botões ← / → do "Saiba Mais" seguem a ordem cronológica
        decrescente (do mais recente ao mais antigo);
    11. arquivos do próprio site abrem no visualizador: vídeo (.mp4), áudio (.mp3) e imagem (.jpg) com o player
-       certo, o arquivo é servido pelo site e a música de fundo é avisada para pausar (evento portfolio:media).
+       certo, o arquivo é servido pelo site e a música de fundo é avisada para pausar (evento portfolio:media);
+   12. um link curto do LinkedIn (lnkd.in) abre o cartão "Copiar link" e NÃO um quadro (o LinkedIn recusa ser exibido dentro do jogo).
        (Conforme o Chromium do teste, H.264/AAC pode não decodificar: o teste confere o player e o arquivo servido, não o som nem o movimento do vídeo.)
    No fim imprime números úteis (quadros por segundo, tempo, posição) e uma foto pequena da tela
    entre os marcadores ===FOTO=== (base64), para dar para ver o resultado pelo log do Actions.
@@ -364,6 +365,21 @@ try {
     assert(JSON.stringify(eventos) === JSON.stringify(a.eventos), `música de fundo: ${a.eventos.length ? 'pausa ao abrir e volta ao fechar' : 'imagem não mexe na música'}`, JSON.stringify(eventos))
     await outra.waitForTimeout(400) // o "voltar" do histórico (fechar o visualizador) termina antes do próximo recorte
   }
+
+  /* 12) Link curto do LinkedIn: cartão "Copiar link", sem iframe (o LinkedIn recusa o quadro) */
+  log('12) Link do LinkedIn')
+  const curto = EXPERIENCES.flatMap((e) => (e.links ?? []).map((l) => ({ id: e.id, ...l }))).find((l) => /^https:\/\/lnkd\.in\//.test(l.url))
+  assert(curto, 'há um recorte com link curto do LinkedIn (lnkd.in)', curto?.url)
+  await abrirPagina(curto.id)
+  await outra.locator(`.detail a.btn[href="${curto.url}"]`).evaluate((el) => el.click())
+  await outra.waitForSelector('.viewer:not(.hidden) .viewer-card', { timeout: 30000 })
+  assert((await outra.locator('.viewer iframe').count()) === 0, 'o link lnkd.in não abre num quadro (iframe)')
+  assert((await outra.locator('.viewer .viewer-card h2').textContent()) === 'linkedin.com', 'o cartão mostra o nome do site de destino', 'linkedin.com')
+  assert((await outra.locator('.viewer .viewer-url').textContent()) === curto.url, 'o cartão mostra o link para copiar', curto.url)
+  assert((await outra.locator('.viewer [data-viewer="copy"]').count()) === 1, 'o cartão tem o botão "Copiar"')
+  await foto(outra, '12-linkedin-cartao')
+  await outra.locator('.viewer [data-viewer="close"]').first().evaluate((el) => el.click())
+  await outra.waitForSelector('.viewer.hidden', { state: 'attached' })
   await outra.close()
 
   assert(consoleProblems.length === 0, 'nenhum erro no console durante todo o teste', consoleProblems.join(' | '))
