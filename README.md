@@ -68,9 +68,7 @@ O jogo é um mapa 3D com uma rua de entrada e, depois da bifurcação, **quatro 
 | **Diversos** | **22** | `src/data/experiencias.js` (`group: 'diversos'`) |
 | **Formações** | **3** | `src/data/formacoes.js` |
 
-As três ruas de Experiências têm **exatamente** a quantidade de recortes de cada categoria (17 + 5 + 22 = 44), e o teste automático (`npm test`) falha se alguém mudar isso sem querer. Dentro de cada rua os recortes ficam em **ordem cronológica decrescente** (do mais recente ao mais antigo): o **mais recente** fica perto da bifurcação e o **mais antigo** no fim da rua. Quem decide é o campo `sort` (AAAA-MM-DD) de cada recorte.
-
-Nas **listas** que reúnem vários recortes (Inventário, resumo e busca por tags) as **três ruas de Experiências aparecem JUNTAS, numa lista única do mais recente ao mais antigo** (a rua de cada recorte vem escrita ao lado da data), seguida da lista de **Formações**, também do mais recente ao mais antigo. O mesmo vale para os botões **← / →** do "Saiba Mais" (dentro da rua). O `npm test` confere todas essas ordens e que cada `sort` bate com a data escrita no cartão.
+As três ruas de Experiências têm **exatamente** a quantidade de recortes de cada categoria (17 + 5 + 22 = 44), e o teste automático (`npm test`) falha se alguém mudar isso sem querer. Dentro de cada rua os recortes ficam em **ordem cronológica decrescente** (do mais recente ao mais antigo): o **mais recente** fica perto da bifurcação e o **mais antigo** no fim da rua. Quem decide é o campo `sort` (AAAA-MM-DD) de cada recorte, e a mesma ordem vale no **inventário**, no **resumo**, na **lista da busca por tags** (que mistura as ruas e ordena tudo por data) e nos botões **← / →** do "Saiba Mais". O `npm test` confere a ordem e que cada `sort` bate com a data escrita no cartão.
 
 Todo o conteúdo vem do PDF/PPTX **"Minhas experiências"**: cada slide virou um recorte (título, data, texto, links, capa e tags). O jogo **não usa imagens prontas dos cartões**: o cartão 3D de cada recorte é **desenhado por código** (canvas), no mesmo visual do cartão de perfil, com a capa do slide, título, data e etiquetas.
 
@@ -133,7 +131,7 @@ Na janela do **Inventário** (e na janela **"Você zerou!"**) o botão **"Emitir
 - frase de abertura e **barra de progresso** ("Você conquistou 12 de 48 recortes (25%) da trajetória de Marina Micas Jardim — de 2009 a 2022");
 - **números em destaque:** recortes conquistados, páginas "Saiba Mais" visitadas e o período coberto;
 - **assuntos mais frequentes** entre os recortes conquistados (clicar num assunto abre a busca por tags com ele marcado);
-- **uma lista de Experiências** (as três ruas juntas, do mais recente ao mais antigo, com o número conquistado em cada rua: "Por rua: Desenvolvimento 2/5 · UX/UI Design 4/17 · Diversos 5/22") e **uma lista de Formações**, com cada recorte conquistado (título, data, rua, instituição, resumo curto e atalho para o "Saiba Mais"). Dos recortes que **ainda não foram** conquistados aparece só a quantidade que falta: o resumo não entrega "spoiler".
+- **uma seção por rua**, com cada recorte conquistado, do mais recente ao mais antigo (título, data, instituição, resumo curto e atalho para o "Saiba Mais"). Dos recortes que **ainda não foram** conquistados aparece só a quantidade que falta: o resumo não entrega "spoiler".
 
 A janela tem quatro saídas: **Copiar resumo** (texto simples), **Baixar (.txt)**, **Imprimir / salvar PDF** (imprime só o resumo; no diálogo de impressão, "Salvar como PDF") e **← Inventário**. Quem monta os números e o texto é `src/utils/resumo.js` (sem 3D nem tela, testado em `tests/resumo.test.mjs`); a janela fica em `src/ui/resumo.js` e o visual, incluindo o `@media print`, no bloco "Resumo do inventário" de `src/styles/main.css`.
 
@@ -273,7 +271,7 @@ Regras que o `npm test` confere:
 - **`tags`**: pelo menos 3; a **1ª** é a categoria da rua, escrita igual (`UX/UI Design`, `Desenvolvimento` ou `Diversos`); a última costuma ser o ano. Mais detalhes em [6.7](#67-tags-etiquetas-e-grupos-da-busca).
 - **`paragraphs`**: lista de textos; cada item é um parágrafo. Link no meio do texto: `[texto](https://endereço)`. Atalho para outro recorte: `[texto](#/saiba-mais/id-do-outro)`.
 - **`links`**: cada botão tem `label` (o que aparece escrito) e `url` (começa com `https://`, `http://`, `mailto:`, `tel:`, `#/saiba-mais/` ou `./` para um arquivo do próprio site, como `./docs/experiencias/meu-arquivo.pdf`; veja [6.13](#613-como-alterar-imagens-e-ativos)).
-- **`sort`**: AAAA-MM-DD e **coerente com `date`** (o ano e, quando houver, o mês e o dia); o teste falha se não bater.
+- **`sort`**: AAAA-MM-DD e **coerente com `date`** (o ano e, quando houver, o mês e o dia); o teste falha se não bater. Quando a `date` tem **só o ano** (ou só mês/ano), o dia é um palpite: use um `sort` que ponha o recorte onde ele fica na sua apresentação (dois recortes com o mesmo `sort` se desempatam pelo número do `slide`).
 - Cuidado com as **vírgulas** no fim de cada campo e de cada objeto, e com **aspas simples dentro de aspas simples** (use aspas "curvas" ’ ou escreva o texto com crases `` ` ``).
 
 **4. Salve e confira** ([6.10](#610-como-conferir-se-deu-certo)). O recorte novo aparece na rua, no inventário, na busca (pelas tags) e no piloto automático.
@@ -657,7 +655,7 @@ portfolio/
 - **Fim de rota:** cada rua termina numa placa com uma frase poética.
 - **Cabeçalho:** fundo sólido; o canvas do jogo começa abaixo dele, então os contatos ficam sempre visíveis.
 - **Placas magnéticas:** ao passar perto de uma placa sem virar, a bike é puxada suavemente para a rua que ela indica (não atrapalha o piloto automático).
-- **Inventário:** mostra três listas (Apresentação, Experiências e Formações); em Experiências as três ruas estão juntas, do mais recente ao mais antigo, com a rua ao lado da data; os conquistados ficam em destaque, se o link "saiba mais" foi aberto e o botão **Saiba Mais**. Clicar num recorte leva a bike até ele. O botão **Emitir resumo** gera o resumo do que foi conquistado (veja [2.7](#27-resumo-do-inventário-emitir-resumo)).
+- **Inventário:** mostra os recortes de cada rua em ordem cronológica decrescente, os conquistados em destaque, se o link "saiba mais" foi aberto e o botão **Saiba Mais**. Clicar num recorte leva a bike até ele. O botão **Emitir resumo** gera o resumo do que foi conquistado (veja [2.7](#27-resumo-do-inventário-emitir-resumo)).
 - **Game Over:** só ao tentar **fechar ou recarregar a aba** sem 100% do inventário (aviso nativo do navegador; se a pessoa ficar, aparece o Game Over).
 - **Contatos do topo** (LinkedIn, GitHub, e-mail, WhatsApp, currículo, também nas janelas "Zerou", "Contatos" e "Sobre"): abrem **direto** no destino, em nova aba (o e-mail abre o app de e-mail). Isso vem do atributo `data-viewer-skip` em cada `<a>` do `index.html`.
 - **Links dos recortes:** abrem num visualizador em tela cheia dentro do jogo. Sites que proíbem iframe (LinkedIn, inclusive os links curtos `lnkd.in`, Instagram, GitHub etc.) mostram um cartão com "Copiar link"; a lista fica em `src/utils/hosts.js` e o `npm test` falha se algum link do LinkedIn dos recortes não cair no cartão. PDFs no celular mostram um cartão com "Abrir PDF" e "Baixar", porque celulares não exibem PDF dentro da página. Vídeo, áudio e imagem do próprio site abrem num player (`<video>`, `<audio>`, `<img>`) com botão "Baixar"; enquanto um vídeo ou áudio toca, a música de fundo pausa e volta ao fechar.

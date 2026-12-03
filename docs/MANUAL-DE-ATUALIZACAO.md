@@ -265,7 +265,7 @@ Esta é a tarefa mais frequente do portfólio. Desde a atualização gamificada,
 | A **capa** (a imagem da esquerda do slide) | `src/assets/covers/` |
 | (Só se criar tags novas e quiser organizá-las) o **grupo da tag** | `src/data/tags.js` |
 
-O **cartão 3D é desenhado pelo jogo** a partir do cadastro: você **não** exporta mais cartão do Figma. Inventário, porcentagem de "Conhecimento sobre Marina", vidas, janela presa no chão, explosão em papel, página **"Saiba Mais"**, busca por tags, piloto automático e "Você zerou!" se ajustam **sozinhos**. A posição na rua vem da **data** (`sort`) e a ordem é **cronológica decrescente**: o **mais recente** fica perto da bifurcação e o **mais antigo** no fim da rua. No **inventário**, no **resumo** e na **busca por tags**, as três ruas de Experiências aparecem **juntas, numa lista única do mais recente ao mais antigo** (com a rua ao lado da data), e as Formações numa lista própria; nos botões ← / → do "Saiba Mais" a ordem é a da rua.
+O **cartão 3D é desenhado pelo jogo** a partir do cadastro: você **não** exporta mais cartão do Figma. Inventário, porcentagem de "Conhecimento sobre Marina", vidas, janela presa no chão, explosão em papel, página **"Saiba Mais"**, busca por tags, piloto automático e "Você zerou!" se ajustam **sozinhos**. A posição na rua vem da **data** (`sort`) e a ordem é **cronológica decrescente**: o **mais recente** fica perto da bifurcação e o **mais antigo** no fim da rua. A mesma ordem vale no inventário, no resumo, na lista da busca por tags e nos botões ← / → do "Saiba Mais".
 
 > As ruas têm **contagem fixa**: UX/UI Design = 17, Desenvolvimento = 5, Diversos = 22, Formações = 3. Ao adicionar ou remover um recorte, o teste `npm test` avisa que a contagem mudou. Se foi de propósito, atualize os números em `tests/dados.test.mjs` (`EXPECTED`).
 
@@ -315,7 +315,7 @@ No cartão 3D a capa preenche o quadro (o excesso é cortado nas bordas); na pá
 | `title` | Título completo (página "Saiba Mais") | Texto livre. |
 | `short` | (opcional) título curto do cartão 3D | Use quando o título for muito longo. |
 | `date` | Data mostrada | Texto livre (`'04 a 07/08/26'`). |
-| `sort` | Ordem na rua (e em todas as listas) | `'AAAA-MM-DD'`. A ordem é cronológica **decrescente**: o mais recente fica perto da bifurcação e o mais antigo no fim da rua. Em período (`'04 a 07/08/26'`), use a data **final**. Precisa bater com `date` (o `npm test` confere). A ordem em que o recorte está escrito no arquivo não importa. |
+| `sort` | Ordem na rua (e em todas as listas) | `'AAAA-MM-DD'`. A ordem é cronológica **decrescente**: o mais recente fica perto da bifurcação e o mais antigo no fim da rua. Em período (`'04 a 07/08/26'`), use a data **final**. Precisa bater com `date` (o `npm test` confere). Se a `date` tiver só o ano (ou mês/ano), escolha um `sort` que ponha o recorte onde ele fica na sua apresentação; com o mesmo `sort`, vale o número do `slide`. A ordem em que o recorte está escrito no arquivo não importa. |
 | `cover` | Nome do arquivo da capa | Igual ao arquivo em `src/assets/covers/`, com extensão. |
 | `summary` | (opcional) resumo do cartão e da janela | Sem ele, usa o início do 1º parágrafo. |
 | `tags` | Etiquetas da busca | Pelo menos 3. A 1ª é a **categoria** (`'UX/UI Design'`, `'Desenvolvimento'` ou `'Diversos'`); a última costuma ser o **ano**. |
@@ -520,9 +520,8 @@ toda vez que o estado muda (função `updateHUD` em `src/ui/screens.js`).
 
 **Botão "Emitir resumo" (janela do Inventário e janela "Você zerou!"):** a cada clique o jogo gera, na hora,
 um resumo do que já foi conquistado e o mostra numa janela. Ela tem a porcentagem, os números principais
-(recortes, "Saiba Mais" visitados, período), os assuntos mais frequentes, a lista de Experiências (as três ruas juntas, do mais
-recente ao mais antigo, com o número de cada rua) e a de Formações, com cada recorte conquistado
-(título, data, rua, instituição, resumo curto e atalho "Saiba Mais") e, dos que faltam, só a quantidade
+(recortes, "Saiba Mais" visitados, período), os assuntos mais frequentes, uma seção por rua com cada recorte
+conquistado (título, data, instituição, resumo curto e atalho "Saiba Mais") e, dos que faltam, só a quantidade
 (o resumo não entrega "spoiler"). Os botões da janela:
 
 | Botão | O que faz |

@@ -252,7 +252,6 @@ body.controls-off .touch-controls { display: none; }
 .summary-more { color: var(--purple); font-weight: 800; font-size: 14px; }
 .summary-seen { font-size: 13px; opacity: .7; margin-left: 6px; }
 .summary-missing { font-size: 14px; opacity: .7; margin-bottom: 8px !important; }
-.summary-streets { font-size: 14px; opacity: .75; margin: -4px 0 10px !important; } /* "Por rua: Desenvolvimento 2/5 · …" sob o título da lista */
 @media (max-width: 600px) {
   .summary-card { padding: 32px 18px 22px; }
   .summary-actions .btn { flex: 1 1 calc(50% - 5px); text-align: center; padding: 10px 8px; font-size: 14px; } /* botões em duas colunas */
