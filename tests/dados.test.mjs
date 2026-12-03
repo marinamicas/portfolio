@@ -11,8 +11,11 @@
    - links dos botões e dos textos têm endereço válido e os atalhos [..](#/saiba-mais/id) apontam para ids que existem;
    - arquivos locais ligados por botões (./docs/...) existem em public/ e nenhum passa de 95 MB (limite do GitHub: 100 MB);
      arquivo sobrando em public/docs/experiencias/ e link que ainda aponta para o Google Drive/Docs viram AVISOS (⚠);
-   - ORDEM: o `sort` bate com a data escrita em `date` e as ruas ficam em ordem cronológica decrescente
-     (do mais recente, perto da bifurcação, ao mais antigo, no fim da rua);
+   - LINKEDIN: todo link do LinkedIn (completo ou curto, lnkd.in), nos botões e dentro dos textos, abre no cartão
+     "Copiar link" do visualizador e não num quadro que o LinkedIn recusa (regras em src/utils/hosts.js);
+   - ORDEM: o `sort` bate com a data escrita em `date`; cada rua fica em ordem cronológica decrescente
+     (do mais recente, perto da bifurcação, ao mais antigo, no fim da rua) e a lista única de Experiências
+     (as três ruas juntas, usada no inventário e no resumo) também;
    - "related" aponta para recortes que existem;
    - a 1ª etiqueta é a categoria da rua; nenhuma etiqueta fica fora dos grupos de src/data/tags.js.
    Sai com código 1 se algo estiver errado (usado também pelo GitHub Actions).
@@ -23,6 +26,7 @@ import { FORMATIONS } from '../src/data/formacoes.js'
 import { ITEMS, STREETS, itemsOfStreet, mostRecentFirst } from '../src/data/level.js'
 import { buildTagIndex } from '../src/utils/tagIndex.js'
 import { isSafeUrl } from '../src/utils/richText.js'
+import { blocksIframe, displayHost } from '../src/utils/hosts.js'
 
 const problems = []
 const warn = []
@@ -124,6 +128,27 @@ if (fs.existsSync(experienciasDir)) {
 const noGoogle = all.flatMap((e) => (e.links ?? []).filter((l) => /^https?:\/\/(drive|docs)\.google\.com\//i.test(l.url)).map((l) => `${e.id} → "${l.label}"`))
 if (noGoogle.length) warn.push(`${noGoogle.length} botão(ões) ainda apontam para o Google Drive/Docs (veja docs/LINKS-DO-GOOGLE-DRIVE.md): ${noGoogle.join('; ')}`)
 
+// 1c2) LINKEDIN: o LinkedIn recusa ser exibido dentro de outra página ("A conexão com www.linkedin.com foi recusada").
+//      Todo link dele, completo (linkedin.com) ou curto (lnkd.in/p/…), precisa cair no cartão "Copiar link" do visualizador.
+let linksLinkedin = 0
+for (const e of all) {
+  const enderecos = [...(e.links ?? []).map((l) => l.url), ...(e.paragraphs ?? []).flatMap((p) => [...p.matchAll(/\]\((https?:[^)\s]+)\)/g)].map((m) => m[1]))]
+  for (const url of enderecos) {
+    if (!/^https?:/i.test(url)) continue
+    let host
+    try {
+      host = new URL(url).hostname.replace(/^www\./, '')
+    } catch {
+      continue // endereço inválido: já acusado acima
+    }
+    if (host !== 'lnkd.in' && !host.endsWith('linkedin.com')) continue
+    linksLinkedin++
+    if (!blocksIframe(host)) fail(`${e.id}: o link do LinkedIn ${url} abriria num quadro que o LinkedIn recusa (acrescente "${host}" em NO_IFRAME_HOSTS, src/utils/hosts.js)`)
+  }
+}
+if (displayHost('lnkd.in') !== 'linkedin.com') fail('o cartão de um link curto lnkd.in deveria mostrar "linkedin.com" (HOST_ALIASES em src/utils/hosts.js)')
+if (linksLinkedin === 0) warn.push('nenhum link do LinkedIn encontrado nos dados (o teste de LinkedIn não conferiu nada)')
+
 // 1d) ORDEM CRONOLÓGICA DECRESCENTE: em cada rua, o recorte seguinte nunca é mais novo que o anterior
 for (const g of Object.keys(CATEGORY)) {
   const rua = itemsOfStreet(g)
@@ -144,6 +169,17 @@ for (const g of Object.keys(CATEGORY)) {
     if (rua.at(-1).sort !== maisAntigo) fail(`rua "${g}": o último recorte (fim da rua) deve ser o mais antigo (${maisAntigo}), mas é ${rua.at(-1).sort}`)
   }
 }
+// lista única de Experiências (inventário e resumo): as três ruas juntas, do mais recente ao mais antigo, depois as Formações
+const ordemDaLista = ITEMS.map((i) => i.section).join(',')
+if (!/^intro(,experiencias)+(,formacoes)+$/.test(ordemDaLista)) fail(`ITEMS deveria listar a apresentação, depois as experiências e depois as formações, mas a ordem das listas é: ${ordemDaLista.slice(0, 120)}…`)
+for (const lista of ['experiencias', 'formacoes']) {
+  const itens = ITEMS.filter((i) => i.section === lista)
+  for (let i = 1; i < itens.length; i++) {
+    if (itens[i - 1].sort < itens[i].sort) fail(`lista "${lista}": "${itens[i].id}" (${itens[i].sort}) vem depois de "${itens[i - 1].id}" (${itens[i - 1].sort}), mas é mais recente`)
+  }
+}
+if (ITEMS.filter((i) => i.kind === 'experiencia').some((i) => !i.streetLabel)) fail('toda experiência precisa do nome da rua (streetLabel) para a lista única')
+
 // o comparador usado pela busca por tags (lista única, misturando as ruas) também precisa ser decrescente
 const mistura = [...ITEMS].filter((i) => i.kind !== 'intro').sort(mostRecentFirst)
 for (let i = 1; i < mistura.length; i++) if (mistura[i - 1].sort < mistura[i].sort) fail(`mostRecentFirst: "${mistura[i].id}" (${mistura[i].sort}) ficou depois de "${mistura[i - 1].id}" (${mistura[i - 1].sort})`)

@@ -174,7 +174,7 @@ portfolio/
     │   ├── guide.js        ← instruções de jogo (celular x PC, botões x arrastar) e guia de gestos
     │   ├── modal.js        ← a janela flutuante (abrir/fechar)
     │   └── effects.js      ← avisos (toast), papeizinhos e clarão vermelho de dano
-    └── utils/              ← cards.js (desenha o cartão 3D), covers.js, tagIndex.js, richText.js, texturas e helpers
+    └── utils/              ← cards.js (desenha o cartão 3D), covers.js, tagIndex.js, richText.js, hosts.js (sites que não abrem no jogo), texturas e helpers
 ```
 
 **Na maioria das vezes você só vai mexer em 4 lugares:**
@@ -265,7 +265,7 @@ Esta é a tarefa mais frequente do portfólio. Desde a atualização gamificada,
 | A **capa** (a imagem da esquerda do slide) | `src/assets/covers/` |
 | (Só se criar tags novas e quiser organizá-las) o **grupo da tag** | `src/data/tags.js` |
 
-O **cartão 3D é desenhado pelo jogo** a partir do cadastro: você **não** exporta mais cartão do Figma. Inventário, porcentagem de "Conhecimento sobre Marina", vidas, janela presa no chão, explosão em papel, página **"Saiba Mais"**, busca por tags, piloto automático e "Você zerou!" se ajustam **sozinhos**. A posição na rua vem da **data** (`sort`) e a ordem é **cronológica decrescente**: o **mais recente** fica perto da bifurcação e o **mais antigo** no fim da rua. A mesma ordem vale no inventário, no resumo, na lista da busca por tags e nos botões ← / → do "Saiba Mais".
+O **cartão 3D é desenhado pelo jogo** a partir do cadastro: você **não** exporta mais cartão do Figma. Inventário, porcentagem de "Conhecimento sobre Marina", vidas, janela presa no chão, explosão em papel, página **"Saiba Mais"**, busca por tags, piloto automático e "Você zerou!" se ajustam **sozinhos**. A posição na rua vem da **data** (`sort`) e a ordem é **cronológica decrescente**: o **mais recente** fica perto da bifurcação e o **mais antigo** no fim da rua. No **inventário**, no **resumo** e na **busca por tags**, as três ruas de Experiências aparecem **juntas, numa lista única do mais recente ao mais antigo** (com a rua ao lado da data), e as Formações numa lista própria; nos botões ← / → do "Saiba Mais" a ordem é a da rua.
 
 > As ruas têm **contagem fixa**: UX/UI Design = 17, Desenvolvimento = 5, Diversos = 22, Formações = 3. Ao adicionar ou remover um recorte, o teste `npm test` avisa que a contagem mudou. Se foi de propósito, atualize os números em `tests/dados.test.mjs` (`EXPECTED`).
 
@@ -520,8 +520,9 @@ toda vez que o estado muda (função `updateHUD` em `src/ui/screens.js`).
 
 **Botão "Emitir resumo" (janela do Inventário e janela "Você zerou!"):** a cada clique o jogo gera, na hora,
 um resumo do que já foi conquistado e o mostra numa janela. Ela tem a porcentagem, os números principais
-(recortes, "Saiba Mais" visitados, período), os assuntos mais frequentes, uma seção por rua com cada recorte
-conquistado (título, data, instituição, resumo curto e atalho "Saiba Mais") e, dos que faltam, só a quantidade
+(recortes, "Saiba Mais" visitados, período), os assuntos mais frequentes, a lista de Experiências (as três ruas juntas, do mais
+recente ao mais antigo, com o número de cada rua) e a de Formações, com cada recorte conquistado
+(título, data, rua, instituição, resumo curto e atalho "Saiba Mais") e, dos que faltam, só a quantidade
 (o resumo não entrega "spoiler"). Os botões da janela:
 
 | Botão | O que faz |
@@ -773,11 +774,15 @@ copiam o topo da página, elas seguem a mesma regra. Para um contato voltar ao v
 | PDF | No computador, o PDF no leitor do navegador. No celular, um cartão com "Abrir PDF" (leitor do aparelho, nova aba) e "Baixar": celulares não mostram PDF dentro da página e o visualizador do Google recusa arquivos grandes |
 | Vídeo, áudio ou imagem **do próprio site** (ex.: `./docs/experiencias/x.mp4`) | Um player do navegador (`<video>`, `<audio>` ou `<img>`) com o botão "Baixar", em qualquer aparelho. Enquanto um vídeo ou áudio está aberto, a **música de fundo pausa** (evento `portfolio:media`, ouvido por `src/ui/audio.js`) e volta ao fechar. Formatos reconhecidos: lista `MEDIA_TYPES` em `viewer.js` |
 | E-mail / telefone | Cartão com o endereço, "Copiar" e "Abrir app de e-mail" / "Ligar" |
-| LinkedIn, GitHub, WhatsApp, Instagram… | Cartão com o link e "Copiar" (esses sites proíbem ser exibidos dentro de outras páginas) |
+| LinkedIn (inclusive os **links curtos `lnkd.in/p/…`**), GitHub, WhatsApp, Instagram… | Cartão com o link e "Copiar" (esses sites proíbem ser exibidos dentro de outras páginas) |
 
-**Um site novo aparece em branco?** Ele provavelmente proíbe exibição em iframe. Adicione o domínio na lista
-`NO_IFRAME_HOSTS` no topo de `viewer.js` (ex.: `'behance.net'`). A partir daí, ele mostra o cartão com
+**Um site novo aparece em branco, ou com "A conexão com … foi recusada"?** Ele proíbe exibição em iframe. Adicione o domínio na lista
+`NO_IFRAME_HOSTS` em `src/utils/hosts.js` (ex.: `'behance.net'`). A partir daí, ele mostra o cartão com
 "Copiar link" em vez do quadro vazio.
+
+⚠️ **Links curtos** (como `lnkd.in`, do LinkedIn) precisam do domínio **do link curto** na lista: o navegador só descobre
+para onde ele leva depois de carregar o quadro. É por isso que `lnkd.in` está lá junto de `linkedin.com`. O `npm test`
+confere todos os links do LinkedIn dos recortes e falha se algum abrir num quadro.
 
 **Quero que um link específico funcione normalmente (sem visualizador):** adicione o atributo
 `data-viewer-skip` no `<a>`.

@@ -1,4 +1,4 @@
-import { GROUPS, ITEMS } from '../data/level.js'
+import { GROUPS, ITEMS, LIST_SECTIONS } from '../data/level.js'
 import { state } from '../core/state.js'
 import { escapeHTML } from '../utils/helpers.js'
 import { buildSummary, plural, summaryFileName, summaryToText } from '../utils/resumo.js'
@@ -18,13 +18,14 @@ import { ui } from './modal.js'
    Os números e os textos vêm de src/utils/resumo.js (buildSummary / summaryToText); aqui só entra
    o desenho da janela e os botões.
 
-   Dependências: level.js (ITEMS, GROUPS), state.js (collected, links), helpers.js (escapeHTML),
+   Dependências: level.js (ITEMS, GROUPS, LIST_SECTIONS), state.js (collected, links), helpers.js (escapeHTML),
    utils/resumo.js, effects.js (toast), modal.js (ui).
    Usado por: screens.js (botão "Emitir resumo" → showSummary).
    Aparência: bloco "Resumo do inventário" em src/styles/main.css (inclui o @media print).
 
    Onde mexer:
    - Textos e botões da janela → summaryHTML() abaixo.
+   - Listas do resumo: Experiências (as 3 ruas juntas, do mais recente ao mais antigo) e Formações → LIST_SECTIONS em level.js.
    - O que o resumo diz (frases, etiquetas, ordem) → src/utils/resumo.js.
    - Visual da impressão → bloco @media print do main.css (classe printing-summary no <html>).
    ========================================================================== */
@@ -55,12 +56,12 @@ function summaryHTML(s) {
          .join('')}</div>`
     : ''
 
-  // Uma seção por rua: os conquistados com resumo e atalho para o "Saiba Mais"; dos que faltam, só a quantidade
+  // Uma seção por lista (Apresentação, Experiências, Formações): os conquistados com resumo e atalho para o "Saiba Mais"; dos que faltam, só a quantidade
   const sections = s.sections
     .map((sec) => {
       const list = sec.items
         .map((it) => {
-          const meta = [it.date, it.institution].filter(Boolean).map(escapeHTML).join(' · ')
+          const meta = [it.date, it.street, it.institution].filter(Boolean).map(escapeHTML).join(' · ')
           const more = it.hasPage ? `<a class="summary-more" href="#/saiba-mais/${encodeURIComponent(it.id)}" data-detail="${escapeHTML(it.id)}" data-url="${escapeHTML(it.url)}">Saiba Mais</a>${it.visited ? ' <span class="summary-seen">✓ visitado</span>' : ''}` : ''
           return `<li>
             <strong>✂ ${escapeHTML(it.short)}</strong>${meta ? `<small>${meta}</small>` : ''}
@@ -70,11 +71,13 @@ function summaryHTML(s) {
         })
         .join('')
       const missing = sec.missing
-        ? `<p class="summary-missing">${sec.got ? `Mais ${sec.missing} ${plural(sec.missing, 'recorte', 'recortes')} para descobrir nesta rua.` : `Nenhum recorte conquistado ainda (${sec.missing} para descobrir).`}</p>`
+        ? `<p class="summary-missing">${sec.got ? `Mais ${sec.missing} ${plural(sec.missing, 'recorte', 'recortes')} para descobrir em ${escapeHTML(sec.label)}.` : `Nenhum recorte conquistado ainda (${sec.missing} para descobrir).`}</p>`
         : ''
+      // lista que junta várias ruas (Experiências): mostra quantas foram conquistadas em cada rua (só números)
+      const streets = sec.streets.length ? `<p class="summary-streets">Por rua: ${sec.streets.map((r) => `${escapeHTML(r.label)} ${r.got}/${r.total}`).join(' · ')}</p>` : ''
       return `<section class="summary-group">
         <h3>${escapeHTML(sec.label)} <small>${sec.got}/${sec.total}</small></h3>
-        ${list ? `<ul class="summary-list">${list}</ul>` : ''}${missing}
+        ${streets}${list ? `<ul class="summary-list">${list}</ul>` : ''}${missing}
       </section>`
     })
     .join('')
@@ -106,6 +109,7 @@ export function showSummary() {
   current = buildSummary({
     items: ITEMS,
     groups: GROUPS,
+    sections: LIST_SECTIONS,
     collected: state.collected,
     visited: state.links,
     siteUrl: location.origin + location.pathname,

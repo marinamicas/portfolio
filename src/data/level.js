@@ -151,6 +151,8 @@ function makeSummary(text = '') {
  * Estrutura final de um item (o que os outros módulos recebem):
  * {
  *   id, group, kind,          // kind: 'experiencia' | 'formacao' | 'intro'
+ *   section, streetLabel,     // section: lista do inventário/resumo ('intro' | 'experiencias' | 'formacoes'); streetLabel: nome da rua
+ *   sort, slide,              // AAAA-MM-DD e nº do slide: definem a ordem cronológica decrescente
  *   title, short, date,       // short = título do cartão 3D; date = texto da data
  *   subtitle,                 // (igual à data) usado pelo recorte provisório e pelo inventário
  *   tags: [..],               // etiquetas da busca por tags
@@ -171,6 +173,8 @@ function toItem(e, kind, index) {
     id: e.id,
     group: e.group,
     kind,
+    section: kind === 'formacao' ? 'formacoes' : 'experiencias', // as 3 ruas de Experiências formam UMA lista nas janelas
+    streetLabel: street.label, // 'Desenvolvimento', 'UX/UI Design', 'Diversos' ou 'Formações'
     slide: e.slide ?? null,
     sort: e.sort, // AAAA-MM-DD: guardado no item para quem precisa reordenar (ex.: a lista da busca por tags)
     title: e.title,
@@ -224,6 +228,8 @@ const streetItems = (list, group, kind) =>
  * mexa nos arquivos de dados (src/data/experiencias.js e formacoes.js): o inventário, a porcentagem,
  * a busca por tags, o tamanho das ruas e o "zerou" se ajustam sozinhos.
  * Ruas (x): -46 Desenvolvimento, -30 UX/UI Design, -14 Diversos, 30 Formações.
+ * Ordem da lista: apresentação, depois TODAS as experiências juntas (do mais recente ao mais antigo, qualquer
+ * que seja a rua) e por fim as formações (também do mais recente ao mais antigo).
  */
 export const ITEMS = [
   // FASE 1 — apresentação (na rua de entrada, antes da bifurcação).
@@ -233,6 +239,8 @@ export const ITEMS = [
     id: 'intro',
     group: 'intro',
     kind: 'intro',
+    section: 'intro',
+    streetLabel: '',
     title: 'Marina Micas Jardim',
     short: 'Marina Micas Jardim',
     subtitle: 'Sobre',
@@ -249,14 +257,25 @@ export const ITEMS = [
     related: [],
     links: [{ label: 'Ver currículo', url: './docs/curriculo-marina-micas.pdf' }],
   },
-  // FASE 2 — Experiências (3 ruas, a partir da encruzilhada) e Formações (rua à direita)
-  ...streetItems(EXPERIENCES, 'desenvolvimento', 'experiencia'),
-  ...streetItems(EXPERIENCES, 'design', 'experiencia'),
-  ...streetItems(EXPERIENCES, 'diversos', 'experiencia'),
+  // FASE 2 — Experiências (3 ruas, a partir da encruzilhada) e Formações (rua à direita).
+  // As experiências das 3 ruas ficam JUNTAS e em ordem cronológica decrescente (a posição na rua de cada uma
+  // já foi calculada em toItem, então misturar a ordem da lista não muda o mapa): é a ordem do inventário e do resumo.
+  ...['desenvolvimento', 'design', 'diversos'].flatMap((g) => streetItems(EXPERIENCES, g, 'experiencia')).sort(mostRecentFirst),
   ...streetItems(FORMATIONS, 'formacoes', 'formacao'),
 ]
 
-/** Itens de uma rua, na ordem em que aparecem (do início ao fim da rua). */
+/**
+ * Listas únicas do inventário e do resumo: as 3 ruas de Experiências aparecem juntas, numa só lista do mais
+ * recente ao mais antigo (a rua de cada uma vem escrita no item); as Formações têm a lista delas.
+ * A chave é o campo `section` de cada item de ITEMS.
+ */
+export const LIST_SECTIONS = {
+  intro: { label: 'Apresentação' },
+  experiencias: { label: 'Experiências' },
+  formacoes: { label: 'Formações' },
+}
+
+/** Itens de uma rua, na ordem em que aparecem (do início ao fim da rua: do mais recente ao mais antigo). */
 export const itemsOfStreet = (group) => ITEMS.filter((it) => it.group === group)
 
 /**

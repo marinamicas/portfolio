@@ -16,13 +16,15 @@
        o endereço muda para #/saiba-mais/<id>, Esc e o botão "voltar" fecham;
     6. clicar numa etiqueta da página volta para a busca já com ela marcada;
     7. a rua das Formações funciona do mesmo jeito (3 recortes) e cada uma abre com a capa e o PDF do diploma;
-    8. o botão "Emitir resumo" (na janela do Inventário) gera o resumo do que foi conquistado: números certos,
+    8. o Inventário e o resumo listam as Experiências das três ruas JUNTAS, do mais recente ao mais antigo (com a rua
+       em cada item), e depois as Formações; o botão "Emitir resumo" gera o resumo do que foi conquistado: números certos,
        um item por recorte conquistado, copiar e baixar (.txt) funcionam e "← Inventário" volta à lista;
     9. abrir o link direto  #/saiba-mais/<id>  mostra a página logo de cara;
    10. ORDEM: a lista da busca por tags e os botões ← / → do "Saiba Mais" seguem a ordem cronológica
        decrescente (do mais recente ao mais antigo);
    11. arquivos do próprio site abrem no visualizador: vídeo (.mp4), áudio (.mp3) e imagem (.jpg) com o player
-       certo, o arquivo é servido pelo site e a música de fundo é avisada para pausar (evento portfolio:media).
+       certo, o arquivo é servido pelo site e a música de fundo é avisada para pausar (evento portfolio:media);
+   12. um link curto do LinkedIn (lnkd.in) abre o cartão "Copiar link" e NÃO um quadro (o LinkedIn recusa ser exibido dentro do jogo).
        (Conforme o Chromium do teste, H.264/AAC pode não decodificar: o teste confere o player e o arquivo servido, não o som nem o movimento do vídeo.)
    No fim imprime números úteis (quadros por segundo, tempo, posição) e uma foto pequena da tela
    entre os marcadores ===FOTO=== (base64), para dar para ver o resultado pelo log do Actions.
@@ -282,6 +284,10 @@ try {
   const comPagina = gR.collected.filter((id) => ITEMS.find((i) => i.id === id)?.kind !== 'intro').length
   await page.click('#btn-inventory')
   await page.waitForSelector('.inventory')
+  const ordemEsperada = ITEMS.filter((i) => gR.collected.includes(i.id)).map((i) => i.id) // ITEMS = apresentação, experiências juntas (mais recente primeiro), formações
+  assert((await page.locator('.inventory .group-title').allTextContents()).join('|') === 'Apresentação|Experiências|Formações', 'o Inventário tem 3 listas: Apresentação, Experiências e Formações')
+  assert(JSON.stringify(await page.locator('.inventory [data-travel]').evaluateAll((els) => els.map((e) => e.dataset.travel))) === JSON.stringify(ordemEsperada), 'os recortes conquistados aparecem na ordem do mais recente ao mais antigo', ordemEsperada.join(', '))
+  assert((await page.locator('.inventory li.got small', { hasText: /Desenvolvimento|UX\/UI Design|Diversos/ }).count()) === gR.collected.filter((id) => ITEMS.find((i) => i.id === id)?.kind === 'experiencia').length, 'cada experiência mostra a rua ao lado da data')
   assert((await page.locator('.modal [data-action="summary"]').count()) === 1, 'o Inventário tem o botão "Emitir resumo"')
   await page.click('[data-action="summary"]')
   await page.waitForSelector('.summary-card .summary-lead')
@@ -289,6 +295,11 @@ try {
   assert(lead.includes(`${gR.collected.length} de ${ITEMS.length} recortes`), 'o resumo traz a quantidade conquistada', lead)
   assert((await page.locator('.summary-list li').count()) === gR.collected.length, 'o resumo lista um item por recorte conquistado', `${gR.collected.length} itens`)
   assert((await page.locator('.summary-more[data-detail]').count()) === comPagina, 'cada item com página tem o atalho "Saiba Mais"')
+  const secoes = await page.locator('.summary-group h3').evaluateAll((els) => els.map((e) => e.firstChild.textContent.trim()))
+  assert(secoes.join('|') === 'Apresentação|Experiências|Formações', 'o resumo tem as listas Apresentação, Experiências e Formações', secoes.join('|'))
+  assert(/^Por rua: Desenvolvimento \d+\/5 · UX\/UI Design \d+\/17 · Diversos \d+\/22$/.test((await page.locator('.summary-streets').textContent()).trim()), 'a lista de Experiências mostra o número de cada rua')
+  const idsResumo = await page.locator('.summary-more[data-detail]').evaluateAll((els) => els.map((e) => e.dataset.detail))
+  assert(JSON.stringify(idsResumo) === JSON.stringify(ordemEsperada.filter((id) => id !== 'intro')), 'o resumo lista os recortes do mais recente ao mais antigo')
   assert((await page.locator('.summary-progress strong').textContent()) === `${Math.round((gR.collected.length / ITEMS.length) * 100)}%`, 'a porcentagem do resumo confere')
   await page.click('[data-summary="copy"]')
   await page.waitForFunction(() => /copiado|copiar/i.test(document.querySelector('#toast').textContent))
@@ -364,6 +375,21 @@ try {
     assert(JSON.stringify(eventos) === JSON.stringify(a.eventos), `música de fundo: ${a.eventos.length ? 'pausa ao abrir e volta ao fechar' : 'imagem não mexe na música'}`, JSON.stringify(eventos))
     await outra.waitForTimeout(400) // o "voltar" do histórico (fechar o visualizador) termina antes do próximo recorte
   }
+
+  /* 12) Link curto do LinkedIn: cartão "Copiar link", sem iframe (o LinkedIn recusa o quadro) */
+  log('12) Link do LinkedIn')
+  const curto = EXPERIENCES.flatMap((e) => (e.links ?? []).map((l) => ({ id: e.id, ...l }))).find((l) => /^https:\/\/lnkd\.in\//.test(l.url))
+  assert(curto, 'há um recorte com link curto do LinkedIn (lnkd.in)', curto?.url)
+  await abrirPagina(curto.id)
+  await outra.locator(`.detail a.btn[href="${curto.url}"]`).evaluate((el) => el.click())
+  await outra.waitForSelector('.viewer:not(.hidden) .viewer-card', { timeout: 30000 })
+  assert((await outra.locator('.viewer iframe').count()) === 0, 'o link lnkd.in não abre num quadro (iframe)')
+  assert((await outra.locator('.viewer .viewer-card h2').textContent()) === 'linkedin.com', 'o cartão mostra o nome do site de destino', 'linkedin.com')
+  assert((await outra.locator('.viewer .viewer-url').textContent()) === curto.url, 'o cartão mostra o link para copiar', curto.url)
+  assert((await outra.locator('.viewer .viewer-card [data-viewer="copy"]').count()) === 1, 'o cartão tem o botão "Copiar" (além do "Copiar link" da barra do topo)')
+  await foto(outra, '12-linkedin-cartao')
+  await outra.locator('.viewer [data-viewer="close"]').first().evaluate((el) => el.click())
+  await outra.waitForSelector('.viewer.hidden', { state: 'attached' })
   await outra.close()
 
   assert(consoleProblems.length === 0, 'nenhum erro no console durante todo o teste', consoleProblems.join(' | '))
