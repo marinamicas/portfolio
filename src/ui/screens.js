@@ -1,5 +1,5 @@
 import gsap from 'gsap'
-import { GROUPS, ITEMS, LIVES, TEXTS } from '../data/level.js'
+import { GROUPS, ITEMS, LIVES, LIST_SECTIONS, TEXTS } from '../data/level.js'
 import { isComplete, markLink, markWon, onStateChange, progress, resetLives, state } from '../core/state.js'
 import { hasReturnPoint, returnToPrevious, rewind, travelTo } from '../core/timeMachine.js'
 import { ui } from './modal.js'
@@ -211,24 +211,27 @@ export function showContacts() {
 }
 
 /**
- * Inventário: lista todos os recortes, rua por rua e, dentro de cada rua, do mais recente ao mais antigo
- * (a mesma ordem de ITEMS). Conquistados (.got) viram botões que levam a bike
+ * Inventário: lista todos os recortes na ordem de ITEMS: a apresentação, as EXPERIÊNCIAS das três ruas numa
+ * lista só (do mais recente ao mais antigo, com o nome da rua ao lado da data) e as formações (também do mais
+ * recente ao mais antigo). Conquistados (.got) viram botões que levam a bike
  * até eles (data-travel); os outros (.locked) aparecem como "???" desabilitados.
  * Mostra também se o "saiba mais" de cada um já foi visitado e, se houver um ponto de
  * retorno (viagem anterior), o botão "Voltar ao ponto anterior".
  * O botão "Emitir resumo" gera, na hora, o resumo do que já foi conquistado (ui/resumo.js).
  */
 export function showInventory() {
-  let lastGroup = null
+  let lastSection = null
   const rows = ITEMS.map((it) => {
     const got = state.collected.includes(it.id)
     const link = it.kind === 'intro' ? '' : state.links.includes(it.id) ? ' · 🔗 "Saiba Mais" visitado' : ' · "Saiba Mais" ainda não visitado'
-    // título de seção quando muda a rua (são muitos recortes)
-    const heading = it.group === lastGroup ? '' : `<li class="group-title" role="presentation">${GROUPS[it.group].label}</li>`
-    lastGroup = it.group
+    // título de seção quando muda a lista (Apresentação, Experiências, Formações)
+    const heading = it.section === lastSection ? '' : `<li class="group-title" role="presentation">${LIST_SECTIONS[it.section].label}</li>`
+    lastSection = it.section
+    // data e, nas experiências, a rua onde o recorte está (as três ruas estão misturadas nesta lista)
+    const when = [it.date || GROUPS[it.group].label, it.kind === 'experiencia' ? it.streetLabel : ''].filter(Boolean).map(escapeHTML).join(' · ')
     return `${heading}<li class="${got ? 'got' : 'locked'}">
       <button class="btn" ${got ? `data-travel="${it.id}"` : 'disabled'}>${got ? `✂ ${escapeHTML(it.short)}` : '??? recorte não encontrado'}</button>
-      <small>${it.date || GROUPS[it.group].label}${got ? link : ''}</small>
+      <small>${when}${got ? link : ''}</small>
     </li>`
   }).join('')
   const back = hasReturnPoint() ? '<button class="btn ghost" data-action="return">↩ Voltar ao ponto anterior</button>' : ''
