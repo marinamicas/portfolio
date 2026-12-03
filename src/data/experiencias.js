@@ -228,7 +228,9 @@ export const EXPERIENCES = [
     group: 'design',
     title: 'Título de colaboradora top na Nasajon',
     date: '2023',
-    sort: '2023-01-01', // AAAA-MM-DD: só ordena os recortes na rua (do mais recente ao mais antigo)
+    // Só o ano está escrito (sem mês/dia), então a posição segue a ordem dos slides do PDF: este (slide 36) vem logo
+    // ANTES do recorte de 28/02/23 (slide 37). Por isso o `sort` repete 2023-02-28 e o desempate é pelo número do slide.
+    sort: '2023-02-28', // AAAA-MM-DD: só ordena os recortes na rua (do mais recente ao mais antigo)
     cover: 'ux-colaboradora-top-nasajon.webp', // arquivo em src/assets/covers/
     tags: ['UX/UI Design', 'Reconhecimento', 'Carreira', 'Nasajon', '2023'],
     paragraphs: [

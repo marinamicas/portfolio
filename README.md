@@ -271,7 +271,7 @@ Regras que o `npm test` confere:
 - **`tags`**: pelo menos 3; a **1ª** é a categoria da rua, escrita igual (`UX/UI Design`, `Desenvolvimento` ou `Diversos`); a última costuma ser o ano. Mais detalhes em [6.7](#67-tags-etiquetas-e-grupos-da-busca).
 - **`paragraphs`**: lista de textos; cada item é um parágrafo. Link no meio do texto: `[texto](https://endereço)`. Atalho para outro recorte: `[texto](#/saiba-mais/id-do-outro)`.
 - **`links`**: cada botão tem `label` (o que aparece escrito) e `url` (começa com `https://`, `http://`, `mailto:`, `tel:`, `#/saiba-mais/` ou `./` para um arquivo do próprio site, como `./docs/experiencias/meu-arquivo.pdf`; veja [6.13](#613-como-alterar-imagens-e-ativos)).
-- **`sort`**: AAAA-MM-DD e **coerente com `date`** (o ano e, quando houver, o mês e o dia); o teste falha se não bater.
+- **`sort`**: AAAA-MM-DD e **coerente com `date`** (o ano e, quando houver, o mês e o dia); o teste falha se não bater. Quando a `date` tem **só o ano** (ou só mês/ano), o dia é um palpite: use um `sort` que ponha o recorte onde ele fica na sua apresentação (dois recortes com o mesmo `sort` se desempatam pelo número do `slide`).
 - Cuidado com as **vírgulas** no fim de cada campo e de cada objeto, e com **aspas simples dentro de aspas simples** (use aspas "curvas" ’ ou escreva o texto com crases `` ` ``).
 
 **4. Salve e confira** ([6.10](#610-como-conferir-se-deu-certo)). O recorte novo aparece na rua, no inventário, na busca (pelas tags) e no piloto automático.

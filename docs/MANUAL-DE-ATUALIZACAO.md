@@ -315,7 +315,7 @@ No cartão 3D a capa preenche o quadro (o excesso é cortado nas bordas); na pá
 | `title` | Título completo (página "Saiba Mais") | Texto livre. |
 | `short` | (opcional) título curto do cartão 3D | Use quando o título for muito longo. |
 | `date` | Data mostrada | Texto livre (`'04 a 07/08/26'`). |
-| `sort` | Ordem na rua (e em todas as listas) | `'AAAA-MM-DD'`. A ordem é cronológica **decrescente**: o mais recente fica perto da bifurcação e o mais antigo no fim da rua. Em período (`'04 a 07/08/26'`), use a data **final**. Precisa bater com `date` (o `npm test` confere). A ordem em que o recorte está escrito no arquivo não importa. |
+| `sort` | Ordem na rua (e em todas as listas) | `'AAAA-MM-DD'`. A ordem é cronológica **decrescente**: o mais recente fica perto da bifurcação e o mais antigo no fim da rua. Em período (`'04 a 07/08/26'`), use a data **final**. Precisa bater com `date` (o `npm test` confere). Se a `date` tiver só o ano (ou mês/ano), escolha um `sort` que ponha o recorte onde ele fica na sua apresentação; com o mesmo `sort`, vale o número do `slide`. A ordem em que o recorte está escrito no arquivo não importa. |
 | `cover` | Nome do arquivo da capa | Igual ao arquivo em `src/assets/covers/`, com extensão. |
 | `summary` | (opcional) resumo do cartão e da janela | Sem ele, usa o início do 1º parágrafo. |
 | `tags` | Etiquetas da busca | Pelo menos 3. A 1ª é a **categoria** (`'UX/UI Design'`, `'Desenvolvimento'` ou `'Diversos'`); a última costuma ser o **ano**. |
