@@ -23,7 +23,7 @@
        decrescente (do mais recente ao mais antigo);
    11. arquivos do próprio site abrem no visualizador: vídeo (.mp4), áudio (.mp3) e imagem (.jpg) com o player
        certo, o arquivo é servido pelo site e a música de fundo é avisada para pausar (evento portfolio:media).
-       (O Chromium do Playwright não tem H.264/AAC: o teste confere o player e o arquivo, não o som nem a imagem em movimento.)
+       (Conforme o Chromium do teste, H.264/AAC pode não decodificar: o teste confere o player e o arquivo servido, não o som nem o movimento do vídeo.)
    No fim imprime números úteis (quadros por segundo, tempo, posição) e uma foto pequena da tela
    entre os marcadores ===FOTO=== (base64), para dar para ver o resultado pelo log do Actions.
 
@@ -58,7 +58,7 @@ const assert = (cond, name, extra = '') => {
 }
 
 /** Mensagens do console que não indicam defeito do jogo (ambiente de teste sem GPU, sem internet). */
-const IGNORE = [/GPU stall/i, /swiftshader/i, /WebGL.*(performance|deprecated)/i, /Failed to load resource/i, /net::ERR/i, /favicon/i, /AudioContext|autoplay|play\(\)/i, /Automatic fallback to software WebGL/i, /DEMUXER_ERROR|PIPELINE_ERROR|no supported sources/i] // os 3 últimos: o Chromium de teste não decodifica H.264/AAC
+const IGNORE = [/GPU stall/i, /swiftshader/i, /WebGL.*(performance|deprecated)/i, /Failed to load resource/i, /net::ERR/i, /favicon/i, /AudioContext|autoplay|play\(\)/i, /Automatic fallback to software WebGL/i, /DEMUXER_ERROR|PIPELINE_ERROR|no supported sources/i] // os 3 últimos: avisos de codec, caso o Chromium de teste não decodifique H.264/AAC
 const consoleProblems = []
 
 /** Imprime uma foto pequena (JPEG em base64) entre marcadores, para o log do Actions. */
