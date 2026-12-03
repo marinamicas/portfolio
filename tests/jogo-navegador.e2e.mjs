@@ -376,7 +376,7 @@ try {
   assert((await outra.locator('.viewer iframe').count()) === 0, 'o link lnkd.in não abre num quadro (iframe)')
   assert((await outra.locator('.viewer .viewer-card h2').textContent()) === 'linkedin.com', 'o cartão mostra o nome do site de destino', 'linkedin.com')
   assert((await outra.locator('.viewer .viewer-url').textContent()) === curto.url, 'o cartão mostra o link para copiar', curto.url)
-  assert((await outra.locator('.viewer [data-viewer="copy"]').count()) === 1, 'o cartão tem o botão "Copiar"')
+  assert((await outra.locator('.viewer .viewer-card [data-viewer="copy"]').count()) === 1, 'o cartão tem o botão "Copiar" (além do "Copiar link" da barra do topo)')
   await foto(outra, '12-linkedin-cartao')
   await outra.locator('.viewer [data-viewer="close"]').first().evaluate((el) => el.click())
   await outra.waitForSelector('.viewer.hidden', { state: 'attached' })
