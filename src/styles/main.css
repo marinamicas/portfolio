@@ -189,10 +189,11 @@ body.controls-off .touch-controls { display: none; }
    Fica no alto da área do jogo, logo abaixo dos botões de ação: assim nunca cobre a bike
    (que fica no meio/baixo da tela) nem os botões de direção. Começa invisível; src/ui/effects.js anima. */
 #toast { position: fixed; top: calc(var(--hud-h) + 66px); left: 50%; translate: -50% 0; max-width: min(560px, 86vw); padding: 10px 18px;
-  background: var(--purple); color: var(--white); font-weight: 700; text-align: center; z-index: 90; opacity: 0; visibility: hidden; pointer-events: none;
+  background: var(--purple); color: var(--white); font-weight: 700; text-align: center; z-index: 15; opacity: 0; visibility: hidden; pointer-events: none;
   clip-path: polygon(2% 0, 100% 8%, 98% 100%, 0 90%); }
-/* z-index 90: o aviso aparece por cima de TODAS as camadas (janela 20, página Saiba Mais 70, visualizador 80),
-   por exemplo o "Resumo copiado!" com a janela do resumo aberta. Não captura cliques (pointer-events: none). */
+/* Com a janela flutuante aberta (z-index 20) o aviso sobe para 25, para o "Resumo copiado!" aparecer por cima dela.
+   A classe é ligada em toast() (src/ui/effects.js). Nas páginas em tela cheia ele continua por baixo, como antes. */
+#toast.over-modal { z-index: 25; }
 /* Variante de dano (perdeu vida) */
 #toast.hurt { background: #b3123a; }
 
