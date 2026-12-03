@@ -198,7 +198,8 @@ try {
   assert((await pinBtn.count()) === 1, 'a janela do recorte explodido tem o botão "Saiba Mais"')
   await pinBtn.evaluate((el) => el.click())
   await page.waitForSelector('.detail:not(.hidden) h1')
-  assert((await page.locator('.detail h1').innerText()) === dados.title, 'a página mostra o título do slide', dados.title)
+  // (o CSS deixa o título em MAIÚSCULAS: compara o texto real, textContent, e não o exibido, innerText)
+  assert((await page.locator('.detail h1').textContent()) === dados.title, 'a página mostra o título do slide', dados.title)
   assert(new URL(page.url()).hash === `#/saiba-mais/${alvo}`, 'o endereço mudou para #/saiba-mais/<id>')
   await page.waitForFunction(() => {
     const i = document.querySelector('.detail-media img')
@@ -254,7 +255,7 @@ try {
   const idLink = EXPERIENCES[0].id
   await outra.goto(`${URL_BASE}#/saiba-mais/${idLink}`, { waitUntil: 'domcontentloaded' })
   await outra.waitForSelector('.detail:not(.hidden) h1', { timeout: 120000 })
-  assert((await outra.locator('.detail h1').innerText()) === EXPERIENCES[0].title, 'abrir o link #/saiba-mais/<id> mostra a página direto')
+  assert((await outra.locator('.detail h1').textContent()) === EXPERIENCES[0].title, 'abrir o link #/saiba-mais/<id> mostra a página direto')
   await outra.close()
 
   assert(consoleProblems.length === 0, 'nenhum erro no console durante todo o teste', consoleProblems.join(' | '))
