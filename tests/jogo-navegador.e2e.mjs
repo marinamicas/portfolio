@@ -206,6 +206,9 @@ try {
     return i && i.complete && i.naturalWidth > 0
   })
   ok('a capa (imagem da esquerda do slide) carregou')
+  // a imagem usa decoding="async": espera ela ser decodificada e desenhada antes da foto (senão a foto sai com o quadro vazio)
+  await page.evaluate(() => document.querySelector('.detail-media img').decode())
+  await page.waitForTimeout(600)
   const chips = await page.locator('.detail-tags .chip').allInnerTexts()
   assert(chips.length === dados.tags.length, `a página mostra todas as ${dados.tags.length} etiquetas`)
   const paras = await page.locator('.detail-body p').count()
