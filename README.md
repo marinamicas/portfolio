@@ -1,26 +1,38 @@
 # Marina Micas Jardim — Portfólio gamificado
 
-Portfólio 3D em **Three.js + cannon-es (física) + GSAP (câmera e tempo)**, empacotado com **Vite** e publicado como site estático no **GitHub Pages**: <https://marinamicas.github.io/marina-portfolio/>
+Portfólio 3D em **Three.js + cannon-es (física) + GSAP (câmera e tempo)**, empacotado com **Vite** e publicado como site estático no **GitHub Pages**: <https://marinamicas.github.io/portfolio/>
 
-O visitante pedala uma bicicleta de papel por um mundo de colagem digital, atropela os recortes da trajetória da Marina (que se desfazem em pedaços de papel) e acompanha o próprio progresso até "zerar".
+O visitante pedala uma bicicleta de papel por um mundo de colagem digital, atropela os recortes da trajetória da Marina (que se desfazem em pedaços de papel), lê tudo sobre cada um na página **"Saiba Mais"** e acompanha o próprio progresso até "zerar". Quem prefere ir direto ao assunto usa a **busca por tags**: o jogo traça o caminho até os recortes escolhidos e o **piloto automático** leva a bike até eles.
 
-> 📘 **Vai editar o site?** Este README tem o [guia completo de manutenção](#4-guia-completo-de-manutenção-como-atualizar-sem-ia) e o [Manual de atualização](docs/MANUAL-DE-ATUALIZACAO.md) tem receitas passo a passo para quem está começando a programar.
+> 📘 **Vai editar o site?** Vá direto ao [passo a passo de manutenção](#6-guia-de-manutenção-passo-a-passo) (adicionar, editar e remover Experiências, Formações, capas e tags). O [Manual de atualização](docs/MANUAL-DE-ATUALIZACAO.md) tem receitas extras para quem está começando a programar.
 
 ## Sumário
 
 1. [História e contexto do projeto](#1-história-e-contexto-do-projeto)
-2. [Como jogar](#2-como-jogar)
-3. [Rodando localmente](#3-rodando-localmente)
-4. [Guia completo de manutenção (como atualizar sem IA)](#4-guia-completo-de-manutenção-como-atualizar-sem-ia)
-   - 4.1 [Como alterar o favicon](#41-como-alterar-o-favicon)
-   - 4.2 [Como atualizar/adicionar objetos do jogo (recortes, placas, zonas)](#42-como-atualizaradicionar-objetos-do-jogo)
-   - 4.3 [Como alterar imagens e ativos (foto de perfil, prévia, ícones, recortes, currículo)](#43-como-alterar-imagens-e-ativos)
-   - 4.4 [Como ajustar parâmetros do jogo (velocidade, vidas, floresta, zoom, cores, som, céu)](#44-como-ajustar-parâmetros-do-jogo)
-   - 4.5 [Como manter o SEO (título, descrição, prévia de compartilhamento)](#45-como-manter-o-seo)
-   - 4.6 [Textos e o easter egg da bicicleta](#46-textos-e-o-easter-egg-da-bicicleta)
-5. [Publicando no GitHub Pages](#5-publicando-no-github-pages)
-6. [Arquitetura do código](#6-arquitetura-do-código)
-7. [Regras de jogo implementadas](#7-regras-de-jogo-implementadas)
+2. [Visão geral: como o portfólio gamificado funciona](#2-visão-geral-como-o-portfólio-gamificado-funciona)
+3. [Como jogar](#3-como-jogar)
+4. [Tecnologias](#4-tecnologias)
+5. [Rodando localmente e testes](#5-rodando-localmente-e-testes)
+6. [Guia de manutenção (passo a passo)](#6-guia-de-manutenção-passo-a-passo)
+   - 6.1 [Mapa dos arquivos: onde fica cada coisa](#61-mapa-dos-arquivos-onde-fica-cada-coisa)
+   - 6.2 [Adicionar uma Experiência](#62-adicionar-uma-experiência)
+   - 6.3 [Editar uma Experiência](#63-editar-uma-experiência)
+   - 6.4 [Remover uma Experiência](#64-remover-uma-experiência)
+   - 6.5 [Imagens de capa](#65-imagens-de-capa)
+   - 6.6 [Formações: adicionar, editar e remover](#66-formações-adicionar-editar-e-remover)
+   - 6.7 [Tags (etiquetas) e grupos da busca](#67-tags-etiquetas-e-grupos-da-busca)
+   - 6.8 [Ruas, espaçamento e tamanho dos cartões](#68-ruas-espaçamento-e-tamanho-dos-cartões)
+   - 6.9 [Piloto automático: ajustes](#69-piloto-automático-ajustes)
+   - 6.10 [Como conferir se deu certo](#610-como-conferir-se-deu-certo)
+   - 6.11 [Como alterar o favicon](#611-como-alterar-o-favicon)
+   - 6.12 [Placas, ruas, limites e zonas de câmera](#612-placas-ruas-limites-e-zonas-de-câmera)
+   - 6.13 [Como alterar imagens e ativos (foto de perfil, prévia, ícones, currículo)](#613-como-alterar-imagens-e-ativos)
+   - 6.14 [Como ajustar parâmetros do jogo](#614-como-ajustar-parâmetros-do-jogo)
+   - 6.15 [Como manter o SEO](#615-como-manter-o-seo)
+   - 6.16 [Textos e o easter egg da bicicleta](#616-textos-e-o-easter-egg-da-bicicleta)
+7. [Publicando no GitHub Pages e verificação automática](#7-publicando-no-github-pages-e-verificação-automática)
+8. [Arquitetura do código](#8-arquitetura-do-código)
+9. [Regras de jogo implementadas](#9-regras-de-jogo-implementadas)
 
 ---
 
@@ -39,9 +51,82 @@ O desenvolvimento foi **acelerado para apenas 2 dias** (20 e 21 de outubro de 20
 
 Por isso o código inteiro é comentado em português, de forma didática: a ideia é que o projeto continue evoluindo **com ou sem IA**.
 
+
 ---
 
-## 2. Como jogar
+## 2. Visão geral: como o portfólio gamificado funciona
+
+### 2.1 O mapa
+
+O jogo é um mapa 3D com uma rua de entrada e, depois da bifurcação, **quatro ruas**. Cada rua é um **grupo de recortes** (cartões de papel de pé na beira da estrada) e termina numa placa com uma frase poética:
+
+| Rua | Recortes | De onde vêm os dados |
+|---|---|---|
+| Entrada | 1 ("Marina Micas Jardim", com a foto de perfil) | `src/data/level.js` |
+| **UX/UI Design** | **17** | `src/data/experiencias.js` (`group: 'design'`) |
+| **Desenvolvimento** | **5** | `src/data/experiencias.js` (`group: 'desenvolvimento'`) |
+| **Diversos** | **22** | `src/data/experiencias.js` (`group: 'diversos'`) |
+| **Formações** | **3** | `src/data/formacoes.js` |
+
+As três ruas de Experiências têm **exatamente** a quantidade de recortes de cada categoria (17 + 5 + 22 = 44), e o teste automático (`npm test`) falha se alguém mudar isso sem querer. Dentro de cada rua os recortes ficam em **ordem cronológica**: o mais antigo perto da bifurcação, o mais novo no fim.
+
+Todo o conteúdo vem do PDF/PPTX **"Minhas experiências"**: cada slide virou um recorte (título, data, texto, links, capa e tags). O jogo **não usa imagens prontas dos cartões**: o cartão 3D de cada recorte é **desenhado por código** (canvas), no mesmo visual do cartão de perfil, com a capa do slide, título, data e etiquetas.
+
+### 2.2 Atropelar um recorte
+
+1. A bike precisa estar em movimento para atropelar (velocidade mínima em `HIT_SPEED`, `src/world/totems.js`).
+2. O cartão **explode em pedaços de papel**, entra no **inventário**, devolve **1 vida** e abre uma janela com o resumo.
+3. Uma versão pequena da janela fica **presa no chão**, ao lado de onde o cartão estava, com o botão **"Saiba Mais"**.
+4. O botão **"Saiba Mais"** (na janela presa no chão, na janela do recorte, no inventário e na busca) abre a **página completa** do recorte.
+
+### 2.3 Página "Saiba Mais"
+
+Depois que o recorte explode, o **"Saiba Mais"** abre uma página em tela cheia **montada em código a partir dos dados**, com **todas as informações do slide**:
+
+- a **capa** (a imagem da esquerda do slide) e, ao lado, o texto;
+- título, data, instituição e categoria;
+- **todas as tags** (clicar numa tag abre a busca já com ela marcada);
+- **todo o texto**, com os links clicáveis, e os botões de link do slide (abrem no visualizador em tela cheia);
+- atalhos **"Veja também"** (experiências relacionadas) e **← anterior / próximo →** na mesma rua.
+
+Cada página tem **endereço próprio**: `https://marinamicas.github.io/portfolio/#/saiba-mais/<id-do-recorte>`. O botão **"Copiar link"** copia esse endereço; quem o abre cai direto na página. **Esc** ou o botão "voltar" do navegador/celular fecham e devolvem ao jogo. Como a página é gerada dos dados, **editar um recorte nos arquivos de dados atualiza a página dele sozinho**.
+
+### 2.4 Busca por tags e rota no mapa
+
+O botão **"Buscar tags"** (topo) abre uma janela com todas as etiquetas dos recortes, organizadas em grupos (Categoria, Tipo de experiência, Assunto, Design e UX, Ferramentas, Organizações, Ano):
+
+- escolha uma ou mais etiquetas; a lista mostra na hora **quais recortes combinam**;
+- o modo **"Qualquer uma"** (OU) junta os recortes que têm pelo menos uma etiqueta; **"Todas juntas"** (E) só os que têm todas;
+- a caixa de filtro encontra etiquetas por texto, sem se importar com acentos e maiúsculas ("saude" acha "Saúde");
+- **"Traçar rota"** desenha no chão uma **linha neon com setas** até os recortes encontrados (só os que ainda estão de pé) e marca cada um com um marcador; o caminho segue as ruas do mapa;
+- **"Piloto automático"** faz o mesmo e liga a direção automática.
+
+Enquanto há uma rota, uma barra no topo mostra o andamento (`2/5 recortes`) e os botões **▶ Piloto automático**, **■ Parar** e **✕ Apagar rota**.
+
+### 2.5 Piloto automático
+
+O piloto automático **dirige a bike sozinho pela rota** e **explode todos os recortes ligados às tags escolhidas, e só eles**:
+
+- ele calcula a rota sobre as ruas do mapa (entrada → bifurcação → cada rua) e a refaz se necessário;
+- **contorna** os recortes que não foram escolhidos (não os atropela) e faz **retorno em "U"** no fim de uma rua para ir à seguinte;
+- reduz a velocidade nas curvas e nas esquinas, e **não se machuca**: onças e árvores não tiram vidas dele;
+- explode cada alvo com um tremor leve de câmera (sem câmera lenta nem janela que pare a viagem). A janela "Saiba Mais" de cada recorte fica disponível no chão e na lista da busca;
+- **qualquer tecla, botão de direção ou arraste da bike devolve o controle** para você na hora; a rota continua desenhada e o botão **▶** retoma de onde parou;
+- **pausa sozinho** enquanto uma janela ou página está aberta (e continua quando ela fecha) e **é cancelado** ao rebobinar, resetar ou viajar pelo inventário.
+
+Os números (velocidade de cruzeiro, raio das esquinas, desvio…) ficam em `AUTOPILOT` (`src/data/level.js`) — veja [6.9](#69-piloto-automático-ajustes).
+
+### 2.6 Formações
+
+A rua das **Formações** funciona igual à das Experiências: três cartões (FAETERJ-Rio, FEUC e a pós-graduação da PUC Minas), cada um com o **"Saiba Mais"**, as tags e a participação na busca e no piloto automático. Como o PDF/PPTX não tem um slide para cada formação (só a linha do tempo do slide 2), o jogo **desenha um emblema** com a sigla da instituição no lugar da capa. Se você tiver uma imagem, basta colocá-la em `src/assets/covers/` e preencher o campo `cover` (veja [6.6](#66-formações-adicionar-editar-e-remover)).
+
+### 2.7 Desempenho
+
+Cada cartão 3D é uma textura desenhada em canvas, e são 48 recortes. Para o jogo ficar leve (inclusive em celulares), o desenho do cartão é **preguiçoso**: só os cartões **perto da bike** (até ~100 m) têm textura; os distantes são liberados da memória e recriados quando você se aproxima.
+
+---
+
+## 3. Como jogar
 
 Ao abrir o site, um **triângulo neon** é desenhado no chão e a **bike 3D sai da terra** de dentro dele. Depois aparece a janela **"Como jogar"**, com as instruções do aparelho (celular ou computador) e um botão grande **"Ver o currículo agora"** para quem prefere ver as experiências sem jogar.
 
@@ -52,10 +137,14 @@ Ao abrir o site, um **triângulo neon** é desenhado no chão e a **bike 3D sai 
 | Arrastar a bike (botões ocultos no 🎮) | clicar na bike e arrastar | tocar na bike e arrastar |
 | Zoom | roda do mouse, pinça no trackpad ou + / − | pinça com dois dedos |
 | Zoom normal | duplo clique ou 0 | toque duplo |
+| **Buscar por tags** | botão **Buscar tags** (topo) | botão **Buscar tags** (topo) |
+| **Piloto automático** | **▶ Piloto automático** (na janela da busca ou na barra da rota) | idem |
+| **Retomar o controle** | qualquer tecla ou arrastar a bike | qualquer botão de direção ou arrastar a bike |
+| **Saiba Mais** | botão na janela presa no chão, no inventário ou na busca | idem |
 | Sobre a Marina | clicar na miniatura da foto ou atropelar o primeiro recorte | tocar na miniatura ou atropelar o primeiro recorte |
 | Guia de navegação | botão **? Ajuda** | botão **? Ajuda** |
 | Som | botão 🔊 (créditos: Daniel Micas Jardim da Silva) | botão 🔊 |
-| Fechar janela | Esc | botão × |
+| Fechar janela / página | Esc | botão × / "voltar" |
 
 - A **câmera segue a bike o tempo todo**. A seta neon no chão, o farol e a lanterna mostram para onde ela aponta.
 - O **teclado está sempre ativo** (acessibilidade); teclas e botões são o mesmo comando, com a mesma precisão, e funcionam juntos.
@@ -66,7 +155,24 @@ Gestos não suportados abrem um **guia de navegação** adaptado ao aparelho. A 
 
 ---
 
-## 3. Rodando localmente
+## 4. Tecnologias
+
+| Tecnologia | Versão | Para quê |
+|---|---|---|
+| [Three.js](https://threejs.org/) | 0.186 | Mundo 3D: bike, ruas, árvores, cartões (billboards com textura de canvas), explosão em papel e rota neon |
+| [cannon-es](https://pmndrs.github.io/cannon-es/) | 0.20 | Física: bike, árvores e placas com colisão, pedaços de papel |
+| [GSAP](https://gsap.com/) | 3.15 | Laço principal do jogo (`gsap.ticker`), câmera, câmera lenta e animações das janelas |
+| [Vite](https://vite.dev/) | 8 | Servidor de desenvolvimento e build (`base: './'`, `import.meta.glob` para as capas) |
+| JavaScript (módulos ES) | — | Todo o código; sem framework de interface (janelas e páginas são HTML gerado em código) |
+| CSS | — | Visual de colagem (preto, roxo e branco), janelas, página "Saiba Mais", busca e barra da rota |
+| GitHub Pages + GitHub Actions | — | Hospedagem estática e publicação automática |
+| Node.js + Playwright (apenas testes) | 24 / — | `npm test` (dados e piloto) e teste do jogo no navegador, no GitHub Actions |
+
+O site é 100% estático: **não há servidor nem banco de dados**. O progresso fica no `sessionStorage` da aba.
+
+---
+
+## 5. Rodando localmente e testes
 
 Requer Node.js 20+ (recomendado: 24 LTS).
 
@@ -75,19 +181,186 @@ npm install
 npm run dev       # http://localhost:5173
 npm run build     # gera a pasta dist/
 npm run preview   # serve o dist/ localmente
+npm test          # testes de dados e do piloto automático (rodam no Node, sem navegador)
 ```
+
+- **`tests/dados.test.mjs`** confere os arquivos de dados: 17/5/22 recortes nas três ruas e 3 formações, ids únicos, capas existentes (e sem sobras), tags, links e atalhos `[texto](#/saiba-mais/id)` apontando para recortes que existem.
+- **`tests/piloto-automatico.test.mjs`** simula o piloto: ele passa por todos os alvos, não encosta nos outros, fica nas ruas e termina a rota.
+- **`tests/jogo-navegador.e2e.mjs`** joga num navegador de verdade (Chromium via Playwright): busca uma tag, liga o piloto, confere os recortes explodidos, abre o "Saiba Mais" e as Formações. Roda sozinho no GitHub Actions (veja a [seção 7](#7-publicando-no-github-pages-e-verificação-automática)); localmente exige `npm i --no-save playwright` e o servidor `npm run dev` aberto.
 
 Em modo dev, `window.__game` expõe `scene`, `camera`, `world`, `rig`, `bike`, `totems`, `state`, `sim`, `particles`, `input` e `showProfile()` no console (F12), para depuração. Exemplo: `__game.bike.body.position` mostra onde a bike está.
 
-Abra `http://localhost:5173/?olhos` para ver a **mira de calibração** da foto de perfil (veja [4.3](#43-como-alterar-imagens-e-ativos)).
+Abra `http://localhost:5173/?olhos` para ver a **mira de calibração** da foto de perfil (veja [6.13](#613-como-alterar-imagens-e-ativos)).
 
 ---
 
-## 4. Guia completo de manutenção (como atualizar sem IA)
+## 6. Guia de manutenção (passo a passo)
 
-> **Regra de ouro:** altere uma coisa de cada vez, salve (Ctrl + S), olhe o resultado no navegador (`npm run dev` atualiza sozinho) e só então passe para a próxima.
+> **Regra de ouro:** altere uma coisa de cada vez, salve (Ctrl + S), olhe o resultado no navegador (`npm run dev` atualiza sozinho) e só então passe para a próxima. Se tiver como, rode `npm test` antes de publicar: ele aponta o erro de digitação com uma mensagem clara.
+>
+> **Sem instalar nada?** Dá para editar direto no GitHub (botão ✏️ em qualquer arquivo → *Commit changes*). A aba **Actions** roda a verificação automática e mostra se o jogo ainda funciona antes de você publicar (veja a [seção 7](#7-publicando-no-github-pages-e-verificação-automática)).
 
-### 4.1 Como alterar o favicon
+### 6.1 Mapa dos arquivos: onde fica cada coisa
+
+| Quero mexer em… | Arquivo ou pasta |
+|---|---|
+| **Experiências** (UX/UI Design, Desenvolvimento, Diversos): título, data, texto, links, tags, capa | `src/data/experiencias.js` |
+| **Formações** | `src/data/formacoes.js` |
+| **Imagens de capa** (a imagem da esquerda de cada slide) | `src/assets/covers/` |
+| **Agrupamento das etiquetas** na janela de busca | `src/data/tags.js` |
+| Posição das ruas, espaçamento, tamanho do cartão, piloto automático, vidas, floresta… | `src/data/level.js` |
+| Aparência do cartão 3D (fontes, cores, o que cabe) | `src/utils/cards.js` |
+| Aparência da página "Saiba Mais", busca e barra da rota | `src/styles/main.css` (blocos "Página Saiba Mais", "Busca por tags", "Barra da rota") |
+| Textos da página "Saiba Mais" | `src/ui/detail.js` (`pageHTML`) |
+| Textos da janela de busca | `src/ui/search.js` (`shellHTML`) |
+| Currículo, foto de perfil, favicon, prévia de compartilhamento | veja [6.11](#611-como-alterar-o-favicon) e [6.13](#613-como-alterar-imagens-e-ativos) |
+
+**Você nunca precisa mexer em ids de pasta, posições ou coordenadas** para um recorte novo: o jogo ordena os recortes pela data (`sort`), posiciona cada um na sua rua, alonga a rua, atualiza o inventário, a porcentagem, a busca e o "Você zerou!" sozinho.
+
+### 6.2 Adicionar uma Experiência
+
+**1. Prepare a capa.** É a imagem da esquerda do slide. Salve como `.webp` (aceita também `.png`, `.jpg`, `.jpeg` e `.avif`), com proporção próxima de 1,3 : 1 (ex.: 640 × 490 px) e até uns 150 KB. Sem instalar nada: <https://squoosh.app> converte e reduz no navegador. Dê o **mesmo nome do id** do recorte (ex.: `ux-meu-novo-projeto.webp`) e coloque em `src/assets/covers/`.
+
+**2. Abra `src/data/experiencias.js`** e procure o bloco da rua certa (os blocos são separados por comentários como `══ DESENVOLVIMENTO · 5 recortes ══`, `UX/UI DESIGN · 17 recortes` e `DIVERSOS · 22 recortes`). Copie um recorte parecido e cole logo abaixo dele. A ordem no arquivo **não** importa: a posição na rua vem da data.
+
+**3. Preencha os campos** (o objeto completo fica assim):
+
+```js
+{
+  id: 'ux-meu-novo-projeto',            // único, só minúsculas sem acento, números e hífen
+  slide: 50,                            // (opcional) número do slide de origem, só para você se orientar
+  group: 'design',                      // 'design' | 'desenvolvimento' | 'diversos' → decide a rua
+  title: 'Meu novo projeto de UX',      // título completo (página "Saiba Mais")
+  short: 'Novo projeto',                // (opcional) título curto do cartão 3D, para títulos muito longos
+  date: '10/03/27',                     // data como você quer mostrar (texto livre)
+  sort: '2027-03-10',                   // AAAA-MM-DD: só ordena na rua (mais antigo primeiro)
+  cover: 'ux-meu-novo-projeto.webp',    // arquivo em src/assets/covers/
+  summary: 'Resumo curto do cartão.',   // (opcional) sem ele, usa o início do 1º parágrafo
+  tags: ['UX/UI Design', 'Figma', 'Prototipação', '2027'],
+  paragraphs: [
+    'Primeiro parágrafo, com [um link](https://exemplo.com) no meio do texto.',
+    'Segundo parágrafo. Para ligar a outra experiência: [veja também](#/saiba-mais/ux-minha-marca).',
+  ],
+  links: [                              // botões da página "Saiba Mais" ([] se não tiver)
+    { label: 'Protótipo no Figma', url: 'https://www.figma.com/…' },
+  ],
+  related: ['ux-minha-marca'],          // (opcional) ids que aparecem em "Veja também"
+},
+```
+
+Regras que o `npm test` confere:
+
+- **`group`** é exatamente um destes: `design`, `desenvolvimento`, `diversos`.
+- **`tags`**: pelo menos 3; a **1ª** é a categoria da rua, escrita igual (`UX/UI Design`, `Desenvolvimento` ou `Diversos`); a última costuma ser o ano. Mais detalhes em [6.7](#67-tags-etiquetas-e-grupos-da-busca).
+- **`paragraphs`**: lista de textos; cada item é um parágrafo. Link no meio do texto: `[texto](https://endereço)`. Atalho para outro recorte: `[texto](#/saiba-mais/id-do-outro)`.
+- **`links`**: cada botão tem `label` (o que aparece escrito) e `url` (começa com `https://`, `http://`, `mailto:`, `tel:` ou `#/saiba-mais/`).
+- Cuidado com as **vírgulas** no fim de cada campo e de cada objeto, e com **aspas simples dentro de aspas simples** (use aspas "curvas" ’ ou escreva o texto com crases `` ` ``).
+
+**4. Salve e confira** ([6.10](#610-como-conferir-se-deu-certo)). O recorte novo aparece na rua, no inventário, na busca (pelas tags) e no piloto automático.
+
+> ⚠️ **As ruas têm contagem fixa** (UX/UI Design = 17, Desenvolvimento = 5, Diversos = 22, Formações = 3). Ao adicionar ou remover, o teste `npm test` vai falar "esperado 17 recortes, encontrado 18". É um aviso de propósito: se a mudança é intencional, atualize os números em `tests/dados.test.mjs` (constante `EXPECTED`) e nos títulos dos blocos de `experiencias.js`.
+
+### 6.3 Editar uma Experiência
+
+1. Abra `src/data/experiencias.js` e procure pelo título (Ctrl + F).
+2. Mude o que quiser: `title`, `date`, `paragraphs`, `links`, `summary`, `tags`… Tudo atualiza sozinho: cartão 3D, janela, janela presa no chão, página "Saiba Mais" e busca.
+3. **Mudar a data** (`date` e `sort`) pode mudar a posição do recorte na rua.
+4. **Mudar de rua:** troque `group` **e** a 1ª tag (a categoria) e ajuste os números de [6.2](#62-adicionar-uma-experiência).
+5. **Mudar o `id`** muda o endereço da página (`#/saiba-mais/<id>`) e apaga o "conquistado" guardado no navegador de quem já jogou. Se mudar, troque também em todo `related` e atalho `[…](#/saiba-mais/id)` que o citem (o `npm test` acusa os que esquecer) e renomeie a capa.
+
+### 6.4 Remover uma Experiência
+
+1. Em `src/data/experiencias.js`, apague o bloco inteiro `{ … },` do recorte (da `{` até a `},` final).
+2. Apague o arquivo da capa em `src/assets/covers/` (o teste só avisa "capa sem uso" se esquecer).
+3. Procure o `id` apagado no arquivo (Ctrl + F): remova-o de qualquer `related` e atalho `[…](#/saiba-mais/id)` que o cite — senão o teste falha.
+4. Ajuste a contagem fixa da rua, como em [6.2](#62-adicionar-uma-experiência) (`EXPECTED` em `tests/dados.test.mjs`). Ids antigos salvos no navegador de quem já jogou são ignorados automaticamente.
+
+### 6.5 Imagens de capa
+
+- **Onde:** `src/assets/covers/`. **Qual arquivo cada recorte usa:** o campo `cover` (nome do arquivo com extensão, igual ao da pasta).
+- **Formatos:** `webp` (recomendado), `png`, `jpg`, `jpeg`, `avif`. **Tamanho:** ~640 px de largura, proporção ≈ 1,3 : 1 e, de preferência, abaixo de 150 KB (são 44 imagens; pastas pesadas deixam o site lento).
+- **No cartão 3D** a capa **preenche** o quadro (proporção ≈ 1,3 : 1) e o excesso é cortado nas bordas (foque o centro). **Na página "Saiba Mais"** ela aparece inteira.
+- **Trocar uma capa:** substitua o arquivo mantendo o nome (Ctrl + F5 no navegador se a antiga continuar). **Nome novo:** mude também o campo `cover`.
+- Se o `cover` aponta para um arquivo que não existe, o cartão mostra um espaço lilás e o `npm test` acusa o nome.
+- Não existe mais recorte em PNG recortado à mão: o **cartão é desenhado pelo jogo**. Só a capa é imagem.
+
+### 6.6 Formações: adicionar, editar e remover
+
+As Formações ficam em `src/data/formacoes.js`, com a mesma estrutura das experiências, mais dois campos:
+
+```js
+{
+  id: 'edu-minha-pos-em-dados',
+  group: 'formacoes',                       // sempre 'formacoes'
+  title: 'Pós-graduação em Ciência de Dados',
+  institution: 'Universidade X',            // aparece na página "Saiba Mais"
+  emblem: 'Univ. X',                        // texto grande do emblema desenhado no cartão (a sigla)
+  date: '2027',
+  sort: '2027-01-01',
+  cover: null,                              // null = emblema desenhado; ou 'arquivo.webp' em src/assets/covers/
+  summary: 'Resumo curto do cartão.',
+  tags: ['Formações', 'Dados', 'Pós-graduação', '2027'],   // a 1ª é sempre 'Formações'
+  paragraphs: ['Texto completo da formação.'],
+  links: [],                                // botões extras (pode ficar vazio)
+  related: ['ux-minha-marca'],              // experiências relacionadas, em "Veja também"
+},
+```
+
+- **Adicionar:** copie um bloco existente, mude `id`, `title`, `institution`, `emblem`, `date`/`sort`, `tags`, textos. A rua é alongada sozinha.
+- **Editar:** mude os campos. **Remover:** apague o bloco `{ … },`.
+- **Quer uma imagem em vez do emblema?** Coloque o arquivo em `src/assets/covers/` e escreva o nome em `cover` (o `emblem` deixa de ser usado).
+- Lembre de atualizar `EXPECTED` do teste se o número de formações mudar (hoje 3).
+
+### 6.7 Tags (etiquetas) e grupos da busca
+
+- As tags de cada recorte ficam **no próprio recorte** (campo `tags`). Escrever uma tag nova em qualquer recorte já a faz aparecer na janela **Buscar tags**, com a contagem de recortes.
+- A busca **ignora maiúsculas e acentos**; `Saúde` e `saude` são a mesma etiqueta. Escreva sempre do mesmo jeito para ficar bonito (a janela mostra a grafia usada nos dados).
+- **Grupos da janela:** `src/data/tags.js` diz a que grupo cada etiqueta pertence (Categoria, Tipo de experiência, Assunto, Design e UX, Ferramentas, Organizações). Tag nova que não está em nenhum grupo vai para **"Outras"** (funciona do mesmo jeito, só fica menos organizada): para organizá-la, acrescente o nome dela numa das listas de `TAG_GROUPS`. Anos (`2026`, `2025`…) entram sozinhos no grupo **Ano**.
+- **Boas práticas:** 1ª tag = categoria; depois tipo (Evento, Palestra, Oficina…), assuntos e ferramentas; última = ano. Reaproveite tags já existentes (veja a janela de busca) em vez de criar variações (`IA` x `Inteligência Artificial`).
+- **Como a busca combina** (`src/utils/tagIndex.js`): "Qualquer uma" (OU) e "Todas juntas" (E). Cada tag escolhida vira um filtro; o piloto automático explode exatamente os recortes encontrados que ainda estão de pé.
+
+### 6.8 Ruas, espaçamento e tamanho dos cartões
+
+Em `src/data/level.js`:
+
+```js
+export const STREETS = {
+  desenvolvimento: { x: -46, startZ: -96, step: 18, label: 'Desenvolvimento' },
+  design:          { x: -30, startZ: -96, step: 18, label: 'UX/UI Design' },
+  diversos:        { x: -14, startZ: -96, step: 18, label: 'Diversos' },
+  formacoes:       { x:  30, startZ: -84, step: 24, label: 'Formações' },
+}
+export const CARD = { width: 2.4, unitW: 285, unitH: 540 }
+```
+
+- `x`: posição lateral da rua; `startZ`: onde fica o 1º recorte; `step`: **metros entre dois recortes** (o comprimento da rua se ajusta sozinho à quantidade). Diminua o `step` para a bike chegar mais rápido ao fim da rua.
+- `CARD.width` é a largura do cartão no mundo em metros (cartões maiores = mais legíveis de longe).
+- Se mover a **rua** (`x`), mova também as placas dela (`SIGNS`) e a estrada (`ROADS`) — veja [6.12](#612-placas-ruas-limites-e-zonas-de-câmera).
+- Para descobrir uma coordenada exata, pedale até o lugar e digite `__game.bike.body.position` no console (F12, só no `npm run dev`).
+
+### 6.9 Piloto automático: ajustes
+
+Em `src/data/level.js`, objeto `AUTOPILOT`:
+
+| Campo | Valor | O que faz |
+|---|---|---|
+| `cruiseSpeed` | 13 | velocidade em reta (m/s); acima do `BIKE.maxSpeed` a bike usa o turbo sozinha |
+| `turnSpeedFactor` | 0.8 | quão perto do limite de curva a bike vai (menor = curvas mais lentas e seguras) |
+| `lookahead` | `[3.5, 7]` | distância (m) do ponto que a bike "persegue" à frente na rota |
+| `detour` | 2.8 | quanto a bike desvia para contornar um recorte não escolhido |
+| `returnLane` | 2.0 | deslocamento da pista de volta (como mão dupla) e raio do retorno em "U" |
+| `overshoot` | 14 | metros que segue depois do último recorte de uma rua antes de voltar |
+| `cornerRadius` | 12 | suavização das esquinas (maior = curvas mais abertas) |
+
+A lógica fica em `src/core/route.js` (planejamento da rota, sem 3D, testável no Node) e `src/world/autopilot.js` (direção, linha neon e marcadores). `npm test` simula o piloto em todas as ruas; se mudar esses números e o teste reclamar, volte atrás ou suavize os valores.
+
+### 6.10 Como conferir se deu certo
+
+1. **`npm test`** (se tiver Node): confere contagens 17/5/22/3, ids únicos, capas, links, `related` e tags, e simula o piloto.
+2. **`npm run dev`** e abra o endereço mostrado. Use **Buscar tags** → escolha a tag do recorte → **▶ Piloto automático**: a bike deve ir até ele, explodir e deixar o **"Saiba Mais"** no chão. Abra a página e confira capa, título, data, tags, texto, links e o endereço `#/saiba-mais/<id>`.
+3. **No GitHub:** ao enviar para uma branch ou abrir um Pull Request, a aba **Actions** roda a **Verificar build e jogo**: build, `npm test` e o jogo num navegador de verdade (veja a [seção 7](#7-publicando-no-github-pages-e-verificação-automática)).
+
+### 6.11 Como alterar o favicon
 
 O favicon é o ícone que aparece na aba do navegador, nos favoritos e na tela inicial do celular. O projeto usa **dois arquivos**, ambos na pasta `public/` (arquivos dessa pasta são copiados para o site sem mudar de nome):
 
@@ -117,67 +390,9 @@ O favicon é o ícone que aparece na aba do navegador, nos favoritos e na tela i
 4. **Teste:** rode `npm run dev` e abra a página. Se o ícone antigo continuar aparecendo, é cache do navegador: aperte Ctrl + F5 ou abra em uma aba anônima.
 5. **Publique** (`git add . && git commit -m "Novo favicon" && git push`).
 
-### 4.2 Como atualizar/adicionar objetos do jogo
+### 6.12 Placas, ruas, limites e zonas de câmera
 
-Todos os objetos do jogo são **dados** (sem lógica) no arquivo [`src/data/level.js`](src/data/level.js). Os módulos 3D leem essas listas e montam o mundo sozinhos.
-
-> 📘 **Inserindo recortes de Experiências e Formações?** Siga o passo a passo completo da
-> [seção 5.0 do Manual](docs/MANUAL-DE-ATUALIZACAO.md#50--passo-a-passo-completo-inserir-recortes-de-experiências-e-formações):
-> imagem no padrão de cartão (285 px de largura), posição livre na rua, `cardSize(altura)` e conferência.
-
-Outros objetos editáveis no mesmo arquivo: `END_SIGNS` (placas de fim de rota), `CRITTERS.jaguars`
-(caminho das onças), `FOREST` (árvores e flores), `SIGNS` (placas magnéticas) e `ZONES` (câmera).
-
-#### Recortes colecionáveis (`ITEMS`)
-
-Cada recorte é criado por uma chamada `item(...)`. A função monta um objeto com esta estrutura (é o "JSON" que o jogo usa):
-
-```js
-{
-  id: 'dev-1',                 // texto único, sem espaços nem acentos (inventário e progresso salvo)
-  group: 'desenvolvimento',    // categoria: uma das chaves de GROUPS
-  title: 'Projeto Dev 1',      // título (janela, inventário, recorte provisório)
-  subtitle: 'Desenvolvimento', // só no recorte provisório (quando a imagem ainda não existe)
-  position: [-46, -100],       // [x, z] no chão, em metros
-  size: [3, 4],                // [largura, altura] em metros (com imagem real a largura segue a proporção)
-  image: 'experiencias/desenvolvimento/dev-1.webp', // dentro de src/assets/cutouts/
-  body: 'Texto da janela…',    // aparece na janela e, resumido, na janela presa no chão
-  links: [{ label: 'Saiba mais', url: 'https://…' }], // botões; [] para nenhum
-  reveal: true,                // (opcional) mostra o texto em 3D em vez de abrir janela (só a apresentação usa)
-}
-```
-
-**Para adicionar um recorte:**
-
-1. Abra `src/data/level.js` e encontre `export const ITEMS`.
-2. Copie uma linha `item(...)` parecida e cole logo abaixo dela.
-3. Troque o **id** por um que ainda não existe e ajuste título, subtítulo e grupo.
-4. Escolha a posição `x, z` na rua certa:
-
-   | Rua | `x` | `z` (de… até) |
-   |---|---|---|
-   | Desenvolvimento | `-46` | `-78` até `-165` |
-   | Design | `-30` | `-62` até `-165` |
-   | Diversidade | `-14` | `-78` até `-165` |
-   | Formações | `30` | `-62` até `-165` |
-
-   Deixe pelo menos **20 m** entre recortes da mesma rua. Para descobrir uma coordenada exata, pedale até o lugar e digite `__game.bike.body.position` no console (F12).
-5. No objeto de opções, defina `image`, `body` e `links`. Exemplo completo:
-   ```js
-   item('edu-4', 'formacoes', 'Pós em Ciência de Dados', 'Dados', 30, -155, {
-     image: 'formacoes/edu-4.webp',
-     body: 'Especialização concluída em 2025, com foco em engenharia de dados e machine learning.',
-     links: [{ label: 'Certificado', url: 'https://link-do-certificado' }],
-   }),
-   ```
-6. Coloque a imagem em `src/assets/cutouts/formacoes/edu-4.webp` (enquanto não existir, o jogo gera um recorte provisório com o título).
-7. Salve. O inventário, a porcentagem e o "Você zerou!" se ajustam sozinhos ao novo total.
-
-**Interações disponíveis por recorte:** `links` (abrem no visualizador em tela cheia e contam como "saiba mais visitado" no inventário) e `reveal` (texto em 3D). Para uma interação nova, o ponto de entrada é a função `hitTotem()` em `src/main.js`.
-
-**Para remover:** apague a linha `item(...)` inteira (com a vírgula). Ids antigos salvos no navegador são ignorados automaticamente.
-
-**Para criar uma categoria nova:** acrescente uma linha em `GROUPS` (`voluntariado: { label: 'Voluntariado', color: PALETTE.violet }`) e use a chave nos itens.
+Além das ruas dos recortes ([6.8](#68-ruas-espaçamento-e-tamanho-dos-cartões)), `src/data/level.js` guarda estes objetos editáveis: `END_SIGNS` (placas de fim de rota), `CRITTERS.jaguars` (caminho das onças), `FOREST` (árvores e flores), `SIGNS` (placas magnéticas) e `ZONES` (câmera).
 
 #### Placas magnéticas (`SIGNS`)
 
@@ -193,26 +408,26 @@ Cada recorte é criado por uma chamada `item(...)`. A função monta um objeto c
 - `CHECKPOINTS`: para onde o botão Rebobinar leva (`start` e `fork`).
 - `ZONES`: áreas onde a câmera muda de enquadramento e mostra um aviso. Cada zona tem `test` (função que recebe a posição da bike e devolve true/false), `view` (offset e look da câmera) e `message` (opcional).
 
-> Se mover uma rua, mova também os recortes e placas dela.
+> Se mover uma rua (`ROADS`), mude também o `x` dela em `STREETS` e as placas dela. O piloto automático e a linha da rota usam `ROADS`: eles seguem a rua nova sozinhos.
 
-### 4.3 Como alterar imagens e ativos
+### 6.13 Como alterar imagens e ativos
 
 | Ativo | Onde colocar | Observações |
 |---|---|---|
 | **Foto de perfil** (miniatura, céu e janela "Sobre") | `src/assets/images/profile.jpeg` | Nome configurado em `PROFILE.image` (`level.js`). Aceita jpg, jpeg, png, webp ou avif. Até 1600 px no maior lado. |
-| **Imagem de prévia ao compartilhar** (WhatsApp/LinkedIn) | `public/og-image.jpg` | 1200×630 px, JPEG com **até ~300 KB** (o WhatsApp ignora imagens pesadas). Na tag `og:image` o endereço é `https://…/marina-portfolio/og-image.jpg`, **sem** `/public/`. |
-| **Favicon** | `public/favicon.svg` + `public/apple-touch-icon.png` | Veja [4.1](#41-como-alterar-o-favicon). |
+| **Imagem de prévia ao compartilhar** (WhatsApp/LinkedIn) | `public/og-image.jpg` | 1200×630 px, JPEG com **até ~300 KB** (o WhatsApp ignora imagens pesadas). Na tag `og:image` o endereço é `https://…/portfolio/og-image.jpg`, **sem** `/public/`. |
+| **Favicon** | `public/favicon.svg` + `public/apple-touch-icon.png` | Veja [6.11](#611-como-alterar-o-favicon). |
 | **Ícones do topo** (LinkedIn, GitHub, e-mail, WhatsApp, CV) | `src/assets/ui/icons/*.svg` | Substitua mantendo o nome. Para um ícone novo, copie um `<a>` em `index.html` (`<nav class="hud-links">`). |
 | **Bicicleta** | não usa imagem | É um modelo 3D montado em `src/world/bike.js` (cores no objeto `COLORS`). |
-| **Primeiro recorte** ("Marina Micas Jardim") | não usa imagem própria | O jogo desenha um cartão com a foto de perfil, no mesmo visual dos cartões das Experiências. |
+| **Primeiro recorte** ("Marina Micas Jardim") | não usa imagem própria | O jogo desenha um cartão com a foto de perfil; é o modelo do visual dos cartões das ruas. |
 | **Música** | `public/som.mp3` | Troque mantendo o nome (ou ajuste `AUDIO.file`). |
-| **Placas** | `src/assets/cutouts/signs/*.webp` | `experiencias`, `formacoes`, `desenvolvimento`, `design`, `diversidade`. |
-| **Experiências / Formações** | `src/assets/cutouts/experiencias/{desenvolvimento,design,diversidade}/*.webp`, `src/assets/cutouts/formacoes/*.webp` | O nome deve ser idêntico ao campo `image` do item. |
+| **Placas** | `src/assets/cutouts/signs/*.webp` | Opcional: sem imagem o jogo desenha a placa. Nomes: `experiencias`, `formacoes`, `desenvolvimento`, `design`, `diversos`. |
+| **Experiências / Formações** (capa de cada cartão e da página "Saiba Mais") | `src/assets/covers/*.webp` | O nome deve ser idêntico ao campo `cover` do recorte. Veja [6.5](#65-imagens-de-capa). |
 | **Currículo em PDF** | `public/docs/curriculo-marina-micas.pdf` | Nome exato; o botão "CV" do topo aponta para ele. **Tem que ser dentro de `public/`**: a pasta `docs/` da raiz funciona no `npm run dev`, mas não vai para o site publicado. |
 
-> **Regra da pasta `public/`:** o Vite copia o *conteúdo* de `public/` para a raiz do site publicado. Então `public/docs/x.pdf` vira `https://…/marina-portfolio/docs/x.pdf` e, no HTML, o link é `./docs/x.pdf`. Nunca escreva `/public/` em um endereço. Arquivos fora de `public/` (e que não são importados pelo código) não entram no site.
+> **Regra da pasta `public/`:** o Vite copia o *conteúdo* de `public/` para a raiz do site publicado. Então `public/docs/x.pdf` vira `https://…/portfolio/docs/x.pdf` e, no HTML, o link é `./docs/x.pdf`. Nunca escreva `/public/` em um endereço. Arquivos fora de `public/` (e que não são importados pelo código) não entram no site.
 
-**Dicas para os recortes:** PNG/WebP com fundo transparente, no máximo 2048 px no maior lado. O contorno transparente é o que vira os pedaços de papel na explosão. Enquanto um arquivo não existir, o jogo gera um recorte provisório automaticamente.
+**Dicas para as capas:** WebP, ~640 px de largura, proporção ≈ 1,3 : 1, até ~150 KB. Os cartões das Experiências e Formações são **desenhados pelo jogo** (a capa é a única imagem do cartão) e viram os pedaços de papel na explosão. As placas ainda aceitam recortes em PNG/WebP com fundo transparente.
 
 #### Foto de perfil: calibrando a posição dos olhos
 
@@ -224,7 +439,7 @@ A foto aparece em três lugares: miniatura no canto superior esquerdo, fundo sut
 4. Se quiser os olhos em outro ponto **da tela**, ajuste `PROFILE.anchor` (fração da janela). O padrão `{ x: 0.5, y: 0.3 }` deixa os olhos a 30% da altura, abaixo do HUD do topo.
 5. Teste redimensionando a janela e no modo celular do F12 (Ctrl + Shift + M): a mira deve continuar sobre os olhos.
 
-### 4.4 Como ajustar parâmetros do jogo
+### 6.14 Como ajustar parâmetros do jogo
 
 | Quero mudar… | Arquivo | O que alterar |
 |---|---|---|
@@ -234,6 +449,10 @@ A foto aparece em três lugares: miniatura no canto superior esquerdo, fundo sut
 | **Abertura** (triângulo neon) | `src/data/level.js`, `INTRO` | Tamanho, tempos e cores. |
 | **Música** | `src/data/level.js`, `AUDIO` | Arquivo (`public/som.mp3`), volume e crédito. |
 | **Placas de fim de rota** | `src/data/level.js`, `END_SIGNS` | Rota, posição e frase poética. |
+| **Piloto automático** (velocidade, desvios, esquinas) | `src/data/level.js`, `AUTOPILOT` | Veja [6.9](#69-piloto-automático-ajustes). |
+| **Espaçamento das ruas e tamanho do cartão** | `src/data/level.js`, `STREETS` e `CARD` | Veja [6.8](#68-ruas-espaçamento-e-tamanho-dos-cartões). |
+| Distância em que os cartões ganham/perdem textura | `src/world/totems.js` | `LOAD_DIST = 100`, `UNLOAD_DIST = 130` (m). Menor = menos memória; maior = cartões nítidos de mais longe. |
+| Nitidez do desenho do cartão | `src/utils/cards.js` | `RESOLUTION = 1.6` (maior = mais nítido e mais memória). |
 | Velocidade mínima para atropelar | `src/world/totems.js` | `const HIT_SPEED = 2` (m/s). |
 | **Intensidade do zoom** (roda do mouse, pinça, teclas) | `src/core/input.js`, objeto `SETTINGS.zoom` | `wheel: 0.0014` (por pixel da roda), `trackpadPinch: 0.012`, `key: 0.16` (por toque em + / −). Maior = zoom mais rápido. |
 | Limites e suavidade do zoom | `src/core/CameraRig.js`, `constructor` | `zoomLimits = { min: 0.45, max: 1.9 }` (0.45 = bem perto; 1.9 = quase o dobro da distância); `zoomSmoothing = 14` (maior = segue o gesto mais rápido). |
@@ -252,21 +471,22 @@ A foto aparece em três lugares: miniatura no canto superior esquerdo, fundo sut
 | Easter egg da bike (quando o aviso aparece) | `src/main.js`, `maybeTellBikeStory()` | `movingFor < 4`: segundos pedalando até o aviso. |
 | Rebobinar (velocidade e visual Matrix) | `src/core/timeMachine.js` e `src/ui/matrix.js` | `total / 45` (m/s); `GLYPHS`, `FONT_PX`, `SPEED` da chuva. |
 
-### 4.5 Como manter o SEO
+### 6.15 Como manter o SEO
 
 Tudo fica no `<head>` do [`index.html`](index.html), em blocos comentados:
 
 - **Título e descrição** (`<title>`, `meta description`, `keywords`, `author`): o que o Google mostra. Título até ~60 caracteres úteis; descrição entre 120 e 160.
 - **Open Graph** (`og:*`) e **Twitter Cards** (`twitter:*`): montam o cartão de prévia no WhatsApp, LinkedIn, Facebook, Telegram e X. A imagem é `public/og-image.jpg` (1200×630) e **precisa de endereço completo** (`https://…`).
 - **JSON-LD** (`<script type="application/ld+json">`): dados estruturados `Person` (quem é a Marina) e `CreativeWork` (o que é o portfólio). Troque os endereços de `sameAs` pelos perfis reais e atualize `dateModified` quando fizer mudanças grandes.
-- **Favicon e `theme-color`**: veja [4.1](#41-como-alterar-o-favicon).
+- **Favicon e `theme-color`**: veja [6.11](#611-como-alterar-o-favicon).
 - `public/robots.txt` e `public/sitemap.xml`: permitem a indexação e apontam o endereço da página.
+- **Busca por assunto e SEO:** as tags e os textos de cada recorte também alimentam a página "Saiba Mais" (título da aba = título do recorte). O link `#/saiba-mais/<id>` é compartilhável, mas o Google trata tudo depois do `#` como a mesma página; por isso a descrição geral do `<head>` continua sendo o que importa para a indexação.
 
-**Se o endereço do site mudar** (outro nome de repositório ou domínio próprio), procure por `https://marinamicas.github.io/marina-portfolio/` em `index.html`, `public/robots.txt` e `public/sitemap.xml` e troque em todos.
+**Se o endereço do site mudar** (outro nome de repositório ou domínio próprio), procure por `https://marinamicas.github.io/portfolio/` em `index.html`, `public/robots.txt` e `public/sitemap.xml` e troque em todos.
 
 **Para testar:** cole o endereço publicado em <https://www.opengraph.xyz> (prévia OG), <https://validator.schema.org> (JSON-LD) e <https://search.google.com/test/rich-results>. WhatsApp e LinkedIn guardam a prévia em cache: depois de trocar a imagem, use o [Post Inspector do LinkedIn](https://www.linkedin.com/post-inspector/) para atualizar.
 
-### 4.6 Textos e o easter egg da bicicleta
+### 6.16 Textos e o easter egg da bicicleta
 
 Os textos longos ficam em `TEXTS` (`src/data/level.js`): apresentação (`intro`), frase do horizonte (`end`), "Você zerou!" (`win`), Game Over, confirmação do reset, pergunta de recomeço e o **easter egg da bike** (`bike`):
 
@@ -276,86 +496,110 @@ Ele aparece em dois lugares: na janela **"Sobre a Marina"** (clique na miniatura
 
 ---
 
-## 5. Publicando no GitHub Pages
+## 7. Publicando no GitHub Pages e verificação automática
 
-O deploy é automático via GitHub Actions ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)): a cada `push` na branch `main`, o site é construído e publicado.
+O site é publicado por dois arquivos do GitHub Actions, em `.github/workflows/`:
+
+| Arquivo | Quando roda | O que faz |
+|---|---|---|
+| [`deploy.yml`](.github/workflows/deploy.yml) | a cada `push` na branch **`main`** | gera o build e **publica** no GitHub Pages |
+| [`verificar-build.yml`](.github/workflows/verificar-build.yml) | a cada push em **qualquer outra branch** e em todo **Pull Request** | **não publica**: gera o build, roda `npm test` e joga o jogo num Chromium de verdade (busca de tag, piloto automático, "Saiba Mais", Formações e link direto). Fotos da tela ficam no log e em *Artifacts* |
+
+**Fluxo recomendado (seguro):**
+
+1. Faça as mudanças numa **branch** (no GitHub: botão da branch → *New branch*; ou `git checkout -b minha-mudanca`).
+2. Envie e abra um **Pull Request** para a `main`. A aba **Actions** mostra o resultado de **Verificar build e jogo** (✅ ou ❌ com a mensagem do que falhou).
+3. Com ✅, clique em **Merge pull request**. O `deploy.yml` publica sozinho em poucos minutos.
 
 ```bash
-git status                                  # vê o que mudou
+git checkout -b atualiza-experiencias       # cria a branch
 git add .                                   # prepara tudo
-git commit -m "Atualiza textos das formações"
-git push                                    # envia e publica
+git commit -m "Atualiza experiências"
+git push -u origin atualiza-experiencias    # envia; abra o Pull Request no GitHub
 ```
 
-Acompanhe na aba **Actions** do repositório. Na primeira vez: **Settings → Pages → Build and deployment → Source: GitHub Actions**. O `vite.config.js` usa `base: './'`, então funciona com qualquer nome de repositório.
+Na primeira vez: **Settings → Pages → Build and deployment → Source: GitHub Actions**. O `vite.config.js` usa `base: './'`, então funciona com qualquer nome de repositório. Endereço publicado: <https://marinamicas.github.io/portfolio/>.
 
 **Antes de publicar pela primeira vez:**
 
 1. Em `index.html`, troque os links do header: `SEU-PERFIL` (LinkedIn), `seu-email@exemplo.com` e `55DDDNUMERO` (WhatsApp). Troque também em `sameAs` do JSON-LD e no bloco `<noscript>`.
 2. Coloque o currículo em `public/docs/curriculo-marina-micas.pdf`.
-3. Confira a foto de perfil em `src/assets/images/profile.jpeg` e a calibração dos olhos ([4.3](#43-como-alterar-imagens-e-ativos)).
+3. Confira a foto de perfil em `src/assets/images/profile.jpeg` e a calibração dos olhos ([6.13](#613-como-alterar-imagens-e-ativos)).
 4. Se trocar `public/og-image.jpg`, mantenha 1200×630 e até ~300 KB.
 5. Troque os `https://example.com` dos links em `src/data/level.js`.
 
+> **Link direto para um recorte:** depois de publicado, `https://marinamicas.github.io/portfolio/#/saiba-mais/<id>` abre a página "Saiba Mais" dele (use o botão "Copiar link" da própria página). É um bom link para o currículo, o LinkedIn e o e-mail.
+
 ---
 
-## 6. Arquitetura do código
+## 8. Arquitetura do código
 
 Todos os arquivos têm comentários didáticos em português: cabeçalho com o papel do módulo e "Onde mexer", e explicação em cada função, variável e evento.
 
 ```
-marina-portfolio/
-├── index.html               # estrutura da página + SEO (meta, OG, Twitter, JSON-LD, favicon)
+portfolio/
+├── index.html               # estrutura da página + SEO (meta, OG, Twitter, JSON-LD, favicon), botão "Buscar tags" e barra da rota
 ├── public/                  # copiados sem alteração para o site
-│   ├── favicon.svg          # ícone da aba
-│   ├── apple-touch-icon.png # ícone 180×180 (iPhone/iPad)
-│   ├── og-image.jpg         # prévia 1200×630 ao compartilhar (troque pela sua)
+│   ├── favicon.svg, apple-touch-icon.png, og-image.jpg
 │   ├── robots.txt, sitemap.xml
 │   ├── som.mp3              # música de fundo (Daniel Micas Jardim da Silva)
 │   └── docs/                # currículo em PDF
-├── docs/MANUAL-DE-ATUALIZACAO.md  # manual passo a passo para iniciantes (★ seção 5.0: inserir recortes)
+├── docs/MANUAL-DE-ATUALIZACAO.md  # manual passo a passo para iniciantes
+├── tests/
+│   ├── dados.test.mjs            # confere os arquivos de dados (17/5/22/3, capas, links, tags)
+│   ├── piloto-automatico.test.mjs # simula o piloto automático (rota, alvos, desvios, fim)
+│   └── jogo-navegador.e2e.mjs    # joga num Chromium (Playwright); roda no GitHub Actions
+├── .github/workflows/
+│   ├── deploy.yml                # main → build → GitHub Pages
+│   └── verificar-build.yml       # outras branches e Pull Requests → build + testes + jogo no navegador
 └── src/
-    ├── main.js              # "maestro": inicialização, abertura, loop, atropelos, batidas e vidas
-    ├── data/level.js        # ★ CONTEÚDO E AJUSTES: textos, ITEMS, ruas, placas, BIKE, LIVES, FOREST, CRITTERS, SNOW, INTRO, AUDIO…
-    ├── styles/main.css      # cabeçalho sólido, botões, controles na tela, janelas, rebobinar Matrix
+    ├── main.js              # "maestro": inicialização, abertura, loop, atropelos, batidas, vidas e piloto
+    ├── data/
+    │   ├── experiencias.js  # ★ as 44 Experiências (UX/UI Design 17, Desenvolvimento 5, Diversos 22): texto, links, tags, capa
+    │   ├── formacoes.js     # ★ as 3 Formações
+    │   ├── tags.js          # ★ grupos da janela "Buscar tags"
+    │   └── level.js         # ruas (STREETS), cartões (CARD), placas, AUTOPILOT, BIKE, LIVES, FOREST, CRITTERS, SNOW, INTRO, AUDIO…
+    ├── styles/main.css      # cabeçalho, botões, janelas, página "Saiba Mais", busca, barra da rota, rebobinar Matrix
     ├── assets/
+    │   ├── covers/          # ★ capas (a imagem da esquerda de cada slide)
     │   ├── images/          # ★ foto de perfil (profile.jpeg)
-    │   ├── cutouts/         # ★ recortes (experiências, formações, placas)
+    │   ├── cutouts/         # recortes que ainda são imagens: placas, avatar, horizonte, decoração
     │   └── ui/icons/        # ícones do topo
     ├── core/
     │   ├── stage.js         # renderer, cena, câmera, luzes e área do canvas (abaixo do cabeçalho)
     │   ├── physics.js       # mundo cannon-es + materiais de contato
+    │   ├── route.js         # planejador da rota e seguidor (sem 3D, testável no Node)
     │   ├── CameraRig.js     # câmera que segue a bike sempre: zoom, enquadramentos, tremida
     │   ├── input.js         # teclado + botões na tela (mesmo comando), zoom, sensibilidades
     │   ├── pointerControls.js # arrastar a bike (botões ocultos), pinça, toque duplo
-    │   ├── device.js        # detecta touch x mouse
-    │   ├── invalidGestures.js # detector de gestos não suportados
+    │   ├── device.js, invalidGestures.js
     │   ├── state.js         # inventário e vidas no sessionStorage
     │   ├── timeMachine.js   # gravação da trajetória, rebobinar rápido, viagens do inventário
     │   └── visitors.js      # contador de visitantes (API Abacus)
     ├── world/
     │   ├── environment.js   # chão, ruas, prismas físicos, placas, placas de fim de rota, horizonte
+    │   ├── totems.js        # cartões colecionáveis (textura sob demanda), atropelo e explosão em papel
+    │   ├── autopilot.js     # piloto automático: linha neon da rota, marcadores e direção da bike
     │   ├── bike.js          # bike 3D low-poly + corpo físico + arraste + seta de direção
-    │   ├── intro.js         # abertura: triângulo neon e bike saindo da terra
-    │   ├── forest.js        # árvores (com colisão) e flores triangulares
-    │   ├── critters.js      # borboletas, pássaros, coelhos e onças
-    │   ├── snow.js          # neve de triângulos
-    │   ├── totems.js        # recortes colecionáveis + explosão em papel
-    │   └── particles.js     # rastro de partículas da bike e explosões (THREE.Points + shader)
+    │   ├── intro.js, forest.js, critters.js, snow.js, particles.js
     ├── ui/
-    │   ├── onboarding.js    # janela inicial "Como jogar" + botão do currículo
-    │   ├── controls.js      # botões de direção ◀ ▶ ▲ ▼ ⚡ e botão 🎮
-    │   ├── audio.js         # música e botão de som com créditos
-    │   ├── matrix.js        # chuva de caracteres do rebobinar
-    │   ├── profile.js       # foto de perfil: miniatura, céu ancorado nos olhos, janela "Sobre"
-    │   ├── modal.js         # janela flutuante
+    │   ├── search.js        # janela "Buscar tags" e barra da rota
+    │   ├── detail.js        # página "Saiba Mais" (montada dos dados) e endereço #/saiba-mais/<id>
+    │   ├── pins.js          # janelas presas no chão (com o botão "Saiba Mais")
     │   ├── screens.js       # barra, vidas, item, inventário, zerou, game over, fim das vidas, resetar
-    │   ├── guide.js         # instruções dinâmicas (aparelho + modo de controle) e guia de gestos
-    │   ├── pins.js          # janelas "saiba mais" presas no chão
     │   ├── viewer.js        # visualizador em tela cheia para links externos
-    │   └── effects.js       # toast, papeizinhos e clarão de dano
-    └── utils/               # texturas em canvas, carregamento de recortes, foto de perfil, helpers
+    │   ├── onboarding.js, guide.js, controls.js, audio.js, matrix.js, profile.js, modal.js, effects.js
+    └── utils/
+        ├── cards.js         # desenha o cartão 3D de cada recorte em canvas (capa, título, tags, resumo)
+        ├── covers.js        # localiza as imagens de src/assets/covers
+        ├── tagIndex.js      # índice de etiquetas: busca sem acento, OU/E, grupos
+        ├── richText.js      # mini-marcação [texto](url) dos textos e proteção contra HTML
+        └── textures.js, helpers.js, profileImage.js
 ```
+
+**Como o piloto automático funciona (resumo técnico):** `core/route.js` transforma `ROADS` num grafo, escolhe a ordem de visita dos recortes escolhidos (entrada → bifurcação → ruas), insere desvios laterais para não atropelar os que não foram escolhidos e retornos em "U" nos finais de rua, arredonda as esquinas (curvas de Bézier) e calcula um limite de velocidade pela curvatura. `world/autopilot.js` segue essa linha por *pure pursuit*: escolhe um ponto à frente e escreve `forward/turn/boost` no mesmo objeto `input` usado pelo teclado, então a física e a bike não sabem a diferença. Qualquer entrada manual devolve o controle.
+
+**Como os cartões 3D funcionam:** `utils/cards.js` desenha cada cartão num `<canvas>` e `world/totems.js` o usa como textura de um plano que olha sempre para a câmera. Só os cartões **perto da bike** têm textura (`LOAD_DIST`/`UNLOAD_DIST`); os distantes são liberados da memória. Ao explodir, a textura passa para os pedaços de papel e é liberada junto com eles.
 
 **Como a foto do céu funciona:** a câmera do jogo olha para o chão, então o céu de verdade quase nunca aparece. A foto é uma camada HTML fixa por cima do canvas, em modo de mistura `screen` (só clareia o que está escuro), o que dá o efeito de fundo sem cobrir nada. Como a camada é fixa na área do jogo, zoom e movimento da câmera não a afetam; `src/ui/profile.js` recalcula tamanho e posição a cada redimensionamento mantendo os olhos no ponto `PROFILE.anchor`.
 
@@ -363,21 +607,26 @@ marina-portfolio/
 
 ---
 
-## 7. Regras de jogo implementadas
+## 9. Regras de jogo implementadas
 
 - **Progresso:** cada recorte atropelado conta uma vez e fica em `sessionStorage`, válido enquanto a aba estiver aberta.
-- **Estado final mantido:** recortes conquistados continuam destruídos, com a janela "saiba mais" presa no chão, ao rebobinar e ao recarregar a página.
-- **Rebobinar:** para a bifurcação das placas ou para o início, em alta velocidade e com visual "Matrix" (cena verde e chuva de caracteres). Os objetos soltos voltam ao lugar; o inventário é mantido.
+- **Estado final mantido:** recortes conquistados continuam destruídos, com a janela "Saiba Mais" presa no chão, ao rebobinar e ao recarregar a página.
+- **Rebobinar:** para a bifurcação das placas ou para o início, em alta velocidade e com visual "Matrix" (cena verde e chuva de caracteres). Os objetos soltos voltam ao lugar; o inventário é mantido. A rota do piloto automático é apagada.
 - **Reset completo:** menu **⟲ Rebobinar → ↺ Resetar tudo** (com confirmação) ou **Tentar novamente → Resetar tudo**.
-- **Vidas:** 6 no início; árvore ou onça tira 1, recorte explodido devolve 1 (máximo 6). Com zero aparece **"Fim das vidas!"** (tentar de novo, ver currículo ou ir aos contatos).
+- **Vidas:** 6 no início; árvore ou onça tira 1, recorte explodido devolve 1 (máximo 6). Com zero aparece **"Fim das vidas!"** (tentar de novo, ver currículo ou ir aos contatos). O piloto automático não perde vidas.
 - **Primeiro recorte:** cartão com a foto; ao ser atropelado abre a janela "Sobre a Marina" e depois fica preso no chão como os outros.
+- **Experiências e Formações:** cartões desenhados em código; ao explodir, abrem a janela com o resumo, ficam presos no chão com o botão **"Saiba Mais"** e entram no inventário.
+- **"Saiba Mais":** página em tela cheia gerada dos dados, com capa, título, data, tags, texto completo e links; tem endereço próprio (`#/saiba-mais/<id>`), pausa o jogo enquanto está aberta e fecha com Esc ou "voltar".
+- **Busca por tags:** janela com etiquetas agrupadas, filtro por texto, modo "Qualquer uma"/"Todas juntas", lista dos recortes encontrados (e os que já foram conquistados, com o "Saiba Mais").
+- **Rota:** linha neon com setas no chão até os recortes ainda de pé; barra no topo com o andamento.
+- **Piloto automático:** explode todos os recortes da rota (e só eles); contorna os outros; qualquer comando manual devolve o controle; pausa com janelas abertas.
 - **Fim de rota:** cada rua termina numa placa com uma frase poética.
 - **Cabeçalho:** fundo sólido; o canvas do jogo começa abaixo dele, então os contatos ficam sempre visíveis.
-- **Placas magnéticas:** ao passar perto de uma placa sem virar, a bike é puxada suavemente para a rua que ela indica.
-- **Inventário:** mostra os recortes conquistados e se o link "saiba mais" foi aberto. Clicar num recorte leva a bike até ele.
+- **Placas magnéticas:** ao passar perto de uma placa sem virar, a bike é puxada suavemente para a rua que ela indica (não atrapalha o piloto automático).
+- **Inventário:** mostra os recortes conquistados, se o link "saiba mais" foi aberto e o botão **Saiba Mais**. Clicar num recorte leva a bike até ele.
 - **Game Over:** só ao tentar **fechar ou recarregar a aba** sem 100% do inventário (aviso nativo do navegador; se a pessoa ficar, aparece o Game Over).
 - **Contatos do topo** (LinkedIn, GitHub, e-mail, WhatsApp, currículo, também nas janelas "Zerou", "Contatos" e "Sobre"): abrem **direto** no destino, em nova aba (o e-mail abre o app de e-mail). Isso vem do atributo `data-viewer-skip` em cada `<a>` do `index.html`.
-- **Links "Saiba mais" dos recortes:** abrem num visualizador em tela cheia dentro do jogo. Sites que proíbem iframe mostram um cartão com "Copiar link". PDFs no celular mostram um cartão com "Abrir PDF" e "Baixar", porque celulares não exibem PDF dentro da página.
+- **Links dos recortes:** abrem num visualizador em tela cheia dentro do jogo. Sites que proíbem iframe mostram um cartão com "Copiar link". PDFs no celular mostram um cartão com "Abrir PDF" e "Baixar", porque celulares não exibem PDF dentro da página.
 - **Contador de visitantes:** via API gratuita [Abacus](https://abacus.jasoncameron.dev); configuração em `VISITORS` (`level.js`).
 - **Sobre a Marina:** a miniatura da foto abre a janela com foto, apresentação, easter egg da bike e contatos.
 - **Zerou:** aparece quando o último recorte é atropelado.

@@ -3,9 +3,10 @@ import * as CANNON from 'cannon-es'
 import gsap from 'gsap'
 import { scene, billboards } from '../core/stage.js'
 import { world } from '../core/physics.js'
-import { GROUPS, ITEMS, TEXTS } from '../data/level.js'
+import { ITEMS, TEXTS } from '../data/level.js'
 import { clamp, distToSegment, rand } from '../utils/helpers.js'
-import { applyCutout, makeCutoutTexture, makeProfileCardTexture, makeTextPlane } from '../utils/textures.js'
+import { makeCardTexture } from '../utils/cards.js'
+import { makeProfileCardTexture, makeTextPlane } from '../utils/textures.js'
 import { PHOTO_URL } from '../utils/profileImage.js'
 import { bike } from './bike.js'
 
@@ -13,22 +14,29 @@ import { bike } from './bike.js'
    RECORTES COLECIONÁVEIS (totens) + explosão em pedaços de papel
 
    Papel deste arquivo: transformar cada item de ITEMS (data/level.js) em um
-   "totem" no mapa (plano com a imagem do recorte, sempre virado para a câmera),
-   detectar quando a bike passa por cima (checkHits) e fazer a destruição:
-   o recorte vira 60 triângulos de papel com física, que caem e somem.
+   "totem" no mapa (cartão sempre virado para a câmera), detectar quando a bike passa
+   por cima (checkHits) e fazer a destruição: o cartão vira 60 triângulos de papel com
+   física, que caem e somem.
+
+   Os cartões NÃO usam imagens de recorte prontas: são desenhados por código (utils/cards.js)
+   a partir dos dados (src/data/experiencias.js e formacoes.js). Como são 48, cada textura só
+   existe enquanto a bike está por perto (updateLOD): ao se aproximar, o cartão é desenhado;
+   ao se afastar, a textura é liberada da memória.
 
    Estados de um totem (`alive`):
    - alive = true:  de pé no mapa, pode ser atropelado;
    - alive = false: destruído (invisível); se tem `caption`, o texto 3D está visível.
    Transições: shatter() ou showDestroyed() → false; reassemble() → true.
 
-   Depende de: three, cannon-es, gsap, stage.js, physics.js, level.js (GROUPS, ITEMS),
-   helpers, textures.js e bike.js (posição e velocidade da bike).
+   Depende de: three, cannon-es, gsap, stage.js, physics.js, level.js (ITEMS, TEXTS),
+   helpers, cards.js, textures.js e bike.js (posição e velocidade da bike).
    Quem usa: main.js (checkHits, shatter, showDestroyed, syncTotems, totems),
-   timeMachine.js (reassemble, clearFragments, findTotem), pins.js (totem.item).
+   timeMachine.js (reassemble, clearFragments, findTotem), pins.js (totem.item),
+   world/autopilot.js (totems, checkHits com filtro).
 
    Onde mexer:
    - HIT_SPEED: velocidade mínima (m/s) para atropelar no teclado.
+   - LOAD_DIST / UNLOAD_DIST: a que distância (m) o cartão é desenhado e depois liberado.
    - shatter → cols/rows: em quantas colunas/linhas o recorte é cortado (5 × 6 = 60 pedaços).
    - shatter → `delay: 3, duration: 1.2`: quanto tempo os pedaços ficam no chão antes de sumir.
    - spawnFragment → velocidades rand(3, 7) / rand(3, 8): força da explosão.
@@ -37,20 +45,26 @@ import { bike } from './bike.js'
 
 // Velocidade mínima (m/s) para atropelar no teclado. No arraste, basta encostar.
 const HIT_SPEED = 2 // precisa acelerar para atropelar
+// Distâncias (m) da bike: dentro de LOAD_DIST o cartão é desenhado; passando de UNLOAD_DIST ele é liberado.
+// (a neblina esconde tudo a partir de ~150 m; a folga entre os dois números evita desenhar/liberar em ciclo)
+const LOAD_DIST = 100
+const UNLOAD_DIST = 130
+// Máximo de cartões desenhados por passada (cada um custa uma pequena pausa; os mais próximos vêm primeiro)
+const BUILDS_PER_PASS = 4
+// Intervalo, em segundos, entre as passadas de desenhar/liberar cartões
+const LOD_INTERVAL = 0.15
 
 /**
- * Cria o totem de um item: plano com a imagem (ou recorte provisório) na
- * posição do mapa, flutuando um pouco acima do chão.
+ * Cria o totem de um item: plano na posição do mapa, flutuando um pouco acima do chão.
  *
- * - O plano tem `size` metros ([largura, altura] do item); quando a imagem real
- *   carrega, a largura é refeita na proporção da imagem (altura mantida).
+ * - O plano tem `size` metros ([largura, altura] do item) e fica invisível até o cartão ser
+ *   desenhado (buildTotem), para nunca aparecer um plano branco sem textura.
  * - baseY = metade da altura + 0,25 m: a base do recorte fica 25 cm acima do chão.
- * - Itens com `reveal: true` (a apresentação da Marina) ganham um `caption`: um
- *   plano de texto 3D com o `body`, escondido até o atropelo, desenhado antes da
- *   bike (renderOrder -1) para nunca cobri-la.
+ * - Itens com `reveal: true` ganham um `caption`: um plano de texto 3D com o `body`,
+ *   escondido até o atropelo, desenhado antes da bike (renderOrder -1) para nunca cobri-la.
  * @param {object} item item de ITEMS
  * @param {number} index posição na lista (usada como fase da flutuação, para não flutuarem em sincronia)
- * @returns {object} totem { item, mesh, material, w, h, baseY, phase, alive, caption }
+ * @returns {object} totem { item, mesh, material, w, h, baseY, phase, alive, built, caption }
  */
 function createTotem(item, index) {
   const [w, h] = item.size
@@ -59,33 +73,11 @@ function createTotem(item, index) {
   const [x, z] = item.position
   const baseY = h / 2 + 0.25
   mesh.position.set(x, baseY, z)
+  mesh.visible = false // aparece quando o cartão é desenhado (buildTotem)
   scene.add(mesh)
   billboards.push(mesh)
 
-  const totem = { item, mesh, material, w, h, baseY, phase: index, alive: true, caption: null }
-
-  if (item.card === 'profile') {
-    // Cartão desenhado pelo jogo com a foto de perfil (primeiro recorte, "Sobre"), no mesmo
-    // visual dos cartões das Experiências. Usa exatamente o tamanho `size` do item.
-    material.map = makeProfileCardTexture({
-      title: item.title,
-      text: TEXTS.introCard,
-      tags: [item.subtitle, 'UX/UI Design', 'Dados', 'Arte + Tecnologia'],
-      photoUrl: PHOTO_URL,
-    })
-  } else {
-    applyCutout(
-      material,
-      item.image,
-      () => makeCutoutTexture({ title: item.title, subtitle: item.subtitle, color: GROUPS[item.group].color }),
-      (tex) => {
-        // mantém a altura e ajusta a largura à proporção do recorte real
-        totem.w = (h * tex.image.width) / tex.image.height
-        mesh.geometry.dispose()
-        mesh.geometry = new THREE.PlaneGeometry(totem.w, h)
-      },
-    )
-  }
+  const totem = { item, mesh, material, w, h, baseY, phase: index, alive: true, built: false, caption: null }
 
   if (item.reveal) {
     // texto revelado "abaixo" do recorte quando ele é destruído
@@ -99,6 +91,43 @@ function createTotem(item, index) {
     totem.caption = caption
   }
   return totem
+}
+
+/**
+ * Desenha o cartão do totem (se ainda não existe) e o torna visível.
+ * - Primeiro recorte ("Sobre"): cartão com a foto de perfil (makeProfileCardTexture).
+ * - Demais: cartão genérico das experiências/formações (makeCardTexture).
+ * @param {object} totem
+ */
+function buildTotem(totem) {
+  if (totem.built) return
+  const { item, material } = totem
+  material.map =
+    item.card === 'profile'
+      ? makeProfileCardTexture({
+          title: item.title,
+          text: TEXTS.introCard,
+          tags: [item.subtitle, 'UX/UI Design', 'Dados', 'Arte + Tecnologia'],
+          photoUrl: PHOTO_URL,
+        })
+      : makeCardTexture(item)
+  material.needsUpdate = true
+  totem.built = true
+  totem.mesh.visible = totem.alive
+}
+
+/**
+ * Libera a textura do cartão (memória da GPU) e esconde o plano. O cartão volta a ser
+ * desenhado quando a bike se aproximar de novo.
+ * @param {object} totem
+ */
+function releaseTotem(totem) {
+  if (!totem.built) return
+  totem.material.map?.dispose()
+  totem.material.map = null
+  totem.material.needsUpdate = true
+  totem.built = false
+  totem.mesh.visible = false
 }
 
 /** Todos os totens do mapa, na mesma ordem de ITEMS (criados ao carregar o módulo). */
@@ -185,6 +214,7 @@ function removeFragments(material) {
     world.removeBody(f.body)
     fragments.splice(i, 1)
   }
+  material.map?.dispose() // a textura do cartão passou a pertencer à explosão (ver shatter)
   material.dispose()
 }
 
@@ -204,6 +234,7 @@ function removeFragments(material) {
  * @param {object} totem
  */
 export function shatter(totem) {
+  buildTotem(totem) // garante que o cartão está desenhado (os pedaços carregam o desenho dele)
   totem.alive = false
   totem.mesh.visible = false
   totem.mesh.updateMatrixWorld()
@@ -225,6 +256,11 @@ export function shatter(totem) {
   const at = (i, j) => grid[j * (cols + 1) + i] // ponto da grade na coluna i, linha j
   const material = totem.material.clone() // um material por explosão → fade independente
   material.alphaTest = 0.01
+  // a textura do cartão passa a pertencer à explosão (é liberada em removeFragments);
+  // o totem a perde e será redesenhado se o recorte for remontado (reassemble)
+  totem.material.map = null
+  totem.material.needsUpdate = true
+  totem.built = false
   const size = Math.min(w / cols, h / rows)
   for (let j = 0; j < rows; j++) {
     for (let i = 0; i < cols; i++) {
@@ -266,6 +302,7 @@ export function showDestroyed(totem) {
 export function reassemble(totem, delay = 0) {
   if (totem.alive) return
   totem.alive = true
+  buildTotem(totem) // o cartão foi liberado na explosão: desenha de novo
   totem.mesh.visible = true
   gsap.fromTo(totem.mesh.scale, { x: 0.01, y: 0.01 }, { x: 1, y: 1, duration: 0.8, delay, ease: 'back.out(2)' })
   gsap.fromTo(totem.mesh.rotation, { z: Math.PI }, { z: 0, duration: 0.8, delay, ease: 'power3.out' })
@@ -293,26 +330,52 @@ export function clearFragments() {
  *   um frame, testamos o segmento entre a posição anterior e a atual, não só o ponto.
  * Também atualiza bike.prevPos para o próximo frame. Chamada por main.js a cada
  * frame enquanto a bike está livre; só o primeiro totem encontrado é devolvido.
+ * No piloto automático, `only` limita o atropelo aos recortes escolhidos na busca
+ * (os outros são ignorados, mesmo que a bike passe perto).
+ * @param {(totem: object) => boolean} [only] se informado, só totens que devolvem true podem ser atropelados
  * @returns {object|null}
  */
-export function checkHits() {
+export function checkHits(only) {
   const p = bike.body.position
   const from = { ...bike.prevPos }
   bike.prevPos.x = p.x
   bike.prevPos.z = p.z
   if (!bike.dragging && Math.abs(bike.speed) < HIT_SPEED) return null
   for (const t of totems) {
-    if (!t.alive) continue
+    if (!t.alive || (only && !only(t))) continue
     const d = distToSegment(t.mesh.position.x, t.mesh.position.z, [from.x, from.z], [p.x, p.z])
     if (d < t.w * 0.5 + 0.8) return t
   }
   return null
 }
 
+/** Instante (s) da última passada de desenhar/liberar cartões. */
+let lastLod = -Infinity
+
 /**
- * Atualização visual por frame: copia a física para os pedaços de papel e faz
+ * Desenha os cartões que a bike se aproximou e libera os que ficaram para trás.
+ * Roda a cada LOD_INTERVAL segundos. Desenha no máximo BUILDS_PER_PASS por passada,
+ * começando pelos mais próximos, para não travar a imagem ao chegar numa rua cheia.
+ */
+function updateLOD() {
+  const bx = bike.body.position.x
+  const bz = bike.body.position.z
+  const toBuild = []
+  for (const t of totems) {
+    if (!t.alive) continue
+    const d = Math.hypot(t.mesh.position.x - bx, t.mesh.position.z - bz)
+    if (t.built) {
+      if (d > UNLOAD_DIST) releaseTotem(t)
+    } else if (d < LOAD_DIST) toBuild.push({ t, d })
+  }
+  toBuild.sort((a, b) => a.d - b.d)
+  for (const { t } of toBuild.slice(0, BUILDS_PER_PASS)) buildTotem(t)
+}
+
+/**
+ * Atualização visual por frame: copia a física para os pedaços de papel, faz
  * os recortes de pé flutuarem (±0,12 m, ~1,5 oscilações por segundo, cada um
- * com uma fase diferente).
+ * com uma fase diferente) e mantém desenhados só os cartões perto da bike.
  * @param {number} time tempo total em segundos
  */
 export function syncTotems(time) {
@@ -321,4 +384,8 @@ export function syncTotems(time) {
     f.mesh.quaternion.copy(f.body.quaternion)
   }
   for (const t of totems) t.mesh.position.y = t.baseY + Math.sin(time * 1.5 + t.phase) * 0.12
+  if (time - lastLod >= LOD_INTERVAL || time < lastLod) {
+    lastLod = time
+    updateLOD()
+  }
 }

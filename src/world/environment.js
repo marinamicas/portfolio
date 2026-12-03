@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import * as CANNON from 'cannon-es'
 import { scene, billboards } from '../core/stage.js'
 import { world } from '../core/physics.js'
-import { END_SIGNS, HORIZON_NEON, PALETTE, ROADS, ROAD_WIDTH, SIGNS, TEXTS } from '../data/level.js'
+import { BOUNDS, END_SIGNS, HORIZON_NEON, PALETTE, ROADS, ROAD_WIDTH, SIGNS, STREETS, STREET_END, TEXTS } from '../data/level.js'
 import { rand, nearRoad } from '../utils/helpers.js'
 import { applyCutout, makeCutoutTexture, makeEndSignTexture, makePaperTexture, makeTextPlane } from '../utils/textures.js'
 
@@ -27,11 +27,12 @@ import { applyCutout, makeCutoutTexture, makeEndSignTexture, makePaperTexture, m
 
    Onde mexer:
    - Cores do chão/ruas: makePaperTexture('#17111f', 40) e ('#2a1f3d', 2) em buildGround.
-   - Quantidade de triângulos no chão: `i < 90` em buildDecor.
+   - Quantidade de triângulos no chão: DECOR_PER_AREA em buildDecor.
    - Placas de fim de rota: textos e posições em END_SIGNS (level.js); desenho em makeEndSignTexture (textures.js).
-   - Quantidade de prismas: `placed < 40` em buildProps.
+   - Quantidade de prismas: PROPS_PER_AREA em buildProps.
    - Tamanho das placas: PlaneGeometry(3.6, 1.7) e altura `plate.position.y = 3.1`.
-   - Posição do horizonte: `line.position` (z = -205) e `horizon.position` (y = 13, z = -225).
+   - Posição do horizonte: acompanha o fim da rua mais próxima (HORIZON_LINE_GAP / HORIZON_TEXT_GAP) e a altura `horizon.position.y` (13 m).
+   - As ruas, o fim delas e o tamanho do mapa vêm de data/level.js (STREETS, STREET_END, BOUNDS): o cenário se estica sozinho.
    ========================================================================== */
 
 // Listas públicas preenchidas pelas funções build* (vazias até buildEnvironment rodar)
@@ -43,8 +44,9 @@ export const horizon = new THREE.Group() // nuvem + frase final (segue a bike no
 /**
  * Chão de papel + ruas (um plano por segmento) com faixa central em pedaços de fita.
  *
- * - Chão: plano de 700 × 700 m, deitado (rotation.x = -90°), com textura de papel
- *   escura repetida 40 vezes (grão fino).
+ * - Chão: plano de 700 m de largura, deitado (rotation.x = -90°), que vai de 350 m à frente do
+ *   início até 160 m além do fim do mapa (BOUNDS.minZ). A textura de papel escura repete
+ *   40 vezes na largura e na mesma densidade no comprimento (grão fino).
  * - Cada rua de ROADS vira um plano de ROAD_WIDTH de largura e comprimento do
  *   segmento + ROAD_WIDTH (sobra nas pontas para as curvas emendarem sem buraco),
  *   girado na direção do segmento. Cada rua fica 2 mm mais alta que a anterior
@@ -53,8 +55,14 @@ export const horizon = new THREE.Group() // nuvem + frase final (segue a bike no
  *   até ±0,08 rad, lilás a 50% (parecem pedaços de fita).
  */
 function buildGround() {
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), new THREE.MeshStandardMaterial({ map: makePaperTexture('#17111f', 40) }))
+  const zFront = 350
+  const zBack = BOUNDS.minZ - 160 // sobra além do fim do mapa (a neblina esconde a borda)
+  const depth = zFront - zBack
+  const paper = makePaperTexture('#17111f', 40)
+  paper.repeat.set(40, (40 * depth) / 700) // mesma densidade do grão na largura e no comprimento
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(700, depth), new THREE.MeshStandardMaterial({ map: paper }))
   ground.rotation.x = -Math.PI / 2
+  ground.position.z = (zFront + zBack) / 2
   scene.add(ground)
 
   const roadMat = new THREE.MeshStandardMaterial({ map: makePaperTexture('#2a1f3d', 2) })
@@ -82,14 +90,17 @@ function buildGround() {
   })
 }
 
+/** Triângulos de chão por m² (era 90 em 210 × 230 m). */
+const DECOR_PER_AREA = 90 / (210 * 230)
+
 /**
  * Triângulos "colados" no chão, como recortes caídos (sem física).
  * (Os triângulos que flutuavam no ar viraram a neve de src/world/snow.js.)
  *
  * - Geometria: um único triângulo (3 vértices) compartilhado por todos.
  * - 4 materiais alternados: papel branco, roxo, lilás e violeta.
- * - 90 tentativas: deitados (rotation.x = -90°) a 3 cm do chão, a pelo menos
- *   4,5 m das ruas, escala 0,5 a 3.
+ * - DECOR_PER_AREA tentativas por m²: deitados (rotation.x = -90°) a 3 cm do chão, a pelo menos
+ *   4,5 m das ruas, escala 0,5 a 3. (A densidade é a mesma de antes, mesmo com o mapa mais comprido.)
  */
 function buildDecor() {
   const triGeo = new THREE.BufferGeometry().setFromPoints([
@@ -105,9 +116,11 @@ function buildDecor() {
     new THREE.MeshBasicMaterial({ color: PALETTE.violet, side: THREE.DoubleSide }),
   ]
   // triângulos "colados" no chão, como recortes caídos
-  for (let i = 0; i < 90; i++) {
+  const zMin = BOUNDS.minZ + 30
+  const tries = Math.round(DECOR_PER_AREA * 210 * (30 - zMin))
+  for (let i = 0; i < tries; i++) {
     const x = rand(-110, 100)
-    const z = rand(-200, 30)
+    const z = rand(zMin, 30)
     if (nearRoad(x, z, 4.5)) continue
     const mesh = new THREE.Mesh(triGeo, mats[i % 4])
     mesh.rotation.set(-Math.PI / 2, 0, rand(0, 6.28))
@@ -117,10 +130,14 @@ function buildDecor() {
   }
 }
 
+/** Prismas empurráveis por m² (era 40 em 105 × 165 m; metade da densidade para poupar a física). */
+const PROPS_PER_AREA = (40 / (105 * 165)) * 0.5
+
 /**
  * Prismas triangulares com física: a bike pode empurrá-los.
  *
- * Tenta posicionar 40 prismas (até 3000 tentativas) em pontos aleatórios que:
+ * Tenta posicionar PROPS_PER_AREA prismas por m² (a metade da densidade de antes, para o mapa
+ * mais comprido continuar leve) em pontos aleatórios que:
  * - estejam a menos de 10 m de alguma rua (perto da ação) MAS a mais de 4,5 m
  *   dela (fora da pista);
  * - não fiquem a menos de 4 m de uma placa (para não escondê-la).
@@ -133,11 +150,13 @@ function buildDecor() {
  */
 function buildProps() {
   const mats = [PALETTE.white, PALETTE.purple, PALETTE.black].map((color) => new THREE.MeshStandardMaterial({ color, flatShading: true }))
+  const zMin = BOUNDS.minZ + 30
+  const wanted = Math.round(PROPS_PER_AREA * 105 * (5 - zMin))
   let placed = 0
   let tries = 0
-  while (placed < 40 && tries++ < 3000) {
+  while (placed < wanted && tries++ < wanted * 75) {
     const x = rand(-60, 45)
-    const z = rand(-160, 5)
+    const z = rand(zMin, 5)
     if (!nearRoad(x, z, 10) || nearRoad(x, z, 4.5)) continue
     if (SIGNS.some((s) => Math.hypot(s.x - x, s.z - z) < 4)) continue // não esconder as placas
     const r = rand(0.5, 1.1)
@@ -201,31 +220,50 @@ function buildSigns() {
 
 /** Plano da frase do horizonte (guardado para o brilho neon pulsar em animateEnvironment). */
 let horizonText = null
+/** Linha branca do horizonte (guardada para acompanhar o fim da rua mais próxima). */
+let horizonLine = null
+/** Metros entre o fim da rua e a linha do horizonte / a frase neon. */
+const HORIZON_LINE_GAP = 5
+const HORIZON_TEXT_GAP = 25
+
+/**
+ * z do fim da rua mais próxima (em x) da posição indicada: onde o horizonte deve ficar.
+ * @param {number} x posição lateral da bike
+ * @returns {number}
+ */
+function nearestStreetEnd(x) {
+  let best = null
+  for (const [key, s] of Object.entries(STREETS)) {
+    if (!best || Math.abs(x - s.x) < Math.abs(x - best.x)) best = { x: s.x, end: STREET_END[key] }
+  }
+  return best.end
+}
 
 /**
  * Linha do horizonte e a frase final (TEXTS.end) flutuando no fim das ruas.
  *
- * - Linha: plano branco de 500 × 0,25 m deitado em z = -205, sem neblina
+ * - Linha: plano branco de 500 × 0,25 m deitado logo depois do fim da rua, sem neblina
  *   (fog: false, para não sumir no escuro).
  * - Frase: letras em NEON, sem fundo e sem enfeites em volta: plano de texto de
  *   48 m de largura desenhado com brilho (makeTextPlane com `glow`) e somado à
  *   cena (AdditiveBlending), o que faz a luz parecer acesa sobre o céu escuro.
  *   Cores em HORIZON_NEON (src/data/level.js).
- * O grupo `horizon` fica em (0, 13, -225) e acompanha a bike no eixo X em
- * animateEnvironment (como algo no infinito), então a frase fica legível no
- * fim de qualquer rua; ela também flutua devagar para cima e para baixo.
+ * O grupo `horizon` fica a 13 m de altura e acompanha a bike no eixo X e no fim da rua mais
+ * próxima (animateEnvironment, como algo no infinito), então a frase fica legível no
+ * fim de qualquer rua, mesmo com ruas de tamanhos diferentes; ela também flutua
+ * devagar para cima e para baixo.
  */
 function buildHorizon() {
-  const line = new THREE.Mesh(new THREE.PlaneGeometry(500, 0.25), new THREE.MeshBasicMaterial({ color: PALETTE.white, fog: false }))
-  line.rotation.x = -Math.PI / 2
-  line.position.set(0, 0.05, -205)
-  scene.add(line)
+  horizonLine = new THREE.Mesh(new THREE.PlaneGeometry(500, 0.25), new THREE.MeshBasicMaterial({ color: PALETTE.white, fog: false }))
+  horizonLine.rotation.x = -Math.PI / 2
+  horizonLine.position.set(0, 0.05, nearestStreetEnd(0) - HORIZON_LINE_GAP)
+  scene.add(horizonLine)
 
   horizonText = makeTextPlane(TEXTS.end, { width: 48, fontSize: 46, canvasWidth: 1600, color: HORIZON_NEON.text, glow: HORIZON_NEON.glow })
   horizonText.material.fog = false // sem neblina: o neon brilha mesmo de longe
   horizonText.material.blending = THREE.AdditiveBlending // luz somada = aparência de letreiro aceso
   horizon.add(horizonText)
-  horizon.position.set(0, 13, -225)
+  horizon.position.set(0, 13, nearestStreetEnd(0) - HORIZON_TEXT_GAP)
   scene.add(horizon)
 }
 
@@ -288,8 +326,8 @@ export function syncProps() {
 
 /**
  * Animações leves do cenário a cada frame: horizonte, enfeites e placas.
- * - horizonte: desliza em X atrás da bike (amortecimento 1.5 = bem lento) e
- *   sobe/desce 0,6 m a cada ~16 s;
+ * - horizonte: desliza em X atrás da bike (amortecimento 1.5 = bem lento), vai para o fim da
+ *   rua mais próxima e sobe/desce 0,6 m a cada ~16 s;
  * - enfeites: flutuam ±0,3 m em torno de baseY e giram com a velocidade `spin`;
  * - placas: a até 9 m da bike, a placa balança (±0,06 rad, 6 vezes por segundo) e
  *   o ímã pulsa (até +40% de tamanho), mais forte quanto mais perto.
@@ -299,6 +337,10 @@ export function syncProps() {
  */
 export function animateEnvironment(time, dt, bikePos) {
   horizon.position.x = THREE.MathUtils.damp(horizon.position.x, bikePos.x, 1.5, dt)
+  // o horizonte desliza até o fim da rua mais próxima (ruas têm tamanhos diferentes)
+  const end = nearestStreetEnd(bikePos.x)
+  horizon.position.z = THREE.MathUtils.damp(horizon.position.z, end - HORIZON_TEXT_GAP, 1.2, dt)
+  horizonLine.position.z = THREE.MathUtils.damp(horizonLine.position.z, end - HORIZON_LINE_GAP, 1.2, dt)
   horizon.position.y = 13 + Math.sin(time * 0.4) * 0.6
   // neon "respirando": a frase do horizonte oscila de leve no brilho (85% a 100%)
   if (horizonText) horizonText.material.opacity = HORIZON_NEON.pulse ? 0.925 + Math.sin(time * 1.7) * 0.075 : 1

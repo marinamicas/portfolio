@@ -4,8 +4,9 @@ import { isComplete, markLink, markWon, onStateChange, progress, resetLives, sta
 import { hasReturnPoint, returnToPrevious, rewind, travelTo } from '../core/timeMachine.js'
 import { ui } from './modal.js'
 import { loadVisitors, visitorsSinceLabel } from '../core/visitors.js'
-import { linksHTML } from './pins.js'
+import { actionsHTML } from './pins.js'
 import { escapeHTML } from '../utils/helpers.js'
+import { displayTags } from '../utils/tagIndex.js'
 
 /* ==========================================================================
    TELAS E HUD
@@ -22,7 +23,7 @@ import { escapeHTML } from '../utils/helpers.js'
      Inventário, Resetar).
 
    Dependências: level.js (textos, itens, grupos), state.js (progresso),
-   timeMachine.js (rebobinar/viagens), modal.js, visitors.js, pins.js (linksHTML).
+   timeMachine.js (rebobinar/viagens), modal.js, visitors.js, pins.js (actionsHTML).
    Usado por: main.js (updateHUD, openItem, maybeWin, enableExitGuard,
    initVisitorCounter) e profile.js (contactsHTML).
 
@@ -89,16 +90,21 @@ onStateChange(updateHUD) // toda vez que o progresso muda (collect, markLink, re
 export const contactsHTML = () => `<div class="contact-list">${$('.hud-links').innerHTML}</div>`
 
 /**
- * Janela de um recorte atropelado: categoria, título, texto e links "saiba mais".
+ * Janela de um recorte atropelado: categoria, data, título, resumo, etiquetas e o botão
+ * "Saiba Mais" (abre a página completa do recorte, ui/detail.js).
  * Ao fechar, verifica se foi o último recorte (maybeWin).
  * @param {object} item item de ITEMS (level.js)
  */
 export function openItem(item) {
+  const tags = displayTags(item.tags)
+    .map((t) => `<span class="chip">${escapeHTML(t)}</span>`)
+    .join('')
   ui.open(
-    `<p class="tag">${GROUPS[item.group].label}</p>
+    `<p class="tag">${GROUPS[item.group].label}${item.date ? ` · ${escapeHTML(item.date)}` : ''}</p>
      <h2>${escapeHTML(item.title)}</h2>
      <p>${escapeHTML(item.body)}</p>
-     <div class="actions">${linksHTML(item)}</div>`,
+     ${tags ? `<div class="chips">${tags}</div>` : ''}
+     <div class="actions">${actionsHTML(item)}</div>`,
     { onClose: maybeWin },
   )
 }
@@ -205,12 +211,16 @@ export function showContacts() {
  * retorno (viagem anterior), o botão "Voltar ao ponto anterior".
  */
 export function showInventory() {
+  let lastGroup = null
   const rows = ITEMS.map((it) => {
     const got = state.collected.includes(it.id)
-    const link = state.links.includes(it.id) ? '🔗 "saiba mais" visitado' : it.links.length ? 'link "saiba mais" ainda não visitado' : 'sem links'
-    return `<li class="${got ? 'got' : 'locked'}">
-      <button class="btn" ${got ? `data-travel="${it.id}"` : 'disabled'}>${got ? `✂ ${escapeHTML(it.title)}` : '??? recorte não encontrado'}</button>
-      <small>${GROUPS[it.group].label}${got ? ` · ${link}` : ''}</small>
+    const link = it.kind === 'intro' ? '' : state.links.includes(it.id) ? ' · 🔗 "Saiba Mais" visitado' : ' · "Saiba Mais" ainda não visitado'
+    // título de seção quando muda a rua (são muitos recortes)
+    const heading = it.group === lastGroup ? '' : `<li class="group-title" role="presentation">${GROUPS[it.group].label}</li>`
+    lastGroup = it.group
+    return `${heading}<li class="${got ? 'got' : 'locked'}">
+      <button class="btn" ${got ? `data-travel="${it.id}"` : 'disabled'}>${got ? `✂ ${escapeHTML(it.short)}` : '??? recorte não encontrado'}</button>
+      <small>${it.date || GROUPS[it.group].label}${got ? link : ''}</small>
     </li>`
   }).join('')
   const back = hasReturnPoint() ? '<button class="btn ghost" data-action="return">↩ Voltar ao ponto anterior</button>' : ''

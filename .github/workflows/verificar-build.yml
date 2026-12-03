@@ -1,0 +1,92 @@
+# ==========================================================================
+# VERIFICAÇÃO AUTOMÁTICA (GitHub Actions) — não publica nada
+#
+# Roda a cada push em qualquer branch que NÃO seja a main e em todo Pull Request. Serve para
+# descobrir erros ANTES de mesclar na main (que é o que publica o site, via deploy.yml):
+#
+#   Job "testes"     → instala, gera o build (npm run build) e roda os testes de dados e do
+#                      piloto automático (npm test). Leva ~1 minuto.
+#   Job "navegador"  → abre o jogo num Chromium de verdade e joga: começa, busca uma tag, liga o
+#                      piloto automático, confere que explodiu os recortes certos, abre a página
+#                      "Saiba Mais", testa as Formações e o link direto (tests/jogo-navegador.e2e.mjs).
+#                      Como o servidor do GitHub não tem placa de vídeo, o WebGL roda por software
+#                      (lento): pode levar alguns minutos. As fotos de tela ficam no log (entre
+#                      ===FOTO=== e ===FIM-FOTO===) e também em "Artifacts" da execução.
+#
+# Para ver o resultado: aba Actions do repositório → "Verificar build e jogo".
+# Onde mexer:
+# - branches-ignore → quais branches disparam a verificação.
+# - timeout-minutes → tempo máximo de cada job.
+# ==========================================================================
+name: Verificar build e jogo
+
+on:
+  push:
+    branches-ignore: [main] # a main já passa pelo deploy.yml
+  pull_request:
+  workflow_dispatch: # botão "Run workflow" na aba Actions
+
+permissions:
+  contents: read
+
+# Um push novo na mesma branch cancela a verificação antiga
+concurrency:
+  group: verificar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    name: Build e testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build # o mesmo build do deploy: se quebrar aqui, quebraria lá
+      - run: npm test # dados (17/5/22/3, capas, links, etiquetas) + piloto automático
+
+  navegador:
+    name: Jogo no navegador (Chromium)
+    needs: testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # O Playwright só é usado aqui (--no-save: não mexe no package.json nem no package-lock.json)
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      # Servidor de desenvolvimento: ele expõe window.__game, que o teste usa para ler o estado do jogo
+      - name: Subir o servidor
+        run: |
+          nohup npx vite --port 5173 --strictPort > vite.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:5173/ > /dev/null && exit 0
+            sleep 1
+          done
+          cat vite.log
+          exit 1
+      - name: Jogar (teste no navegador)
+        shell: bash
+        run: node tests/jogo-navegador.e2e.mjs 2>&1 | tee e2e.log
+      - name: Log do servidor (se algo falhou)
+        if: failure()
+        run: cat vite.log || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fotos-e-log
+          path: |
+            test-results/
+            e2e.log
+            vite.log
+          if-no-files-found: ignore
+          retention-days: 7

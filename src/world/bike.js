@@ -74,6 +74,8 @@ const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, flatS
  * - prevPos:     posição no frame anterior (detecção de atropelo em movimentos rápidos).
  * - rise:        deslocamento vertical extra do desenho (negativo = enterrada; usado na abertura).
  * - invulnerableUntil: até quando (segundos do relógio do jogo) a bike está imune depois de perder vida.
+ * - autopilot:   true enquanto o piloto automático (world/autopilot.js) pilota: as placas magnéticas
+ *                não puxam a bike (a rota já sabe para onde ir) e as onças não tiram vida.
  */
 export const bike = {
   body: new CANNON.Body({
@@ -100,6 +102,7 @@ export const bike = {
   prevPos: { x: 0, z: 0 },
   rise: 0,
   invulnerableUntil: 0,
+  autopilot: false,
 }
 world.addBody(bike.body)
 
@@ -391,7 +394,7 @@ export function updateBike(input, dt) {
     bike.heading += bike.turnAxis * rate * (bike.speed < -0.2 ? -1 : 1) * dt
 
     // Placas magnéticas: se o jogador não está virando, puxam a bike para a rua que indicam
-    if (!input.turn && bike.speed > 1) {
+    if (!input.turn && !bike.autopilot && bike.speed > 1) {
       let nearest = null
       let best = 7 // alcance da atração em metros
       for (const s of signs) {

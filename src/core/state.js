@@ -19,7 +19,7 @@ import { ITEMS, LIVES } from '../data/level.js'
    timeMachine.js (resetProgress).
 
    Onde mexer:
-   - STORAGE_KEY: troque a versão (v2 → v3) para "esquecer" o progresso salvo
+   - STORAGE_KEY: troque a versão (v3 → v4) para "esquecer" o progresso salvo
      de todos os visitantes depois de uma mudança grande no level.
    - Quantidade de vidas e quanto cada coisa tira/devolve: LIVES em level.js.
    - Para trocar sessionStorage por localStorage (progresso que sobrevive a
@@ -27,7 +27,8 @@ import { ITEMS, LIVES } from '../data/level.js'
    ========================================================================== */
 // Nome da chave no sessionStorage onde o JSON do estado é gravado.
 // v2: o recorte da apresentação mudou de comportamento e as vidas entraram no estado.
-const STORAGE_KEY = 'mmj-portfolio:v2'
+// v3: os recortes das ruas passaram a vir de src/data/experiencias.js e formacoes.js (ids novos).
+const STORAGE_KEY = 'mmj-portfolio:v3'
 
 /**
  * Lê o estado salvo no sessionStorage.

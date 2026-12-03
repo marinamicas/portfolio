@@ -83,6 +83,10 @@ const REASONS = {
   'unsupported-key': 'Essas teclas não fazem nada no jogo.',
 }
 
+/** Ícone da etiqueta (o mesmo do botão "Buscar tags" do topo) para a dica da busca por tags. */
+const BUSCA_ICON =
+  '<svg viewBox="0 0 24 24" width="40" height="40" role="img" aria-label="Buscar tags" style="vertical-align: middle;"><path fill="currentColor" d="M3 4.5A1.5 1.5 0 0 1 4.5 3h6.2c.4 0 .8.16 1.06.44l8.3 8.3a1.5 1.5 0 0 1 0 2.12l-6.2 6.2a1.5 1.5 0 0 1-2.12 0l-8.3-8.3A1.5 1.5 0 0 1 3 10.7V4.5Zm4 1.8a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Z"/></svg>'
+
 /**
  * Instruções de jogabilidade para o aparelho e o modo de controle atuais.
  * Cada item é [ícone, ação, explicação].
@@ -117,7 +121,10 @@ export function buildInstructions(device = isTouchDevice() ? 'touch' : 'desktop'
   items.push(
     [touch ? `<img src="${iconZoomCel}" alt="Zoom com celular" style="vertical-align: middle;">` : `<img src="${iconZoomComp}" alt="Zoom com computador" style="vertical-align: middle;">`, 'Zoom', touch ? 'Pinça com dois dedos aproxima e afasta. Toque duplo volta ao normal.' : 'Roda do mouse, pinça no trackpad ou + e −. Duplo clique ou 0 volta ao normal.'],
 
-    [`<img src="${iconAtropelar}" alt="Atropelar experiências" style="vertical-align: middle;">`, 'Atropele os recortes', 'Cada recorte abre uma parte da história e devolve 1 vida.'],
+    [`<img src="${iconAtropelar}" alt="Atropelar experiências" style="vertical-align: middle;">`, 'Atropele os recortes', 'Cada recorte abre uma parte da história e devolve 1 vida. Depois da explosão, o botão "Saiba Mais" abre a página completa do recorte.'],
+
+    // Busca por tags + piloto automático (src/ui/search.js). O ícone é o mesmo do botão "Buscar tags" do topo.
+    [BUSCA_ICON, 'Procure por assunto', 'Em "Buscar tags" escolha etiquetas (ex.: Figma, Saúde, 2025): o jogo traça o caminho até os recortes e, com o piloto automático, a bike vai sozinha explodindo todos eles.'],
 
     [`<img src="${iconArvore}" alt="Árvore" style="vertical-align: middle;">`, 'Cuidado!', `Você tem ${LIVES.start} vidas. Bater em árvores ou encostar nas onças tira 1 vida.`],
 

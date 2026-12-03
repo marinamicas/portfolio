@@ -11,7 +11,7 @@ import gsap from 'gsap'
    Depende de: gsap (animação de abrir/fechar) e dos elementos #modal,
    .modal-card e #modal-content do index.html.
    Quem usa: screens.js, guide.js, timeMachine.js, main.js, pointerControls.js
-   (ui.isBlocked), viewer.js (ui.viewerOpen).
+   (ui.isBlocked), viewer.js (ui.viewerOpen), detail.js (ui.detailOpen).
    Aparência: bloco "Janelas flutuantes" em src/styles/main.css.
 
    Onde mexer:
@@ -33,6 +33,7 @@ const content = document.querySelector('#modal-content') // onde o HTML de cada 
  * - isOpen = true → janela aberta: bike parada, gestos no canvas ignorados;
  * - viewerOpen = true → visualizador em tela cheia (viewer.js) aberto por cima
  *   de tudo: o loop do jogo nem roda (main.js checa ui.viewerOpen).
+ * - detailOpen = true → página "Saiba Mais" (detail.js) em tela cheia: o jogo também congela.
  * Transições: open() → isOpen true; close() → isOpen false (depois da animação,
  * esconde o elemento e chama onClose). viewer.js liga/desliga viewerOpen.
  */
@@ -41,14 +42,15 @@ export const ui = {
   isOpen: false, // true enquanto a janela está visível
   onClose: null, // função opcional chamada quando a janela fecha (ex.: maybeWin depois de ler um item)
   viewerOpen: false, // visualizador em tela cheia (links externos) aberto por cima de tudo
+  detailOpen: false, // página "Saiba Mais" de um recorte aberta em tela cheia
 
   /**
-   * true quando alguma camada (janela ou visualizador) cobre o jogo: a bike e
+   * true quando alguma camada (janela, visualizador ou página "Saiba Mais") cobre o jogo: a bike e
    * os gestos ficam pausados. main.js e pointerControls.js consultam isso a cada frame.
    * @returns {boolean}
    */
   isBlocked() {
-    return this.isOpen || this.viewerOpen
+    return this.isOpen || this.viewerOpen || this.detailOpen
   },
 
   /**

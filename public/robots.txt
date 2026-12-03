@@ -4,4 +4,4 @@ User-agent: *
 Allow: /
 
 # Mapa do site: ajuda os buscadores a encontrar a página principal.
-Sitemap: https://marinamicas.github.io/marina-portfolio/sitemap.xml
+Sitemap: https://marinamicas.github.io/portfolio/sitemap.xml
