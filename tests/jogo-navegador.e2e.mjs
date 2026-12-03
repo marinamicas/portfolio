@@ -15,8 +15,10 @@
     5. depois da explosão aparece o botão "Saiba Mais" e a página abre com capa, título, etiquetas, texto;
        o endereço muda para #/saiba-mais/<id>, Esc e o botão "voltar" fecham;
     6. clicar numa etiqueta da página volta para a busca já com ela marcada;
-    7. a rua das Formações funciona do mesmo jeito (3 recortes);
-    8. abrir o link direto  #/saiba-mais/<id>  mostra a página logo de cara.
+    7. a rua das Formações funciona do mesmo jeito (3 recortes) e cada uma abre com a capa e o PDF do diploma;
+    8. o botão "Emitir resumo" (na janela do Inventário) gera o resumo do que foi conquistado: números certos,
+       um item por recorte conquistado, copiar e baixar (.txt) funcionam e "← Inventário" volta à lista;
+    9. abrir o link direto  #/saiba-mais/<id>  mostra a página logo de cara.
    No fim imprime números úteis (quadros por segundo, tempo, posição) e uma foto pequena da tela
    entre os marcadores ===FOTO=== (base64), para dar para ver o resultado pelo log do Actions.
 
@@ -248,12 +250,51 @@ try {
   const idF = form[0]
   await page.locator(`.pin a[data-detail="${idF}"]`).evaluate((el) => el.click())
   await page.waitForSelector('.detail:not(.hidden) h1')
-  assert((await page.locator('.detail .detail-emblem').count()) === 1, 'a página da formação mostra o emblema desenhado')
+  const dadosF = FORMATIONS.find((f) => f.id === idF)
+  await page.waitForFunction(() => {
+    const i = document.querySelector('.detail-media img')
+    return i && i.complete && i.naturalWidth > 0
+  })
+  ok('a página da formação mostra a capa (a imagem do diploma no slide)')
+  const diploma = page.locator('.detail .actions a.btn[data-link-id]', { hasText: /PDF/ })
+  assert((await diploma.count()) === 1, 'a página da formação tem o botão do diploma/certificado em PDF')
+  const resp = await page.request.get(new URL(await diploma.getAttribute('href'), page.url()).href)
+  assert(resp.ok() && /pdf/i.test(resp.headers()['content-type'] ?? ''), 'o PDF do diploma é servido pelo site', `${resp.status()} ${resp.headers()['content-type']}`)
+  assert((await page.locator('.detail .actions a.btn[data-link-id]').count()) === dadosF.links.length, `a página da formação mostra os ${dadosF.links.length} botões de link`)
+  await page.evaluate(() => document.querySelector('.detail-media img').decode())
+  await page.waitForTimeout(600)
   await foto(page, '7-formacao')
   await page.keyboard.press('Escape')
 
-  /* 8) Link direto */
-  log('8) Link direto')
+  /* 8) Resumo do inventário ("Emitir resumo") */
+  log('8) Resumo do inventário')
+  await page.waitForSelector('#modal.hidden', { state: 'attached' })
+  const gR = await jogo(page)
+  const comPagina = gR.collected.filter((id) => ITEMS.find((i) => i.id === id)?.kind !== 'intro').length
+  await page.click('#btn-inventory')
+  await page.waitForSelector('.inventory')
+  assert((await page.locator('.modal [data-action="summary"]').count()) === 1, 'o Inventário tem o botão "Emitir resumo"')
+  await page.click('[data-action="summary"]')
+  await page.waitForSelector('.summary-card .summary-lead')
+  const lead = await page.locator('.summary-lead').textContent()
+  assert(lead.includes(`${gR.collected.length} de ${ITEMS.length} recortes`), 'o resumo traz a quantidade conquistada', lead)
+  assert((await page.locator('.summary-list li').count()) === gR.collected.length, 'o resumo lista um item por recorte conquistado', `${gR.collected.length} itens`)
+  assert((await page.locator('.summary-more[data-detail]').count()) === comPagina, 'cada item com página tem o atalho "Saiba Mais"')
+  assert((await page.locator('.summary-progress strong').textContent()) === `${Math.round((gR.collected.length / ITEMS.length) * 100)}%`, 'a porcentagem do resumo confere')
+  await page.click('[data-summary="copy"]')
+  await page.waitForFunction(() => /copiado|copiar/i.test(document.querySelector('#toast').textContent))
+  ok('o botão "Copiar resumo" responde com um aviso')
+  const [baixado] = await Promise.all([page.waitForEvent('download'), page.click('[data-summary="download"]')])
+  assert(/^resumo-inventario-marina-micas-\d{4}-\d{2}-\d{2}\.txt$/.test(baixado.suggestedFilename()), 'o botão "Baixar (.txt)" baixa o arquivo do resumo', baixado.suggestedFilename())
+  await foto(page, '8-resumo')
+  await page.click('[data-action="inventory"]')
+  await page.waitForSelector('.inventory')
+  ok('"← Inventário" volta para a lista de recortes')
+  await page.keyboard.press('Escape')
+  await page.waitForSelector('#modal.hidden', { state: 'attached' })
+
+  /* 9) Link direto */
+  log('9) Link direto')
   const outra = await ctx.newPage()
   const idLink = EXPERIENCES[0].id
   await outra.goto(`${URL_BASE}#/saiba-mais/${idLink}`, { waitUntil: 'domcontentloaded' })

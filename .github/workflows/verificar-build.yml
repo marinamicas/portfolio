@@ -4,11 +4,12 @@
 # Roda a cada push em qualquer branch que NÃO seja a main e em todo Pull Request. Serve para
 # descobrir erros ANTES de mesclar na main (que é o que publica o site, via deploy.yml):
 #
-#   Job "testes"     → instala, gera o build (npm run build) e roda os testes de dados e do
-#                      piloto automático (npm test). Leva ~1 minuto.
+#   Job "testes"     → instala, gera o build (npm run build) e roda os testes de dados, do resumo
+#                      do inventário e do piloto automático (npm test). Leva ~1 minuto.
 #   Job "navegador"  → abre o jogo num Chromium de verdade e joga: começa, busca uma tag, liga o
 #                      piloto automático, confere que explodiu os recortes certos, abre a página
-#                      "Saiba Mais", testa as Formações e o link direto (tests/jogo-navegador.e2e.mjs).
+#                      "Saiba Mais", testa as Formações (capa + PDF do diploma), o botão "Emitir resumo"
+#                      do Inventário e o link direto (tests/jogo-navegador.e2e.mjs).
 #                      Como o servidor do GitHub não tem placa de vídeo, o WebGL roda por software
 #                      (lento): pode levar alguns minutos. As fotos de tela ficam no log (entre
 #                      ===FOTO=== e ===FIM-FOTO===) e também em "Artifacts" da execução.
@@ -47,7 +48,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build # o mesmo build do deploy: se quebrar aqui, quebraria lá
-      - run: npm test # dados (17/5/22/3, capas, links, etiquetas) + piloto automático
+      - run: npm test # dados (17/5/22/3, capas, links, diplomas, etiquetas) + resumo do inventário + piloto automático
 
   navegador:
     name: Jogo no navegador (Chromium)
