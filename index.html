@@ -83,6 +83,18 @@
   <!-- Cor da barra do navegador no celular (Android/Chrome) e do PWA -->
   <meta name="theme-color" content="#0d0b10" />
 
+  <!-- ===================== PWA: instalar no celular e usar off-line ===================== -->
+  <!-- Manifesto (nome, ícones, cores, tela cheia "standalone"): public/manifest.webmanifest.
+       O service worker (dist/sw.js) é gerado no build pelo vite.config.js e registrado por src/pwa.js -->
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <!-- iPhone/iPad: abre sem a barra do Safari quando adicionado à Tela de Início -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Portfólio Marina" />
+  <meta name="format-detection" content="telephone=no" />
+
   <!-- ===================== Dados estruturados (Schema.org, formato JSON-LD) ===================== -->
   <script type="application/ld+json">
   {
@@ -202,68 +214,81 @@
   </header>
 
   <!-- HUD: botões de ação (logo abaixo do cabeçalho, à esquerda). Cliques tratados em src/ui/screens.js,
-       src/ui/guide.js, src/ui/controls.js e src/ui/audio.js -->
-  <div class="hud-actions">
-    <div class="rewind">
-      <!-- Abre o menu: rebobinar para a bifurcação, para o início ou resetar tudo -->
-      <button id="btn-rewind" aria-haspopup="true" aria-expanded="false"><img src="./src/assets/ui/icons/rebobinar.png" alt="Rebobinar" style="vertical-align: middle;"> <span class="label">Rebobinar</span></button>
-      <div class="rewind-menu" role="menu">
-        <button id="btn-rewind-fork" role="menuitem"><img src="./src/assets/ui/icons/rebobinar.png" alt="Rebobinar" style="vertical-align: middle;"> Para a bifurcação</button>
-        <button id="btn-rewind-start" role="menuitem"><img src="./src/assets/ui/icons/rebobinar_inicio.png" alt="Rebobinar para o início" style="vertical-align: middle;"> Para o início</button>
-        <!-- Resetar mora aqui dentro: apaga o inventário (pede confirmação antes) -->
-        <button id="btn-reset" role="menuitem" class="danger"><img src="./src/assets/ui/icons/resetar.png" alt="Resetar" style="vertical-align: middle;"> Resetar tudo</button>
+       src/ui/guide.js, src/ui/controls.js, src/ui/audio.js e src/ui/hudMenu.js.
+       No celular, só Menu, Inventário e Buscar tags ficam à vista: os botões secundários (dentro de .hud-more)
+       começam recolhidos e aparecem ao tocar em "Menu" (src/ui/hudMenu.js). No computador tudo fica visível. -->
+  <div class="hud-actions is-collapsed" id="hud-actions">
+    <!-- Expansor do celular: mostra/oculta os botões secundários (escondido no computador) -->
+    <button id="btn-menu" class="hud-menu-toggle" type="button" aria-expanded="false" aria-controls="hud-more-a hud-more-b" aria-label="Menu: mais opções">
+      <svg class="ui-icon icon-open" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <svg class="ui-icon icon-close" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span class="label">Menu</span>
+    </button>
+    <div class="hud-more" id="hud-more-a">
+      <div class="rewind">
+        <!-- Abre o menu: rebobinar para a bifurcação, para o início ou resetar tudo -->
+        <button id="btn-rewind" aria-haspopup="true" aria-expanded="false" aria-controls="rewind-menu"><img src="./src/assets/ui/icons/rebobinar.png" alt="" style="vertical-align: middle;"> <span class="label">Rebobinar</span></button>
+        <div class="rewind-menu" id="rewind-menu" role="menu" aria-label="Rebobinar">
+          <button id="btn-rewind-fork" role="menuitem"><img src="./src/assets/ui/icons/rebobinar.png" alt="" style="vertical-align: middle;"> Para a bifurcação</button>
+          <button id="btn-rewind-start" role="menuitem"><img src="./src/assets/ui/icons/rebobinar_inicio.png" alt="" style="vertical-align: middle;"> Para o início</button>
+          <!-- Resetar mora aqui dentro: apaga o inventário (pede confirmação antes) -->
+          <button id="btn-reset" role="menuitem" class="danger"><img src="./src/assets/ui/icons/resetar.png" alt="" style="vertical-align: middle;"> Resetar tudo</button>
+        </div>
       </div>
     </div>
     <!-- #inventory-count mostra "conquistados/total" -->
-    <button id="btn-inventory"><img src="./src/assets/ui/icons/experiencias.png" alt="Inventário" style="vertical-align: middle;"> <span class="label">Inventário</span> <span id="inventory-count">0/0</span></button>
-    <!-- Busca por tags: escolhe etiquetas, traça a rota até os recortes e liga o piloto automático (src/ui/search.js) -->
-    <button id="btn-search" aria-haspopup="dialog" aria-label="Buscar por tags"><svg class="btn-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="vertical-align: middle;"><path fill="currentColor" d="M3 4.5A1.5 1.5 0 0 1 4.5 3h6.2c.4 0 .8.16 1.06.44l8.3 8.3a1.5 1.5 0 0 1 0 2.12l-6.2 6.2a1.5 1.5 0 0 1-2.12 0l-8.3-8.3A1.5 1.5 0 0 1 3 10.7V4.5Zm4 1.8a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Z"/></svg> <span class="label">Buscar tags</span></button>
-    <button id="btn-help" aria-label="Como jogar"><img src="./src/assets/ui/icons/ajuda.png" alt="Ajuda" style="vertical-align: middle;"> <span class="label">Ajuda</span></button>
-    <!-- Mostra/oculta os botões de direção na tela. Ocultos = arrastar a bike com o dedo/mouse -->
-    <button id="btn-controls" aria-pressed="true"><img src="./src/assets/ui/icons/botoes_navegacao_jogo.png" alt="Botões de navegação" style="vertical-align: middle;"> <span class="label">Botões</span></button>
-    <!-- Liga/desliga a música e mostra os créditos do autor (src/ui/audio.js) -->
-    <button id="btn-sound" class="sound" aria-pressed="false" title="Murasaki - música instrumental de Daniel Micas Jardim da Silva">
-      <img src="./src/assets/ui/icons/som.png" alt="Som ligado" style="vertical-align: middle;" class="sound-icon">
-      <span class="sound-text"><strong>Som</strong><small> Murasaki - música instrumental de Daniel Micas Jardim da Silva</small></span>
-    </button>
+    <button id="btn-inventory" aria-haspopup="dialog"><img src="./src/assets/ui/icons/experiencias.png" alt="" style="vertical-align: middle;"> <span class="label">Inventário</span> <span id="inventory-count">0/0</span></button>
+    <!-- Busca por tags: escolhe etiquetas, traça a rota até os recortes e liga o piloto automático (src/ui/search.js).
+         Ícone: src/assets/ui/icons/tag.png -->
+    <button id="btn-search" aria-haspopup="dialog" aria-label="Buscar por tags"><img src="./src/assets/ui/icons/tag.png" alt="" class="btn-icon" width="22" height="22" style="vertical-align: middle;"> <span class="label">Buscar tags</span></button>
+    <div class="hud-more" id="hud-more-b">
+      <button id="btn-help" aria-haspopup="dialog" aria-label="Ajuda: como jogar"><img src="./src/assets/ui/icons/ajuda.png" alt="" style="vertical-align: middle;"> <span class="label">Ajuda</span></button>
+      <!-- Mostra/oculta os botões de direção na tela. Ocultos = arrastar a bike com o dedo/mouse -->
+      <button id="btn-controls" aria-pressed="true" aria-label="Botões de direção na tela"><img src="./src/assets/ui/icons/botoes_navegacao_jogo.png" alt="" style="vertical-align: middle;"> <span class="label">Botões</span></button>
+      <!-- Liga/desliga a música e mostra os créditos do autor (src/ui/audio.js) -->
+      <button id="btn-sound" class="sound" aria-pressed="false" title="Murasaki - música instrumental de Daniel Micas Jardim da Silva">
+        <img src="./src/assets/ui/icons/som.png" alt="" style="vertical-align: middle;" class="sound-icon">
+        <span class="sound-text"><strong>Som</strong><small> Murasaki - música instrumental de Daniel Micas Jardim da Silva</small></span>
+      </button>
+    </div>
     <!-- Barra da rota: aparece quando a busca por tags traça uma rota. Mostra o progresso e os botões do piloto automático (src/ui/search.js) -->
     <div id="route-bar" class="route-bar hidden" role="status" aria-live="polite">
       <span class="route-text"></span>
-      <button type="button" id="route-go" class="btn">▶ Piloto automático</button>
-      <button type="button" id="route-stop" class="btn ghost hidden">■ Parar</button>
-      <button type="button" id="route-clear" class="btn ghost" aria-label="Apagar a rota">✕</button>
+      <button type="button" id="route-go" class="btn"><svg class="ui-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg> Piloto automático</button>
+      <button type="button" id="route-stop" class="btn ghost hidden"><svg class="ui-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M6 6h12v12H6z" fill="currentColor"/></svg> Parar</button>
+      <button type="button" id="route-clear" class="btn ghost" aria-label="Apagar a rota"><svg class="ui-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
     </div>
   </div>
 
   <!--
     Botões de direção fixos nas bordas da tela (src/ui/controls.js).
-    - Esquerda: virar ◀ ▶. Direita: acelerar ▲, ré/freio ▼ e turbo ⚡.
+    - Esquerda: virar para a esquerda e para a direita. Direita: acelerar, ré/freio e turbo.
     - Cada botão aceita um dedo próprio: dá para virar e acelerar ao mesmo tempo.
     - Eles escrevem no mesmo lugar que o teclado (core/input.js), então a precisão é idêntica.
-    - Com os botões visíveis, tocar/arrastar a bike não a move. Ocultos (botão 🎮), arrastar volta a funcionar.
+    - Com os botões visíveis, tocar/arrastar a bike não a move. Ocultos (botão "Botões" do topo), arrastar volta a funcionar.
     data-key = nome do comando enviado ao input.
   -->
-  <div class="touch-controls" aria-label="Controles da bike">
+  <div class="touch-controls" role="group" aria-label="Controles da bike">
     <div class="pad pad-left">
-      <button type="button" data-key="left" aria-label="Virar à esquerda"><img src="./src/assets/ui/icons/esquerda.png" alt="Botão para à esquerda" style="vertical-align: middle;"></button>
-      <button type="button" data-key="right" aria-label="Virar à direita"><img src="./src/assets/ui/icons/direita.png" alt="Botão para à direita" style="vertical-align: middle;"></button>
+      <button type="button" data-key="left" aria-label="Virar à esquerda"><img src="./src/assets/ui/icons/esquerda.png" alt="" style="vertical-align: middle;"></button>
+      <button type="button" data-key="right" aria-label="Virar à direita"><img src="./src/assets/ui/icons/direita.png" alt="" style="vertical-align: middle;"></button>
     </div>
     <div class="pad pad-right">
-      <button type="button" data-key="boost" class="small" aria-label="Turbo"><img src="./src/assets/ui/icons/turbo.png" alt="Modo turbo" style="vertical-align: middle;position: relative;left: -3px;"></button>
+      <button type="button" data-key="boost" class="small" aria-label="Turbo"><img src="./src/assets/ui/icons/turbo.png" alt="" style="vertical-align: middle;position: relative;left: -3px;"></button>
       <div class="pad-col">
-        <button type="button" data-key="forward" aria-label="Acelerar"><img src="./src/assets/ui/icons/acima.png" alt="Botão para cima" style="vertical-align: middle;"></button>
-        <button type="button" data-key="back" aria-label="Ré e freio"><img src="./src/assets/ui/icons/abaixo.png" alt="Botão para baixo" style="vertical-align: middle;"></button>
+        <button type="button" data-key="forward" aria-label="Acelerar"><img src="./src/assets/ui/icons/acima.png" alt="" style="vertical-align: middle;"></button>
+        <button type="button" data-key="back" aria-label="Ré e freio"><img src="./src/assets/ui/icons/abaixo.png" alt="" style="vertical-align: middle;"></button>
       </div>
     </div>
   </div>
 
   <!-- Aviso rápido (toast) roxo embaixo da tela. Texto e animação em src/ui/effects.js -->
-  <div id="toast" role="status"></div>
+  <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <!-- Janela flutuante única, reaproveitada por todas as telas (item, inventário, zerou, game over, sobre…). Controle em src/ui/modal.js -->
   <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
-      <button class="modal-close" aria-label="Fechar">×</button>
+      <button class="modal-close" aria-label="Fechar janela"><svg class="ui-icon" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
       <!-- O HTML de cada tela é injetado aqui -->
       <div id="modal-content"></div>
     </div>

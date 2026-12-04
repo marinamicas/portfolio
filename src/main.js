@@ -33,6 +33,8 @@ import './ui/detail.js' // página "Saiba Mais" de cada recorte (endereço #/sai
 import './ui/search.js' // busca por tags, rota e barra do piloto automático
 import { showPin, updatePins } from './ui/pins.js'
 import './ui/guide.js' // guia de navegação: escuta os gestos inválidos e o botão ? Ajuda
+import './ui/hudMenu.js' // menu recolhível dos botões do topo (celular)
+import { registerServiceWorker } from './pwa.js' // PWA: instalar no celular e funcionar off-line
 
 /* ==========================================================================
    main.js — o "maestro" do jogo
@@ -74,7 +76,7 @@ setDetectorGuard(() => playing && !ui.isBlocked() && !bike.locked)
 setDriveGuard(() => playing && !bike.locked && state.lives > 0)
 // Quando o piloto termina a rota: aviso e, se foi o último recorte, a janela "Você zerou!"
 onAutopilotFinish(() => {
-  toast('🏁 Piloto automático concluído!', 3)
+  toast('Piloto automático concluído!', 3)
   maybeWin()
 })
 
@@ -164,7 +166,7 @@ function hitTotem(totem) {
   const isNew = collect(totem.item.id)
   const healed = gainLife(LIVES.cutoutHeal)
   showPin(totem, auto ? 0.3 : 1.2) // a janela presa no chão aparece depois que a janela grande fecha
-  if (isNew) toast(`✂ Recorte conquistado: ${totem.item.short}${healed ? ' · +1 ♥' : ''}`, auto ? 1.6 : 2.5)
+  if (isNew) toast(`Recorte conquistado: ${totem.item.short}${healed ? ' · +1 vida' : ''}`, auto ? 1.6 : 2.5)
   const left = noteHit(totem) // andamento da rota traçada pela busca por tags
   if (auto) return
   if (routeState.showing && left === 0) clearRoute() // pilotando na mão: chegou ao último recorte da rota
@@ -205,7 +207,7 @@ function hurt(damage, from, message, colors) {
     toast('Sem vidas!', 2, { hurt: true })
     gsap.delayedCall(0.6, showLivesOver)
   } else {
-    toast(`${message} −${damage} ♥ (restam ${left})`, 2.2, { hurt: true })
+    toast(`${message} −${damage} ${damage === 1 ? 'vida' : 'vidas'} (restam ${left})`, 2.2, { hurt: true })
   }
 }
 
@@ -215,11 +217,11 @@ function checkHazards() {
   if (!playing || bike.locked || bike.autopilot || ui.isBlocked() || clock < bike.invulnerableUntil || state.lives <= 0) return
   const p = bike.body.position
   const tree = checkTreeHit(p)
-  if (tree) return hurt(LIVES.treeDamage, tree, '🌲 Bateu numa árvore!', ['#3f8a5f', '#5b9e6a', '#4a3426'])
+  if (tree) return hurt(LIVES.treeDamage, tree, 'Bateu numa árvore!', ['#3f8a5f', '#5b9e6a', '#4a3426'])
   const jaguar = checkJaguarHit(p)
   if (jaguar) {
     stunJaguar(jaguar)
-    hurt(LIVES.jaguarDamage, jaguar.group.position, '🐆 A onça te pegou!', ['#e39b2e', '#1a1008', '#ffd166'])
+    hurt(LIVES.jaguarDamage, jaguar.group.position, 'A onça te pegou!', ['#e39b2e', '#1a1008', '#ffd166'])
   }
 }
 
@@ -237,7 +239,7 @@ function maybeTellBikeStory(dt) {
   if (Math.abs(bike.speed) > 1.5) movingFor += dt
   if (movingFor < 4) return
   bikeStoryTold = true
-  toast(`🚲 ${TEXTS.bike}`, 5)
+  toast(TEXTS.bike, 5)
 }
 
 /* ==========================================================================
@@ -265,7 +267,7 @@ gsap.ticker.add((time, deltaMs) => {
   const blocked = !playing || ui.isBlocked() || bike.locked || state.lives <= 0
   readInput(blocked)
   // Piloto automático: escreve em `input` como se fosse o teclado (e devolve o controle se a pessoa mexer)
-  if (stepAutopilot(blocked).stoppedByUser) toast('Você assumiu o controle. A rota continua traçada: use ▶ para retomar o piloto.', 3.5)
+  if (stepAutopilot(blocked).stoppedByUser) toast('Você assumiu o controle. A rota continua traçada: use "Piloto automático" na barra da rota para retomar.', 3.5)
   if (playing && bike.locked && routeState.showing) clearRoute() // rebobinar/viagem do inventário: a rota antiga não vale mais
   syncControls(input) // acende o botão da tela correspondente à tecla apertada
   updateBike(input, bike.dragging ? dt : simDt)
@@ -355,3 +357,6 @@ whenAssetsReady().then(() => {
 if (import.meta.env.DEV) {
   window.__game = { scene, camera, world, rig, bike, totems, trees, jaguars, state, sim, particles, input, settings: INPUT_SETTINGS, showProfile, clock: () => clock }
 }
+
+// PWA: registra o service worker (só na versão publicada; em `npm run dev` não, para não guardar arquivos velhos)
+registerServiceWorker()

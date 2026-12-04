@@ -4,6 +4,10 @@ import { blocksIframe, displayHost } from '../utils/hosts.js'
 import { toast } from './effects.js'
 import { ui } from './modal.js'
 import iconCurriculo from '../assets/ui/icons/curriculo.png'
+import iconEmail from '../assets/ui/icons/email.png'
+import iconSom from '../assets/ui/icons/som.png'
+import { ICONS } from './icons.js'
+import { restoreFocus, trapFocus } from './a11y.js'
 
 /* ==========================================================================
    VISUALIZADOR EM TELA CHEIA (links externos e "Saiba mais")
@@ -110,14 +114,14 @@ root.innerHTML = `
   <header class="viewer-bar">
     <div class="viewer-title"><strong></strong><small></small></div>
     <button class="viewer-btn" data-viewer="copy" data-viewer-skip>Copiar link</button>
-    <button class="viewer-btn viewer-close" data-viewer="close" aria-label="Fechar e voltar ao jogo">✕ Voltar ao jogo</button>
+    <button class="viewer-btn viewer-close" data-viewer="close" aria-label="Fechar e voltar ao jogo">${ICONS.close} Voltar ao jogo</button>
   </header>
   <div class="viewer-body"></div>`
 document.body.appendChild(root)
 const titleEl = root.querySelector('.viewer-title strong') // título (texto do link clicado)
 const hostEl = root.querySelector('.viewer-title small') // domínio do site aberto
 const body = root.querySelector('.viewer-body') // onde entra o iframe ou o cartão
-const closeBtn = root.querySelector('.viewer-close') // botão "✕ Voltar ao jogo"
+const closeBtn = root.querySelector('.viewer-close') // botão "Voltar ao jogo"
 
 // Endereço completo que está aberto agora (usado por "Copiar link")
 let currentUrl = ''
@@ -125,6 +129,8 @@ let currentUrl = ''
 let playingMedia = false
 // Elemento que tinha o foco antes de abrir (o foco volta para ele ao fechar: acessibilidade)
 let returnFocus = null
+// Solta o foco preso no visualizador (a11y.js); null enquanto fechado
+let releaseTrap = null
 
 /* ---------------- Conteúdo de cada tipo de link ---------------- */
 
@@ -132,7 +138,7 @@ let returnFocus = null
  * Cartão usado quando o conteúdo não pode ser exibido em iframe (e-mail,
  * telefone, sites que bloqueiam). Mostra ícone, título, explicação, o endereço
  * (sem o prefixo mailto:/tel:) e os botões Copiar / extra / Voltar ao jogo.
- * @param {string} icon emoji
+ * @param {string} icon HTML do ícone (imagem) ou '' para nenhum
  * @param {string} heading título
  * @param {string} text explicação
  * @param {string} [extra=''] HTML de um botão adicional (ex.: "Abrir app de e-mail")
@@ -140,7 +146,7 @@ let returnFocus = null
  */
 function card(icon, heading, text, extra = '') {
   return `<div class="viewer-card">
-    <span class="viewer-card-icon" aria-hidden="true">${icon}</span>
+    ${icon ? `<span class="viewer-card-icon" aria-hidden="true">${icon}</span>` : ''}
     <h2>${heading}</h2>
     <p>${text}</p>
     <p class="viewer-url">${escapeHTML(currentUrl.replace(/^mailto:|^tel:/, ''))}</p>
@@ -184,7 +190,7 @@ function mediaHTML(kind, url) {
   const file = escapeHTML(decodeURIComponent(url.pathname.split('/').pop()))
   const player = {
     video: `<video src="${src}" controls autoplay playsinline preload="auto"></video>`,
-    audio: `<div class="viewer-audio"><span class="viewer-card-icon" aria-hidden="true">♪</span><h2>${title}</h2><audio src="${src}" controls autoplay preload="auto"></audio></div>`,
+    audio: `<div class="viewer-audio"><span class="viewer-card-icon" aria-hidden="true"><img src="${iconSom}" alt="" width="44" height="44"></span><h2>${title}</h2><audio src="${src}" controls autoplay preload="auto"></audio></div>`,
     image: `<img src="${src}" alt="${title}">`,
   }[kind]
   return `<div class="viewer-media viewer-${kind}-box">${player}</div>
@@ -202,11 +208,11 @@ function render(url) {
   const host = url.hostname.replace(/^www\./, '')
   if (url.protocol === 'mailto:') {
     // o link mailto: abre o app de e-mail do aparelho sem sair da página
-    return card('✉', 'E-mail', 'Copie o endereço ou abra no seu aplicativo de e-mail.', `<a class="btn" href="${escapeHTML(url.href)}" data-viewer-skip>Abrir app de e-mail</a>`)
+    return card(`<img src="${iconEmail}" alt="" width="44" height="44">`, 'E-mail', 'Copie o endereço ou abra no seu aplicativo de e-mail.', `<a class="btn" href="${escapeHTML(url.href)}" data-viewer-skip>Abrir app de e-mail</a>`)
   }
-  if (url.protocol === 'tel:') return card('☎', 'Telefone', 'Copie o número para ligar ou salvar nos contatos.', `<a class="btn" href="${escapeHTML(url.href)}" data-viewer-skip>Ligar</a>`)
+  if (url.protocol === 'tel:') return card('', 'Telefone', 'Copie o número para ligar ou salvar nos contatos.', `<a class="btn" href="${escapeHTML(url.href)}" data-viewer-skip>Ligar</a>`)
   if (blocksIframe(host)) {
-    return card('🔒', displayHost(host), 'Este site não permite ser exibido dentro de outras páginas. Copie o link para visitá-lo depois, sem perder seu progresso no jogo.')
+    return card('', displayHost(host), 'Este site não permite ser exibido dentro de outras páginas. Copie o link para visitá-lo depois, sem perder seu progresso no jogo.')
   }
   const kind = mediaKind(url)
   if (kind) return mediaHTML(kind, url)
@@ -266,7 +272,10 @@ export function openViewer(href, { title = '' } = {}) {
     { once: true }, // o evento load só interessa uma vez por abertura
   )
 
-  returnFocus = document.activeElement
+  if (!ui.viewerOpen) {
+    returnFocus = document.activeElement
+    releaseTrap = trapFocus(root) // Tab / Shift+Tab ficam dentro do visualizador
+  }
   root.classList.remove('hidden')
   ui.viewerOpen = true
   closeBtn.focus({ preventScroll: true })
@@ -294,7 +303,9 @@ export function closeViewer(fromHistory = false) {
     playingMedia = false
     document.dispatchEvent(new CustomEvent('portfolio:media', { detail: { playing: false } })) // a música de fundo volta
   }
-  returnFocus?.focus?.({ preventScroll: true })
+  releaseTrap?.()
+  releaseTrap = null
+  restoreFocus(returnFocus)
   if (!fromHistory && history.state?.viewer) history.back()
 }
 

@@ -4,6 +4,7 @@ import { camera, viewport } from '../core/stage.js'
 import { markLink } from '../core/state.js'
 import { GROUPS, ROAD_WIDTH } from '../data/level.js'
 import { clamp, escapeHTML } from '../utils/helpers.js'
+import { ICONS } from './icons.js'
 
 /* ==========================================================================
    JANELAS PRESAS NO CHÃO (pins)
@@ -48,7 +49,7 @@ const FADE_DIST = 40
  */
 export const actionsHTML = (item) =>
   item.kind === 'intro'
-    ? item.links.map((l) => `<a class="btn" href="${encodeURI(l.url)}" data-link-id="${item.id}">${escapeHTML(l.label)} ↗</a>`).join('')
+    ? item.links.map((l) => `<a class="btn" href="${encodeURI(l.url)}" data-link-id="${item.id}">${escapeHTML(l.label)} ${ICONS.external}</a>`).join('')
     : `<a class="btn" href="#/saiba-mais/${encodeURIComponent(item.id)}" data-detail="${escapeHTML(item.id)}">Saiba Mais</a>`
 
 // Camada fixa que cobre a tela e contém todos os pins (criada uma vez, no carregamento)

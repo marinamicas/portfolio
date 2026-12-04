@@ -5,6 +5,8 @@ import { buildTagIndex, filterGroups, matchItems, normalize } from '../utils/tag
 import { clearRoute, onRouteChange, routeState, showRoute, startAutopilot, stopAutopilot } from '../world/autopilot.js'
 import { toast } from './effects.js'
 import { ui } from './modal.js'
+import { ICONS, tagIconHTML } from './icons.js'
+import { blurIfPointer } from './a11y.js'
 
 /* ==========================================================================
    BUSCA POR TAGS + BARRA DA ROTA
@@ -28,6 +30,7 @@ import { ui } from './modal.js'
 
    Onde mexer:
    - Textos da janela → shellHTML().
+   - Aviso de por que não dá para traçar rota / ligar o piloto → blockReason().
    - Agrupamento das etiquetas → src/data/tags.js.
    ========================================================================== */
 
@@ -56,26 +59,56 @@ const nameOf = (key) => index.byKey.get(key)?.name ?? key
 function shellHTML() {
   return `<div class="search-ui">
     <p class="tag">Busca</p>
-    <h2>Buscar por tags</h2>
+    <h2 class="search-title">${tagIconHTML('', 28)} Buscar por tags</h2>
     <p class="search-help">Escolha etiquetas para ver quais recortes combinam. O jogo traça o caminho até eles no mapa e, se você quiser, a bike vai sozinha, explodindo todos pelo caminho.</p>
     <label class="search-filter">
       <span class="sr-only">Filtrar etiquetas</span>
-      <input type="search" placeholder="Filtrar etiquetas (ex.: saúde, figma, 2025)" autocomplete="off" spellcheck="false" value="${escapeHTML(query)}">
+      <input type="search" placeholder="Filtrar etiquetas (ex.: saúde, figma, 2025)" autocomplete="off" spellcheck="false" value="${escapeHTML(query)}" aria-controls="search-groups">
     </label>
     <div class="search-mode" role="group" aria-label="Como combinar as etiquetas escolhidas">
-      <button type="button" data-mode="or">Qualquer uma</button>
-      <button type="button" data-mode="and">Todas juntas</button>
+      <button type="button" data-mode="or" aria-describedby="search-mode-hint">Qualquer uma</button>
+      <button type="button" data-mode="and" aria-describedby="search-mode-hint">Todas juntas</button>
     </div>
-    <div class="search-selected" aria-live="polite"></div>
-    <div class="search-groups"></div>
+    <p class="search-mode-hint" id="search-mode-hint"></p>
+    <div class="search-selected" aria-live="polite" aria-label="Etiquetas escolhidas"></div>
+    <div class="search-groups" id="search-groups" role="region" aria-label="Lista de etiquetas" tabindex="-1"></div>
     <p class="search-summary" aria-live="polite"></p>
-    <ul class="search-results"></ul>
+    <details class="search-results-box">
+      <summary>Ver recortes encontrados</summary>
+      <ul class="search-results" aria-label="Recortes encontrados"></ul>
+    </details>
     <div class="actions search-actions">
-      <button type="button" class="btn" data-search-go>▶ Piloto automático</button>
-      <button type="button" class="btn" data-search-route>Traçar rota</button>
+      <p class="search-notice hidden" id="search-notice" role="status"></p>
+      <button type="button" class="btn" data-search-go aria-describedby="search-notice">${ICONS.play} Piloto automático</button>
+      <button type="button" class="btn" data-search-route aria-describedby="search-notice">Traçar rota</button>
       <button type="button" class="btn ghost" data-search-clear>Limpar escolha</button>
     </div>
   </div>`
+}
+
+/** Explicação curta do modo escolhido (aparece logo abaixo dos dois botões de modo). */
+const MODE_HINT = {
+  or: '"Qualquer uma": mostra os recortes que têm PELO MENOS UMA das etiquetas escolhidas (a lista cresce a cada etiqueta).',
+  and: '"Todas juntas": mostra só os recortes que têm TODAS as etiquetas escolhidas ao mesmo tempo (a lista diminui a cada etiqueta).',
+}
+
+/**
+ * Por que não dá para traçar a rota nem ligar o piloto automático agora? ('' = dá).
+ * @param {number} found quantos recortes combinam com a escolha
+ * @param {number} pending quantos deles ainda estão de pé no mapa
+ * @returns {string}
+ */
+function blockReason(found, pending) {
+  if (!selected.size) return 'Escolha pelo menos uma etiqueta para traçar a rota ou ligar o piloto automático.'
+  if (!found) {
+    return mode === 'and' && selected.size > 1
+      ? 'Nenhum recorte combina com todas essas etiquetas ao mesmo tempo. Tente remover alguma etiqueta ou mudar para "Qualquer uma".'
+      : 'Nenhum recorte combina com essa escolha. Tente outra etiqueta.'
+  }
+  if (!pending) {
+    return `${found === 1 ? 'O recorte encontrado já foi conquistado' : `Todos os ${found} recortes encontrados já foram conquistados`}: não sobrou nenhum de pé no mapa para a rota. Abra o "Saiba Mais" na lista de recortes ou escolha outras etiquetas.`
+  }
+  return ''
 }
 
 /** Preenche as listas de etiquetas por grupo (refeito só quando o texto do filtro muda). */
@@ -101,9 +134,10 @@ function refresh() {
   // botões das etiquetas e do modo
   els.groups.querySelectorAll('.chip[data-key]').forEach((b) => b.setAttribute('aria-pressed', String(selected.has(b.dataset.key))))
   els.root.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)))
+  els.modeHint.textContent = MODE_HINT[mode]
   // etiquetas escolhidas (com × para tirar)
   els.selected.innerHTML = selected.size
-    ? [...selected].map((k) => `<button type="button" class="chip on" data-unselect="${escapeHTML(k)}" aria-label="Tirar ${escapeHTML(nameOf(k))}">${escapeHTML(nameOf(k))} ×</button>`).join('')
+    ? [...selected].map((k) => `<button type="button" class="chip on" data-unselect="${escapeHTML(k)}" aria-label="Tirar ${escapeHTML(nameOf(k))}">${escapeHTML(nameOf(k))} ${ICONS.close}</button>`).join('')
     : '<span class="search-empty">Nenhuma etiqueta escolhida.</span>'
   // recortes encontrados
   const ids = matched()
@@ -114,7 +148,7 @@ function refresh() {
     ? ''
     : found.length
       ? `${found.length} ${found.length === 1 ? 'recorte encontrado' : 'recortes encontrados'} · ${pending.length} ainda no mapa · ${found.length - pending.length} já ${found.length - pending.length === 1 ? 'conquistado' : 'conquistados'}`
-      : 'Nenhum recorte combina com essa escolha. Tente "Qualquer uma" ou tire uma etiqueta.'
+      : 'Nenhum recorte encontrado.'
   els.results.innerHTML = found
     .map((it) => {
       const got = state.collected.includes(it.id)
@@ -124,9 +158,18 @@ function refresh() {
       </li>`
     })
     .join('')
-  // sem recorte de pé não há rota para traçar
+  els.resultsBox.querySelector('summary').textContent = found.length ? `Ver recortes encontrados (${found.length})` : 'Ver recortes encontrados'
+  els.resultsBox.classList.toggle('hidden', !found.length)
+  // sem recorte de pé não há rota para traçar: os botões ficam desligados e o aviso explica o motivo
+  const reason = blockReason(found.length, pending.length)
   els.root.querySelectorAll('[data-search-go],[data-search-route]').forEach((b) => (b.disabled = pending.length === 0))
   els.root.querySelector('[data-search-clear]').disabled = selected.size === 0
+  els.notice.textContent = reason
+  els.notice.classList.toggle('hidden', !reason)
+  // "Todas juntas" sem resultado: atalho para trocar de modo na hora
+  if (!found.length && selected.size > 1 && mode === 'and') {
+    els.notice.insertAdjacentHTML('beforeend', ' <button type="button" class="search-notice-btn" data-mode="or">Mudar para "Qualquer uma"</button>')
+  }
 }
 
 /**
@@ -149,7 +192,12 @@ export function openSearch({ select = null } = {}) {
     groups: root.querySelector('.search-groups'),
     summary: root.querySelector('.search-summary'),
     results: root.querySelector('.search-results'),
+    resultsBox: root.querySelector('.search-results-box'),
+    notice: root.querySelector('.search-notice'),
+    modeHint: root.querySelector('.search-mode-hint'),
   }
+  // Computador: a lista de recortes encontrados já começa aberta. Celular: começa recolhida (interface mais limpa)
+  els.resultsBox.open = !matchMedia('(max-width: 600px)').matches
   renderGroups()
   refresh()
 }
@@ -184,7 +232,11 @@ ui.content.addEventListener('click', (e) => {
   const m = e.target.closest('[data-mode]')
   if (m) {
     mode = m.dataset.mode
-    return refresh()
+    const fromNotice = !!m.closest('.search-notice')
+    refresh()
+    // o atalho do aviso some ao trocar de modo: o foco vai para o botão do modo escolhido
+    if (fromNotice) els.root.querySelector(`.search-mode [data-mode="${mode}"]`)?.focus()
+    return
   }
   if (e.target.closest('[data-search-clear]')) {
     selected.clear()
@@ -208,7 +260,10 @@ new MutationObserver(() => {
 document.addEventListener('portfolio:search-tag', (e) => openSearch({ select: [e.detail.tag] }))
 
 /* ---------------- Botão do HUD e barra da rota ---------------- */
-$('#btn-search')?.addEventListener('click', () => openSearch())
+$('#btn-search')?.addEventListener('click', (e) => {
+  blurIfPointer(e)
+  openSearch()
+})
 
 const bar = $('#route-bar')
 const barText = bar?.querySelector('.route-text')
@@ -221,7 +276,7 @@ function renderBar() {
   bar.classList.toggle('hidden', !routeState.showing)
   if (!routeState.showing) return
   const done = routeState.total - routeState.remaining
-  const status = routeState.active ? (routeState.paused ? '⏸ Piloto pausado' : '🚲 Piloto automático') : '📍 Rota traçada'
+  const status = routeState.active ? (routeState.paused ? 'Piloto pausado' : 'Piloto automático') : 'Rota traçada'
   barText.textContent = `${status} · ${done}/${routeState.total} recortes`
   btnGo.classList.toggle('hidden', routeState.active)
   btnStop.classList.toggle('hidden', !routeState.active)

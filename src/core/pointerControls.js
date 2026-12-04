@@ -168,7 +168,7 @@ function hintUseButtons() {
   const now = performance.now()
   if (now - lastHintAt < 8000) return
   lastHintAt = now
-  toast('Com os botões na tela ligados, pedale por eles (ou pelo teclado). Para arrastar a bike, oculte-os no botão 🎮.', 4)
+  toast('Com os botões na tela ligados, pedale por eles (ou pelo teclado). Para arrastar a bike, oculte-os no botão "Botões" do topo.', 4)
 }
 
 /* ---------------- Eventos (só anotam; o trabalho é feito por frame) ---------------- */

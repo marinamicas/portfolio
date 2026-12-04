@@ -4,6 +4,7 @@ import { toast } from './effects.js'
 // Importando as imagens para que o Vite as processe corretamente no build
 import iconSomLigado from '../assets/ui/icons/som_ligado.png'
 import iconSomDesligado from '../assets/ui/icons/som_desligado.png'
+import { blurIfPointer } from './a11y.js'
 
 /* ==========================================================================
    MÚSICA DE FUNDO + CRÉDITOS
@@ -99,14 +100,14 @@ function savePref() {
 
 /** Liga a música e o botão. Chamada uma vez por main.js. */
 export function initAudio() {
-  if (credit) credit.textContent = `♪ ${AUDIO.credit}`
-  button?.addEventListener('click', () => {
-    button.blur() // o teclado volta a pilotar a bike
+  if (credit) credit.textContent = AUDIO.credit
+  button?.addEventListener('click', (e) => {
+    blurIfPointer(e) // mouse/toque: o teclado volta a pilotar a bike (pelo teclado, o foco fica no botão)
     if (audio.paused) {
       wanted = true
       audio.play().then(() => {
         render()
-        toast(`🎵 Música de ${AUDIO.credit}`, 3)
+        toast(`Música de ${AUDIO.credit}`, 3)
       }, render)
     } else {
       wanted = false

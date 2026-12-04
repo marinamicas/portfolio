@@ -4,6 +4,8 @@ import { coverUrl } from '../utils/covers.js'
 import { escapeHTML, richToHTML } from '../utils/richText.js'
 import { toast } from './effects.js'
 import { ui } from './modal.js'
+import { ICONS } from './icons.js'
+import { restoreFocus, trapFocus, usedKeyboard } from './a11y.js'
 
 /* ==========================================================================
    PÁGINA "SAIBA MAIS" (montada dinamicamente a partir dos dados)
@@ -61,6 +63,8 @@ document.body.appendChild(root)
 let baseTitle = document.title
 /** Quem tinha o foco antes de abrir (o foco volta para lá ao fechar). */
 let returnFocus = null
+/** Solta o foco preso na página (a11y.js); null enquanto fechada. */
+let releaseTrap = null
 /** Id aberto agora (ou null). */
 let currentId = null
 /** true se abrimos a página empurrando uma entrada no histórico (fechar = voltar uma entrada). */
@@ -82,7 +86,7 @@ function pageHTML(it) {
   const paragraphs = (it.paragraphs.length ? it.paragraphs : [it.body]).map((p) => `<p>${richToHTML(p)}</p>`).join('')
   const meta = [it.date, it.institution].filter(Boolean).map(escapeHTML).join(' · ')
   const links = it.links
-    .map((l) => `<a class="btn" href="${escapeHTML(l.url)}" data-link-id="${escapeHTML(it.id)}">${escapeHTML(l.label)} ↗</a>`)
+    .map((l) => `<a class="btn" href="${escapeHTML(l.url)}" data-link-id="${escapeHTML(it.id)}">${escapeHTML(l.label)} ${ICONS.external}</a>`)
     .join('')
   const related = it.related
     .map((id) => PAGES.get(id))
@@ -94,10 +98,10 @@ function pageHTML(it) {
   const street = itemsOfStreet(it.group)
   const at = street.findIndex((s) => s.id === it.id)
   const nav = (other, label, hint) =>
-    other ? `<a class="btn ghost" href="${detailHash(other.id)}" data-detail="${escapeHTML(other.id)}" title="${hint}">${label} ${escapeHTML(other.short)}</a>` : ''
+    other ? `<a class="btn ghost" href="${detailHash(other.id)}" data-detail="${escapeHTML(other.id)}" title="${hint}" aria-label="${hint}: ${escapeHTML(other.short)}">${label} ${escapeHTML(other.short)}</a>` : ''
   return `
     <header class="detail-bar">
-      <button type="button" class="detail-back" data-detail-close>← Voltar ao jogo</button>
+      <button type="button" class="detail-back" data-detail-close>${ICONS.arrowLeft} Voltar ao jogo</button>
       <span class="detail-crumb">${escapeHTML(GROUPS[it.group].label)}</span>
       <button type="button" class="detail-copy" data-detail-copy>Copiar link</button>
     </header>
@@ -111,7 +115,7 @@ function pageHTML(it) {
         <div class="detail-body">${paragraphs}</div>
         ${links ? `<div class="actions">${links}</div>` : ''}
         ${related ? `<h2>Veja também</h2><div class="actions">${related}</div>` : ''}
-        <nav class="detail-nav actions" aria-label="Outros recortes desta rua">${nav(street[at - 1], '←', 'Mais recente')}${nav(street[at + 1], '→', 'Mais antigo')}</nav>
+        <nav class="detail-nav actions" aria-label="Outros recortes desta rua">${nav(street[at - 1], ICONS.arrowLeft, 'Mais recente')}${nav(street[at + 1], ICONS.arrowRight, 'Mais antigo')}</nav>
       </div>
     </article>`
 }
@@ -133,6 +137,7 @@ export function openDetail(id, { fromHash = false } = {}) {
   if (!ui.detailOpen) {
     returnFocus = document.activeElement
     baseTitle = document.title
+    releaseTrap = trapFocus(root) // Tab / Shift+Tab ficam dentro da página
   }
   root.innerHTML = pageHTML(it)
   root.scrollTop = 0
@@ -168,7 +173,11 @@ export function closeDetail(fromHistory = false) {
     else history.replaceState(null, '', location.pathname + location.search) // abriu direto pelo link: só limpa o endereço
   }
   pushed = false
-  returnFocus?.focus?.({ preventScroll: true })
+  releaseTrap?.()
+  releaseTrap = null
+  // Teclado: o foco volta para quem abriu a página. Mouse/toque: só solta o foco (o teclado volta para a bike)
+  if (usedKeyboard()) restoreFocus(returnFocus)
+  else document.activeElement?.blur?.()
 }
 
 /* ---------------- Eventos ---------------- */

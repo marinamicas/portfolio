@@ -1,5 +1,6 @@
 import { releaseVirtualKeys, setVirtualKey } from '../core/input.js'
 import { toast } from './effects.js'
+import { blurIfPointer } from './a11y.js'
 
 /* ==========================================================================
    BOTÕES DE DIREÇÃO NA TELA (◀ ▶ ▲ ▼ ⚡)
@@ -82,7 +83,7 @@ export function setControlsVisible(show, { save = true, announce = false } = {})
     }
   }
   if (announce) {
-    toast(show ? '🎮 Botões na tela ligados. Arrastar a bike fica desligado.' : '✋ Botões ocultos: toque/clique na bike e arraste para pedalar.')
+    toast(show ? 'Botões na tela ligados. Arrastar a bike fica desligado.' : 'Botões ocultos: toque/clique na bike e arraste para pedalar.')
   }
   listeners.forEach((fn) => fn(show))
 }
@@ -120,8 +121,8 @@ for (const btn of buttons) {
 root?.addEventListener('pointerdown', (e) => e.stopPropagation())
 
 // Botão 🎮 "Botões": alterna o modo e explica a mudança
-toggle?.addEventListener('click', () => {
-  toggle.blur() // o teclado volta a pilotar a bike
+toggle?.addEventListener('click', (e) => {
+  blurIfPointer(e) // mouse/toque: o teclado volta a pilotar a bike (pelo teclado, o foco fica no botão)
   setControlsVisible(!visible, { announce: true })
 })
 

@@ -4,6 +4,7 @@ import { escapeHTML } from '../utils/helpers.js'
 import { buildSummary, plural, summaryFileName, summaryToText } from '../utils/resumo.js'
 import { toast } from './effects.js'
 import { ui } from './modal.js'
+import { ICONS } from './icons.js'
 
 /* ==========================================================================
    JANELA "RESUMO DO INVENTÁRIO" (botão "Emitir resumo")
@@ -61,9 +62,9 @@ function summaryHTML(s) {
       const list = sec.items
         .map((it) => {
           const meta = [it.date, it.institution].filter(Boolean).map(escapeHTML).join(' · ')
-          const more = it.hasPage ? `<a class="summary-more" href="#/saiba-mais/${encodeURIComponent(it.id)}" data-detail="${escapeHTML(it.id)}" data-url="${escapeHTML(it.url)}">Saiba Mais</a>${it.visited ? ' <span class="summary-seen">✓ visitado</span>' : ''}` : ''
+          const more = it.hasPage ? `<a class="summary-more" href="#/saiba-mais/${encodeURIComponent(it.id)}" data-detail="${escapeHTML(it.id)}" data-url="${escapeHTML(it.url)}">Saiba Mais</a>${it.visited ? ' <span class="summary-seen">(visitado)</span>' : ''}` : ''
           return `<li>
-            <strong>✂ ${escapeHTML(it.short)}</strong>${meta ? `<small>${meta}</small>` : ''}
+            <strong>${escapeHTML(it.short)}</strong>${meta ? `<small>${meta}</small>` : ''}
             ${it.summary ? `<p>${escapeHTML(it.summary)}</p>` : ''}
             ${more}
           </li>`
@@ -91,7 +92,7 @@ function summaryHTML(s) {
       <button class="btn" data-summary="copy">Copiar resumo</button>
       <button class="btn" data-summary="download">Baixar (.txt)</button>
       <button class="btn" data-summary="print">Imprimir / salvar PDF</button>
-      <button class="btn ghost" data-action="inventory">← Inventário</button>
+      <button class="btn ghost" data-action="inventory">${ICONS.arrowLeft} Inventário</button>
     </div>
     ${tags}
     ${sections}`

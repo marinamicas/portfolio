@@ -8,6 +8,9 @@ import { actionsHTML } from './pins.js'
 import { escapeHTML } from '../utils/helpers.js'
 import { displayTags } from '../utils/tagIndex.js'
 import { showSummary } from './resumo.js'
+import iconVida from '../assets/ui/icons/vida.png'
+import { ICONS } from './icons.js'
+import { blurIfPointer } from './a11y.js'
 
 /* ==========================================================================
    TELAS E HUD
@@ -55,7 +58,8 @@ let lastLives = state.lives
  */
 function renderLives() {
   if (!hud.lives) return
-  hud.lives.innerHTML = Array.from({ length: LIVES.start }, (_, i) => `<span class="heart ${i < state.lives ? 'full' : 'empty'}">${i < state.lives ? '♥' : '♡'}</span>`).join('')
+  // Cada coração é a imagem vida.png; o vazio (vida perdida) fica cinza e apagado pelo CSS (.heart.empty)
+  hud.lives.innerHTML = Array.from({ length: LIVES.start }, (_, i) => `<span class="heart ${i < state.lives ? 'full' : 'empty'}"><img src="${iconVida}" alt="" width="22" height="22"></span>`).join('')
   hud.lives.setAttribute('aria-label', `Vidas: ${state.lives} de ${LIVES.start}`)
   if (state.lives !== lastLives) {
     const changed = hud.lives.children[Math.min(state.lives, lastLives)]
@@ -125,7 +129,7 @@ export function maybeWin() {
 /** Janela "Você zerou!": texto de TEXTS.win, contatos e botão "Jogar de novo". */
 export function showWin() {
   ui.open(
-    `<p class="tag">100% da trajetória</p><h2>Você zerou! 🏁</h2><p>${TEXTS.win}</p>${contactsHTML()}
+    `<p class="tag">100% da trajetória</p><h2>Você zerou!</h2><p>${TEXTS.win}</p>${contactsHTML()}
      <div class="actions spaced">
        <button class="btn" data-action="summary">Emitir resumo</button>
        <button class="btn ghost" data-action="retry">Jogar de novo</button>
@@ -222,16 +226,16 @@ export function showInventory() {
   let lastGroup = null
   const rows = ITEMS.map((it) => {
     const got = state.collected.includes(it.id)
-    const link = it.kind === 'intro' ? '' : state.links.includes(it.id) ? ' · 🔗 "Saiba Mais" visitado' : ' · "Saiba Mais" ainda não visitado'
+    const link = it.kind === 'intro' ? '' : state.links.includes(it.id) ? ' · "Saiba Mais" visitado' : ' · "Saiba Mais" ainda não visitado'
     // título de seção quando muda a rua (são muitos recortes)
     const heading = it.group === lastGroup ? '' : `<li class="group-title" role="presentation">${GROUPS[it.group].label}</li>`
     lastGroup = it.group
     return `${heading}<li class="${got ? 'got' : 'locked'}">
-      <button class="btn" ${got ? `data-travel="${it.id}"` : 'disabled'}>${got ? `✂ ${escapeHTML(it.short)}` : '??? recorte não encontrado'}</button>
+      <button class="btn" ${got ? `data-travel="${it.id}"` : 'disabled'}>${got ? escapeHTML(it.short) : '??? recorte não encontrado'}</button>
       <small>${it.date || GROUPS[it.group].label}${got ? link : ''}</small>
     </li>`
   }).join('')
-  const back = hasReturnPoint() ? '<button class="btn ghost" data-action="return">↩ Voltar ao ponto anterior</button>' : ''
+  const back = hasReturnPoint() ? `<button class="btn ghost" data-action="return">${ICONS.undo} Voltar ao ponto anterior</button>` : ''
   ui.open(
     `<p class="tag">${state.collected.length}/${ITEMS.length} recortes conquistados</p>
      <h2>Inventário</h2>
@@ -353,7 +357,26 @@ const toggleRewindMenu = (open = !rewindBox.classList.contains('open')) => {
   rewindBox.classList.toggle('open', open)
   $('#btn-rewind').setAttribute('aria-expanded', String(open))
 }
-$('#btn-rewind').addEventListener('click', () => toggleRewindMenu())
+$('#btn-rewind').addEventListener('click', (e) => {
+  toggleRewindMenu()
+  // Aberto pelo teclado (Enter/Espaço): o foco entra no primeiro item do menu
+  if (e.detail === 0 && rewindBox.classList.contains('open')) rewindBox.querySelector('.rewind-menu button')?.focus()
+})
+// Teclado dentro do menu: setas sobem/descem entre os itens; Esc fecha e devolve o foco ao botão Rebobinar
+rewindBox.addEventListener('keydown', (e) => {
+  if (!rewindBox.classList.contains('open')) return
+  const items = [...rewindBox.querySelectorAll('.rewind-menu button')]
+  const i = items.indexOf(document.activeElement)
+  if (e.key === 'Escape') {
+    e.stopPropagation()
+    toggleRewindMenu(false)
+    $('#btn-rewind').focus()
+  } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && i >= 0) {
+    e.preventDefault()
+    e.stopPropagation() // as setas não pilotam a bike enquanto o menu está em foco
+    items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus()
+  }
+})
 $('#btn-rewind-fork').addEventListener('click', () => {
   toggleRewindMenu(false)
   rewind('fork')
@@ -374,5 +397,6 @@ $('#btn-reset').addEventListener('click', () => {
 })
 
 // Botões do HUD não devem "roubar" o teclado da bike: depois do clique, tiram o foco de si mesmos
-document.querySelectorAll('.hud-actions button').forEach((b) => b.addEventListener('click', () => b.blur()))
+// (pelo teclado — Enter/Espaço — o foco fica no botão, para a navegação por Tab continuar de onde estava)
+document.querySelectorAll('.hud-actions button').forEach((b) => b.addEventListener('click', blurIfPointer))
 renderLives() // corações já aparecem antes do primeiro updateHUD

@@ -33,6 +33,11 @@
   --lilac: #c9b6ff; /* lilás: hover dos botões, destaques, neon */
   --white: #f5f2ea; /* "branco de papel" das janelas e botões */
   --danger: #ff4d6d; /* corações e perda de vida */
+  --purple-dark: #4c1d95; /* roxo escuro: etiqueta escolhida com o mouse/dedo em cima (contraste 9,8:1 com o branco) */
+  --lilac-soft: #efe8ff; /* lilás bem claro: fundo das etiquetas e listas */
+  --disabled-bg: #ddd3f3; /* botão desligado: fundo lilás acinzentado… */
+  --disabled-ink: #3d2a63; /* …com texto roxo escuro (8,6:1, legível mesmo desligado) */
+  --focus: #fff; /* anel de foco do teclado sobre fundos escuros (troca para roxo escuro nas janelas claras) */
   --hud-h: 0px; /* altura do cabeçalho, definida por src/core/stage.js */
   --pad-size: 64px; /* tamanho de cada botão de direção */
 }
@@ -48,6 +53,26 @@ html { overscroll-behavior: none; }
 body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
 /* Classe genérica para esconder qualquer elemento (o !important vence qualquer outra regra) */
 .hidden { display: none !important; }
+
+/* ---------- Acessibilidade: foco do teclado ----------
+   Quem navega com Tab vê um anel bem marcado em volta do elemento (:focus-visible = só pelo teclado,
+   o clique do mouse não mostra). Sobre fundo escuro o anel é branco; nas janelas claras, roxo escuro.
+   Botões de "papel recortado" (clip-path) cortariam o anel por fora: neles ele é desenhado por dentro. */
+.modal-card, .detail-page, .viewer-card, .viewer-body, .pin-card { --focus: #2a0f63; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.btn:focus-visible, .hud-actions button:focus-visible, .viewer-btn:focus-visible, .detail-back:focus-visible,
+.detail-copy:focus-visible, .contact-list a:focus-visible, .cv-cta:focus-visible { outline: 3px solid var(--ink); outline-offset: -6px; }
+/* Botões que ficam escuros/roxos no foco: anel branco por dentro */
+.btn.ghost:focus-visible, .modal-card .actions .btn:not(.ghost):focus-visible, .detail .actions .btn:not(.ghost):focus-visible,
+.pin-card .btn:focus-visible, .rewind-menu button:focus-visible, .cv-cta:focus-visible, .viewer-card .actions .btn:not(.ghost):focus-visible,
+.contact-list a:focus-visible, .inventory .got button:focus-visible { outline-color: #fff; }
+.route-bar .btn:focus-visible { outline-color: var(--ink); }
+/* Canvas do jogo: sem anel (o foco nele é só para o teclado pilotar) */
+.webgl:focus-visible { outline: none; }
+
+/* Ícones vetoriais (no lugar dos antigos emojis; src/ui/icons.js): seguem a cor e o tamanho do texto */
+.ui-icon { display: inline-block; width: 1.05em; height: 1.05em; vertical-align: -0.16em; flex: none; }
+.btn-icon { display: inline-block; }
 /* Canvas do jogo: começa ABAIXO do cabeçalho (top = --hud-h) e ocupa o resto da tela.
    touch-action: none → o navegador não rouba os gestos do canvas (arrastar a bike e pinça são do jogo) */
 .webgl { position: fixed; left: 0; right: 0; top: var(--hud-h); bottom: 0; width: 100%; height: calc(100% - var(--hud-h));
@@ -66,7 +91,7 @@ button, a, .btn { touch-action: manipulation; }
 /* Miniatura da foto: moldura de papel branca, sombra roxa deslocada e leve rotação */
 .hud-avatar { flex: none; width: 50px; height: 50px; padding: 3px; border: 0; cursor: pointer;
   background: var(--white); box-shadow: 3px 4px 0 var(--purple); transform: rotate(-4deg); transition: transform .2s; }
-.hud-avatar:hover, .hud-avatar:focus-visible { transform: rotate(2deg) scale(1.1); outline: none; }
+.hud-avatar:hover, .hud-avatar:focus-visible { transform: rotate(2deg) scale(1.1); }
 /* object-fit: cover preenche o quadrado cortando as sobras; object-position (definido por JS) centraliza nos olhos */
 .hud-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--lilac); }
 
@@ -88,8 +113,10 @@ button, a, .btn { touch-action: manipulation; }
 #progress-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--purple), var(--lilac)); }
 /* Corações: .full = vida disponível; .empty = vida perdida */
 .hud-lives { display: flex; gap: 3px; font-size: 20px; line-height: 1; }
-.hud-lives .heart { display: inline-block; color: var(--danger); text-shadow: 0 0 6px rgba(255, 77, 109, .6); }
-.hud-lives .heart.empty { color: rgba(255, 255, 255, .22); text-shadow: none; }
+/* Cada coração é a imagem vida.png (src/ui/screens.js); a vida perdida fica cinza e apagada */
+.hud-lives .heart { display: inline-block; line-height: 0; }
+.hud-lives .heart img { display: block; width: 22px; height: 22px; }
+.hud-lives .heart.empty img { filter: grayscale(1) brightness(1.4); opacity: .45; }
 .hud-status .visitors { grid-column: 1 / -1; margin: 0; }
 
 /* Contatos dentro das janelas (clonados do cabeçalho por src/ui/screens.js): ícone + nome em um "recorte" preto */
@@ -137,19 +164,24 @@ button, a, .btn { touch-action: manipulation; }
   align-items: flex-start; gap: 8px; pointer-events: none; }
 .hud-actions > * { pointer-events: auto; }
 /* Estilo base de TODOS os botões do site (.btn também é usado em links): papel branco com recorte inclinado */
-.hud-actions > button, .rewind > button, .btn {
+.hud-actions > button, .hud-more > button, .rewind > button, .btn {
   border: 0; padding: 10px 14px; cursor: pointer; font: inherit; font-weight: 800; text-decoration: none; display: inline-block;
   background: var(--white); color: var(--black); clip-path: polygon(3% 0, 100% 6%, 97% 100%, 0 92%);
 }
-.hud-actions > button:hover, .rewind > button:hover, .btn:hover,
-.hud-actions > button:focus-visible, .rewind > button:focus-visible, .btn:focus-visible { background: var(--lilac); }
+.hud-actions > button:hover, .hud-more > button:hover, .rewind > button:hover, .btn:hover,
+.hud-actions > button:focus-visible, .hud-more > button:focus-visible, .rewind > button:focus-visible, .btn:focus-visible { background: var(--lilac); }
 /* Botão "Botões" desligado (controles ocultos): aparência apagada */
 #btn-controls[aria-pressed="false"] { background: rgba(245, 242, 234, .55); }
 /* Variante "fantasma": fundo preto (botão secundário) */
 .btn.ghost { background: var(--black); color: var(--white); }
-.btn.ghost:hover { background: var(--purple); }
-/* Botão desabilitado */
-.btn:disabled { opacity: .5; cursor: wait; }
+.btn.ghost:hover, .btn.ghost:focus-visible { background: var(--purple); }
+/* Botão com ícone vetorial + texto: alinhados na mesma linha */
+.btn .ui-icon, .detail-back .ui-icon, .viewer-btn .ui-icon { margin-right: 2px; }
+/* Botão desabilitado: sem transparência (o texto sumia); fundo lilás acinzentado e texto roxo escuro, contraste 8,6:1.
+   Os seletores longos vencem as cores dos botões principais das janelas. */
+.btn:disabled, .modal-card .actions .btn:disabled:not(.ghost), .detail .actions .btn:disabled:not(.ghost), .route-bar .btn:disabled:not(.ghost),
+.modal-card .actions .btn:disabled:not(.ghost):hover, .btn:disabled:hover {
+  opacity: 1; background: var(--disabled-bg); color: var(--disabled-ink); cursor: not-allowed; }
 /* Contador "X/Y" dentro do botão Inventário */
 #inventory-count { display: inline-block; margin-left: 4px; padding: 2px 6px; background: var(--purple); color: var(--white); font-size: 12px; }
 
@@ -161,6 +193,16 @@ button, a, .btn { touch-action: manipulation; }
   clip-path: polygon(3% 0, 100% 6%, 97% 100%, 0 92%); }
 .rewind-menu button:hover, .rewind-menu button:focus-visible { background: var(--black); }
 .rewind-menu .danger { background: #3a1222; color: #ffd1dc; }
+
+/* ---------- Menu recolhível do topo (src/ui/hudMenu.js) ----------
+   .hud-more agrupa os botões secundários. No computador "display: contents" faz o agrupamento
+   sumir do layout (os botões ficam exatamente como antes) e o botão Menu fica escondido.
+   No celular (bloco @media no fim) só Menu, Inventário e Buscar tags aparecem; o resto abre no Menu. */
+.hud-more { display: contents; }
+.hud-menu-toggle { display: none !important; }
+.hud-menu-toggle .icon-close { display: none; }
+.hud-menu-toggle[aria-expanded="true"] .icon-open { display: none; }
+.hud-menu-toggle[aria-expanded="true"] .icon-close { display: inline-block; }
 
 /* Botão de som: ícone + "Som" + créditos do autor da música (duas linhas) */
 .hud-actions .sound { display: inline-flex; align-items: center; gap: 8px; text-align: left; }
@@ -209,7 +251,10 @@ body.controls-off .touch-controls { display: none; }
 .modal-card p { line-height: 1.55; margin-bottom: 16px; }
 /* "Etiqueta" roxa pequena acima do título (ex.: categoria do recorte) */
 .modal-card .tag { color: var(--purple); font-weight: 800; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 4px; }
-.modal-close { position: absolute; top: 8px; right: 14px; border: 0; background: none; font-size: 30px; cursor: pointer; color: var(--black); }
+.modal-close { position: absolute; top: 8px; right: 14px; z-index: 3; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0;
+  background: none; font-size: 30px; cursor: pointer; color: var(--black); }
+.modal-close:hover { color: var(--purple); }
+.modal-close .ui-icon { width: 26px; height: 26px; }
 /* Linha de botões das janelas */
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .actions.spaced { margin-top: 16px; }
@@ -223,7 +268,7 @@ body.controls-off .touch-controls { display: none; }
 .inventory button { width: 100%; text-align: left; }
 .inventory .got button { background: var(--black); color: var(--white); }
 .inventory .got button:hover { background: var(--purple); }
-.inventory .locked button { opacity: .45; cursor: not-allowed; }
+.inventory .locked button { opacity: 1; cursor: not-allowed; } /* cores de botão desligado (.btn:disabled) */
 .inventory small { display: block; opacity: .75; margin-top: 4px; }
 
 /* ---------- Resumo do inventário (src/ui/resumo.js, botão "Emitir resumo") ---------- */
@@ -277,10 +322,10 @@ body.controls-off .touch-controls { display: none; }
 /* Botão do currículo: o destaque principal da janela, para quem quer ver as experiências sem jogar */
 .cv-cta { display: flex !important; align-items: center; justify-content: center; gap: 10px; width: 100%; margin: 4px 0 16px;
   padding: 16px 20px !important; font-size: 19px !important; text-align: center;
-  background: linear-gradient(90deg, var(--purple), var(--violet)) !important; color: var(--white) !important;
+  background: linear-gradient(90deg, var(--purple), #7a3fe6) !important; color: var(--white) !important; /* final mais escuro: texto branco legível (≥ 4,5:1) */
   box-shadow: 0 0 0 3px var(--lilac) inset; }
 .cv-cta:hover, .cv-cta:focus-visible { background: var(--black) !important; }
-.cv-cta small { display: block; font-size: 12px; font-weight: 600; opacity: .85; }
+.cv-cta small { display: block; font-size: 12px; font-weight: 600; }
 .onboarding .start-btn { width: 100%; text-align: center; font-size: 18px; padding: 14px 20px; }
 .onboarding .lives-note { padding: 8px 12px; background: #ffe3ea; font-weight: 700; font-size: 14px; }
 .onboarding .controls-note { font-size: 13px; opacity: .8; }
@@ -324,6 +369,15 @@ body.controls-off .touch-controls { display: none; }
 /* Botões do guia sempre visíveis no rodapé da janela, mesmo se a lista precisar rolar */
 .guide-card .actions { position: sticky; bottom: -32px; margin: 0 -32px -32px; padding: 14px 32px 24px; background: var(--white); }
 
+/* Explicação recolhível da busca por tags dentro do guia (src/ui/guide.js → searchHelpHTML) */
+.guide-more { margin: 0 0 18px; border: 2px solid var(--lilac); background: #faf8ff; }
+.guide-more > summary { display: flex; align-items: center; gap: 8px; padding: 10px 12px; cursor: pointer; font-weight: 800; color: var(--purple-dark); }
+.guide-more-body { padding: 0 14px 12px; font-size: 14px; }
+.guide-more-body p { margin-bottom: 8px; line-height: 1.45; }
+.guide-more-body ul { margin: 0 0 8px; padding-left: 20px; line-height: 1.45; }
+/* Barra roxa de "tela cheia" do guia: só aparece no celular (bloco @media no fim) */
+.sheet-bar { display: none; }
+
 /* ---------- Contador de visitantes ---------- */
 .visitors { display: block; margin-top: 6px; font-size: 11px; font-weight: 600; opacity: .75; }
 
@@ -337,7 +391,7 @@ body.controls-off .touch-controls { display: none; }
 .viewer-title { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 /* Título/host em uma linha com reticências se não couber */
 .viewer-title strong, .viewer-title small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.viewer-title small { opacity: .8; font-size: 12px; }
+.viewer-title small { opacity: .92; font-size: 12px; }
 .viewer-btn { flex: none; border: 0; padding: 10px 14px; font: inherit; font-weight: 800; cursor: pointer; background: var(--white); color: var(--black);
   clip-path: polygon(3% 0, 100% 6%, 97% 100%, 0 92%); touch-action: manipulation; }
 .viewer-btn:hover, .viewer-btn:focus-visible { background: var(--lilac); }
@@ -383,7 +437,7 @@ body.is-rewinding .webgl { filter: grayscale(1) sepia(1) hue-rotate(70deg) satur
 .matrix-rain { position: fixed; left: 0; right: 0; top: var(--hud-h); bottom: 0; width: 100%; height: calc(100% - var(--hud-h));
   z-index: 7; pointer-events: none; opacity: 0; transition: opacity .25s; mix-blend-mode: screen; }
 body.is-rewinding .matrix-rain { opacity: .85; }
-body.is-rewinding::after { content: '◀◀ REBOBINANDO'; position: fixed; top: calc(var(--hud-h) + 125px); left: 50%; translate: -50% 0; z-index: 15;
+body.is-rewinding::after { content: 'REBOBINANDO'; position: fixed; top: calc(var(--hud-h) + 125px); left: 50%; translate: -50% 0; z-index: 15;
   font: 800 22px ui-monospace, Consolas, monospace; letter-spacing: .2em; color: #7dff9b; text-shadow: 0 0 8px #00ff66, 0 0 18px #00c853;
   animation: blink .5s steps(2) infinite; pointer-events: none; }
 @keyframes blink { 50% { opacity: 0; } }
@@ -395,19 +449,36 @@ body.is-rewinding::after { content: '◀◀ REBOBINANDO'; position: fixed; top: 
 .chip { border: 2px solid var(--purple); background: transparent; color: var(--purple); font: inherit; font-size: 13px; font-weight: 700;
   padding: 3px 11px; border-radius: 999px; cursor: pointer; touch-action: manipulation; }
 span.chip { cursor: default; background: #efe8ff; border-color: transparent; }
-.chip small { opacity: .65; font-weight: 600; margin-left: 2px; }
-button.chip:hover, button.chip:focus-visible { background: #efe8ff; }
-.chip[aria-pressed="true"], .chip.on { background: var(--purple); border-color: var(--purple); color: var(--white); }
+.chip small { font-weight: 600; margin-left: 2px; } /* sem transparência: o número continua legível (antes ficava abaixo de 4,5:1) */
+/* Etiqueta NÃO escolhida: lilás bem claro com texto roxo escuro ao passar o mouse, focar ou tocar */
+button.chip:focus-visible, button.chip:active { background: var(--lilac-soft); color: var(--purple-dark); }
+@media (hover: hover) { button.chip:hover { background: var(--lilac-soft); color: var(--purple-dark); } }
+/* Etiqueta ESCOLHIDA: roxo com texto branco (6,3:1). Os seletores abaixo vencem o :hover/:focus acima — era isso
+   que deixava a etiqueta recém-escolhida com fundo claro e texto branco (invisível), principalmente no celular,
+   onde o "hover" fica grudado depois do toque. */
+.chip[aria-pressed="true"], .chip.on,
+button.chip[aria-pressed="true"]:focus-visible, button.chip.on:focus-visible,
+button.chip[aria-pressed="true"]:active, button.chip.on:active { background: var(--purple); border-color: var(--purple); color: #fff; }
+@media (hover: hover) {
+  button.chip[aria-pressed="true"]:hover, button.chip.on:hover { background: var(--purple-dark); border-color: var(--purple-dark); color: #fff; }
+}
+.chip .ui-icon { width: .95em; height: .95em; margin-left: 2px; }
 /* Texto só para leitores de tela */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- Busca por tags (src/ui/search.js) ---------- */
 .search-card { width: min(700px, 94vw); }
 .search-help { font-size: 14px; opacity: .8; margin-bottom: 12px !important; }
+.search-title { display: flex; align-items: center; gap: 10px; }
 .search-filter input { width: 100%; padding: 10px 12px; margin-bottom: 10px; font: inherit; border: 2px solid var(--black); background: #fff; color: var(--black); }
+/* Texto de exemplo da caixa: cinza escuro (o padrão do navegador às vezes fica claro demais) */
+.search-filter input::placeholder, input::placeholder { color: #5f5868; opacity: 1; }
 .search-mode { display: flex; gap: 6px; margin-bottom: 10px; }
 .search-mode button { flex: 1; padding: 8px; border: 2px solid var(--black); background: transparent; color: var(--black); font: inherit; font-weight: 800; cursor: pointer; }
 .search-mode button[aria-pressed="true"] { background: var(--black); color: var(--white); }
+@media (hover: hover) { .search-mode button[aria-pressed="false"]:hover { background: var(--lilac-soft); } }
+/* Explicação curta do modo escolhido ("Qualquer uma" / "Todas juntas") */
+.search-mode-hint { margin: 0 0 10px !important; font-size: 13px; line-height: 1.4 !important; color: #3a3346; }
 .search-selected { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 32px; margin-bottom: 8px; }
 .search-empty { font-size: 13px; opacity: .65; }
 .search-groups { max-height: 32vh; overflow: auto; padding: 0 4px 0 0; border-block: 2px solid var(--lilac); overscroll-behavior: contain; }
@@ -415,6 +486,16 @@ button.chip:hover, button.chip:focus-visible { background: #efe8ff; }
 .search-group .chips { margin-bottom: 4px; }
 .search-summary { margin: 12px 0 8px !important; min-height: 1.2em; font-weight: 700; }
 .search-results { list-style: none; padding: 0; display: grid; gap: 6px; max-height: 22vh; overflow: auto; margin-bottom: 14px; overscroll-behavior: contain; }
+/* Lista de recortes encontrados recolhível (no celular começa fechada) */
+.search-results-box { margin-bottom: 6px; }
+.search-results-box > summary { cursor: pointer; font-weight: 800; color: var(--purple); padding: 6px 0; margin-bottom: 6px; }
+.search-results-box[open] > summary { margin-bottom: 8px; }
+/* Aviso de por que a rota / o piloto automático estão desligados (fica no rodapé, junto dos botões) */
+.search-notice { flex: 1 1 100%; margin: 0 !important; padding: 10px 12px; background: var(--lilac-soft); color: var(--purple-dark);
+  border-left: 5px solid var(--purple); font-size: 14px; font-weight: 700; line-height: 1.45 !important; }
+.search-notice-btn { margin-top: 6px; border: 2px solid var(--purple-dark); background: #fff; color: var(--purple-dark); font: inherit; font-weight: 800;
+  padding: 4px 10px; cursor: pointer; }
+.search-notice-btn:hover, .search-notice-btn:focus-visible { background: var(--purple-dark); color: #fff; }
 .search-results li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; background: #efe8ff; }
 .search-results li.got { background: #e4f4e8; }
 .search-results small { display: block; opacity: .7; }
@@ -504,10 +585,43 @@ button.chip:hover, button.chip:focus-visible { background: #efe8ff; }
   .guide-card .actions { bottom: -20px; margin: 0 -20px -20px; padding: 10px 20px 16px; }
   .guide-card .actions .btn { flex: 1 1 100%; text-align: center; padding: 10px 12px; }
   .cv-cta { font-size: 17px !important; }
+
+  /* Menu recolhível: só Menu, Inventário e Buscar tags à vista; o resto aparece ao tocar em Menu */
+  .hud-menu-toggle { display: inline-flex !important; align-items: center; justify-content: center; order: 0; }
+  #btn-inventory { order: 1; }
+  #btn-search { order: 2; }
+  .hud-more > * { order: 3; }
+  .route-bar { order: 4; }
+  .hud-actions.is-collapsed .hud-more { display: none; }
+  /* Recolhido: o contador de visitantes do cabeçalho também se esconde (aparece ao abrir o Menu) */
+  body.hud-collapsed .hud-status .visitors { display: none; }
+  /* Com o menu recolhido os botões ocupam uma linha só: aviso e letreiro do rebobinar sobem */
+  body.hud-collapsed #toast { top: calc(var(--hud-h) + 66px); }
+  body.hud-collapsed.is-rewinding::after { top: calc(var(--hud-h) + 120px); }
+
+  /* Guia / instruções em TELA CHEIA, no mesmo padrão da página "Saiba Mais" (barra roxa com "Voltar ao jogo") */
+  .modal-card.guide-card { width: 100vw; height: 100vh; height: 100dvh; max-height: none; clip-path: none; padding: 0 20px 20px;
+    padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+  .guide-card .modal-close { display: none; }
+  .guide-card .sheet-bar { display: flex; position: sticky; top: 0; z-index: 2; align-items: center; gap: 10px; margin: 0 -20px 18px; padding: 8px 12px;
+    padding-top: max(8px, env(safe-area-inset-top)); background: var(--purple); color: var(--white); }
+  .guide-card .sheet-bar .detail-crumb { text-align: right; }
+  .guide-card h2 { font-size: 24px; }
+  .guide p { font-size: 14px; line-height: 1.4; }
+  .guide { gap: 12px; margin-bottom: 16px; }
+  .guide-card .actions { bottom: calc(-1 * max(20px, env(safe-area-inset-bottom))); padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+
+  /* Busca por tags no celular: ajuda mais curta e aviso compacto */
+  .search-help { font-size: 13px; }
+  .search-notice { font-size: 13px; padding: 8px 10px; }
 }
 
-/* Acessibilidade: quem pediu menos animações no sistema não vê o texto piscando nem o triângulo girando */
+/* Acessibilidade: quem pediu menos animações no sistema não vê o texto piscando nem o triângulo girando,
+   e as transições da interface (botões, ícones, janelas) ficam instantâneas. O mundo 3D continua jogável
+   (as reduções dele ficam no JS: REDUCED_MOTION em src/utils/helpers.js). */
 @media (prefers-reduced-motion: reduce) {
   body.is-rewinding::after { animation: none; }
   .loading-tri { animation: none; }
+  *, *::before, *::after { transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .hud-avatar:hover, .hud-avatar:focus-visible, .hud-links a:hover, .hud-links a:focus-visible { transform: none; }
 }

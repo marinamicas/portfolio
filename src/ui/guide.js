@@ -4,6 +4,8 @@ import { LIVES } from '../data/level.js'
 import { controlsVisible } from './controls.js'
 import { ui } from './modal.js'
 import { toast } from './effects.js'
+import { ICONS, tagIconHTML } from './icons.js'
+import { blurIfPointer } from './a11y.js'
 
 import iconEsquerda from '../assets/ui/icons/esquerda.png'
 import iconDireita from '../assets/ui/icons/direita.png'
@@ -83,9 +85,8 @@ const REASONS = {
   'unsupported-key': 'Essas teclas não fazem nada no jogo.',
 }
 
-/** Ícone da etiqueta (o mesmo do botão "Buscar tags" do topo) para a dica da busca por tags. */
-const BUSCA_ICON =
-  '<svg viewBox="0 0 24 24" width="40" height="40" role="img" aria-label="Buscar tags" style="vertical-align: middle;"><path fill="currentColor" d="M3 4.5A1.5 1.5 0 0 1 4.5 3h6.2c.4 0 .8.16 1.06.44l8.3 8.3a1.5 1.5 0 0 1 0 2.12l-6.2 6.2a1.5 1.5 0 0 1-2.12 0l-8.3-8.3A1.5 1.5 0 0 1 3 10.7V4.5Zm4 1.8a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Z"/></svg>'
+/** Ícone da etiqueta (a mesma imagem tag.png do botão "Buscar tags" do topo) para a dica da busca por tags. */
+const BUSCA_ICON = tagIconHTML('Buscar tags', 40)
 
 /**
  * Instruções de jogabilidade para o aparelho e o modo de controle atuais.
@@ -99,15 +100,15 @@ export function buildInstructions(device = isTouchDevice() ? 'touch' : 'desktop'
   const items = []
   if (buttons) {
     items.push(
-      [`<img src="${iconEsquerda}" alt="Botão para à esquerda" style="vertical-align: middle;">`, 'Virar para esquerda', 'Use o botão do canto esquerdo com a imagem "◀" para apontar a bike para esquerda. A seta neon no chão mostra a direção.'], 
+      [`<img src="${iconEsquerda}" alt="Botão para à esquerda" style="vertical-align: middle;">`, 'Virar para esquerda', 'Use o botão do canto esquerdo com a seta para a esquerda para apontar a bike para esquerda. A seta neon no chão mostra a direção.'], 
       
-      [`<img src="${iconDireita}" alt="Botão para à direita" style="vertical-align: middle;">`, 'Virar para direita', 'Use o botão do canto esquerdo com a imagem "▶" para apontar a bike para direita. A seta neon no chão mostra a direção.'], 
+      [`<img src="${iconDireita}" alt="Botão para à direita" style="vertical-align: middle;">`, 'Virar para direita', 'Use o botão do canto esquerdo com a seta para a direita para apontar a bike para direita. A seta neon no chão mostra a direção.'], 
       
-      [`<img src="${iconAcima}" alt="Botão para cima" style="vertical-align: middle;">`, 'Ir para frente', 'Use o botão do canto direito com a imagem "▲" para a bike ir para frente. A seta neon no chão mostra a direção.'], 
+      [`<img src="${iconAcima}" alt="Botão para cima" style="vertical-align: middle;">`, 'Ir para frente', 'Use o botão do canto direito com a seta para cima para a bike ir para frente. A seta neon no chão mostra a direção.'], 
       
-      [`<img src="${iconAbaixo}" alt="Botão para baixo" style="vertical-align: middle;">`, 'Ir para trás', 'Use o botão do canto direito com a imagem "▼" para a bike ir para trás. A seta neon no chão mostra a direção.'],
+      [`<img src="${iconAbaixo}" alt="Botão para baixo" style="vertical-align: middle;">`, 'Ir para trás', 'Use o botão do canto direito com a seta para baixo para a bike ir para trás. A seta neon no chão mostra a direção.'],
       
-      [`<img src="${iconTurbo}" alt="Modo turbo" style="vertical-align: middle;position: relative;left: -3px;">`, 'Turbo', 'Segure o botão com a imagem "⚡" para acelerar a bike.']
+      [`<img src="${iconTurbo}" alt="Modo turbo" style="vertical-align: middle;position: relative;left: -3px;">`, 'Turbo', 'Segure o botão com o raio para acelerar a bike.']
     )
     if (touch) items.push([`<img src="${iconDoisDedos}" alt="Botão dois dedos juntos" style="vertical-align: middle;">`, 'Dois dedos juntos', 'Dá para virar e acelerar ao mesmo tempo, um dedo em cada lado.'])
   } else {
@@ -128,7 +129,7 @@ export function buildInstructions(device = isTouchDevice() ? 'touch' : 'desktop'
 
     [`<img src="${iconArvore}" alt="Árvore" style="vertical-align: middle;">`, 'Cuidado!', `Você tem ${LIVES.start} vidas. Bater em árvores ou encostar nas onças tira 1 vida.`],
 
-    [`<img src="${iconBotoesNav}" alt="Botões de navegação" style="vertical-align: middle;">`, buttons ? 'Prefere arrastar a bike?' : 'Prefere botões?', buttons ? 'Oculte os botões no 🎮 do topo para mover a bike arrastando.' : 'Ligue os botões de direção no 🎮 do topo.'],
+    [`<img src="${iconBotoesNav}" alt="Botões de navegação" style="vertical-align: middle;">`, buttons ? 'Prefere arrastar a bike?' : 'Prefere botões?', buttons ? 'Oculte os botões de direção no botão "Botões" do topo (no celular, dentro do "Menu") para mover a bike arrastando.' : 'Ligue os botões de direção no botão "Botões" do topo (no celular, dentro do "Menu").'],
   )
   return { title: touch ? 'Como jogar no celular' : 'Como jogar no computador', items }
 }
@@ -144,6 +145,36 @@ export const instructionsHTML = (items) =>
     .join('')}</ul>`
 
 /**
+ * Explicação da busca por tags (modo "Todas juntas" e botões desligados), recolhível para não pesar no guia.
+ * Mesma lógica de src/utils/tagIndex.js (matchItems) e src/ui/search.js (blockReason).
+ */
+export const searchHelpHTML = () => `<details class="guide-more">
+    <summary>${tagIconHTML('', 22)} Busca por tags: "Qualquer uma" × "Todas juntas"</summary>
+    <div class="guide-more-body">
+      <p><strong>Qualquer uma</strong>: aparecem os recortes que têm <em>pelo menos uma</em> das etiquetas escolhidas. Cada etiqueta nova <em>aumenta</em> a lista.</p>
+      <p><strong>Todas juntas</strong>: aparecem só os recortes que têm <em>todas</em> as etiquetas escolhidas <em>ao mesmo tempo</em>. Cada etiqueta nova <em>diminui</em> a lista. Ex.: "Figma" + "Saúde" mostra só os recortes que têm as duas.</p>
+      <p><strong>Por que "Piloto automático" e "Traçar rota" ficam desligados?</strong> A rota só passa por recortes que ainda estão de pé no mapa. Os botões desligam quando:</p>
+      <ul>
+        <li>nenhuma etiqueta foi escolhida;</li>
+        <li>nenhum recorte tem todas as etiquetas ao mesmo tempo (comum no "Todas juntas"): tire alguma etiqueta ou mude para "Qualquer uma";</li>
+        <li>todos os recortes encontrados já foram conquistados: abra o "Saiba Mais" deles na lista ou escolha outras etiquetas.</li>
+      </ul>
+      <p>Sempre que isso acontece, um aviso na própria janela da busca explica o motivo.</p>
+    </div>
+  </details>`
+
+/**
+ * Barra roxa do topo usada no celular, quando o guia abre em tela cheia (mesmo padrão da página "Saiba Mais").
+ * No computador ela fica escondida (o cartão continua flutuante, com o × no canto).
+ * @param {string} label texto da barra
+ * @param {string} closeAttr atributo do botão de voltar (ex.: 'data-guide="ok"')
+ */
+export const sheetBarHTML = (label, closeAttr) => `<div class="sheet-bar">
+    <button type="button" class="detail-back" ${closeAttr}>${ICONS.arrowLeft} Voltar ao jogo</button>
+    <span class="detail-crumb">${label}</span>
+  </div>`
+
+/**
  * Abre o guia.
  * - kind:   gesto inválido que motivou o aviso (null quando aberto pelo botão Ajuda)
  * - device: 'touch' ou 'desktop' (padrão: detectado automaticamente)
@@ -157,10 +188,12 @@ export function showGuide({ kind = null, device = isTouchDevice() ? 'touch' : 'd
     : '<button class="btn ghost" data-guide="disable">Não mostrar esta dica novamente</button>'
 
   ui.open(
-    `<p class="tag">Guia de navegação</p>
+    `${sheetBarHTML('Ajuda', 'data-guide="ok"')}
+     <p class="tag">Guia de navegação</p>
      <h2>${guide.title}</h2>
      ${reason}
      ${instructionsHTML(guide.items)}
+     ${searchHelpHTML()}
      <div class="actions">
        <button class="btn" data-guide="ok">Entendi</button>
        ${toggle}
@@ -175,7 +208,7 @@ ui.content.addEventListener('click', (e) => {
   if (!action) return
   if (action === 'disable') {
     setGuideDisabled(true)
-    toast('Combinado! A dica não aparecerá de novo. Use o botão ? Ajuda se precisar.')
+    toast('Combinado! A dica não aparecerá de novo. Use o botão Ajuda se precisar.')
   } else if (action === 'enable') {
     setGuideDisabled(false)
     toast('Dicas automáticas reativadas.')
@@ -194,6 +227,6 @@ onInvalidGesture(({ kind, device }) => {
 
 // Botão "? Ajuda" do topo: abre sempre (e devolve o teclado para a bike)
 document.querySelector('#btn-help')?.addEventListener('click', (e) => {
-  e.currentTarget.blur()
+  blurIfPointer(e)
   showGuide()
 })

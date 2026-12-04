@@ -1,5 +1,5 @@
 import { ui } from './modal.js'
-import { buildInstructions, instructionsHTML } from './guide.js'
+import { buildInstructions, instructionsHTML, sheetBarHTML } from './guide.js'
 import iconCurriculo from '../assets/ui/icons/curriculo.png'
 
 /* ==========================================================================
@@ -39,7 +39,8 @@ export function showOnboarding(onStart) {
   }
   // ATENÇÃO: Use sempre crases (`) abaixo para o JavaScript ler as variáveis corretamentes!
   ui.open(
-    `<p class="tag">Como jogar</p>
+    `${sheetBarHTML('Como jogar', 'data-onboarding="start"')}
+     <p class="tag">Como jogar</p>
      <h2>${guide.title}</h2>
      <a class="btn cv-cta" style=" width: fit-content; box-shadow: none;" href="${CV_URL}" target="_blank" rel="noopener" data-viewer-skip>
        <span aria-hidden="true"><img src="${iconCurriculo}" alt="Currículo"></span>
@@ -47,9 +48,9 @@ export function showOnboarding(onStart) {
      </a>
      ${instructionsHTML(guide.items)}
      <div class="actions">
-       <button class="btn start-btn" data-onboarding="start">Começar a pedalar ▶</button>
+       <button class="btn start-btn" data-onboarding="start">Começar a pedalar</button>
      </div>`,
     { className: 'guide-card onboarding', onClose: start },
   )
-  ui.content.querySelector('[data-onboarding="start"]')?.addEventListener('click', () => ui.close(), { once: true })
+  ui.content.querySelectorAll('[data-onboarding="start"]').forEach((b) => b.addEventListener('click', () => ui.close(), { once: true }))
 }
