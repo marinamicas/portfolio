@@ -155,13 +155,13 @@ try {
   log('1) Abertura')
   await page.goto(URL_BASE, { waitUntil: 'domcontentloaded' })
   await page.waitForFunction(() => window.__game, null, { timeout: 120000 })
-  await page.waitForSelector('[data-onboarding="start"]', { state: 'visible', timeout: 240000 })
+  await page.waitForSelector('.start-btn[data-onboarding="start"]', { state: 'visible', timeout: 240000 })
   ok('página carregou e a janela "Como jogar" apareceu', `${Math.round((Date.now() - inicio) / 1000)} s`)
   await foto(page, '1-onboarding')
 
   /* 2) Começa e anda com o teclado */
   log('2) Jogo e teclado')
-  await page.click('[data-onboarding="start"]')
+  await page.click('.start-btn[data-onboarding="start"]')
   await page.waitForFunction(() => !window.__game.bike.locked, null, { timeout: 60000 })
   const fps = await page.evaluate(
     () =>
@@ -182,10 +182,10 @@ try {
   await page.keyboard.up('ArrowUp')
   assert((await jogo(page)).collected.length === 0, 'a bike andou com a seta ↑ sem coletar nada sem querer')
 
-  /* 3-4) Busca por etiqueta + piloto automático (Desenvolvimento: 5 recortes) */
+  /* 3-4) Busca por etiqueta + piloto automático (Desenvolvimento: 7 recortes) */
   log('3) Busca por tags')
   const dev = await buscarEtiqueta(page, 'Desenvolvimento')
-  assert(dev.length >= 5, 'a etiqueta Desenvolvimento reúne pelo menos os 5 recortes da rua')
+  assert(dev.length >= 7, 'a etiqueta Desenvolvimento reúne pelo menos os 7 recortes da rua')
   const vidas0 = (await jogo(page)).lives
   await page.click('[data-search-go]')
   await page.waitForSelector('#modal.hidden', { state: 'attached' })
@@ -322,16 +322,16 @@ try {
   const rua = itemsOfStreet('design')
   const iMeio = Math.floor(rua.length / 2)
   await abrirPagina(rua[iMeio].id)
-  const anterior = outra.locator('.detail-nav a[data-detail]', { hasText: '←' })
-  const proximo = outra.locator('.detail-nav a[data-detail]', { hasText: '→' })
+  const anterior = outra.locator('.detail-nav a[data-detail][title="Mais recente"]') // a seta é um ícone SVG: o título identifica o botão
+  const proximo = outra.locator('.detail-nav a[data-detail][title="Mais antigo"]')
   assert((await anterior.getAttribute('data-detail')) === rua[iMeio - 1].id, '"←" leva ao recorte anterior da rua', rua[iMeio - 1].id)
   assert(rua[iMeio - 1].sort >= rua[iMeio].sort && (await anterior.getAttribute('title')) === 'Mais recente', '"←" é o mais RECENTE', `${rua[iMeio - 1].sort} ≥ ${rua[iMeio].sort}`)
   assert((await proximo.getAttribute('data-detail')) === rua[iMeio + 1].id, '"→" leva ao próximo recorte da rua', rua[iMeio + 1].id)
   assert(rua[iMeio + 1].sort <= rua[iMeio].sort && (await proximo.getAttribute('title')) === 'Mais antigo', '"→" é o mais ANTIGO', `${rua[iMeio + 1].sort} ≤ ${rua[iMeio].sort}`)
   await abrirPagina(rua[0].id)
-  assert((await outra.locator('.detail-nav a', { hasText: '←' }).count()) === 0, 'o recorte mais recente da rua não tem "←"')
+  assert((await outra.locator('.detail-nav a[title="Mais recente"]').count()) === 0, 'o recorte mais recente da rua não tem "←"')
   await abrirPagina(rua.at(-1).id)
-  assert((await outra.locator('.detail-nav a', { hasText: '→' }).count()) === 0, 'o recorte mais antigo da rua não tem "→"')
+  assert((await outra.locator('.detail-nav a[title="Mais antigo"]').count()) === 0, 'o recorte mais antigo da rua não tem "→"')
 
   /* 11) Arquivos do próprio site no visualizador (vídeo, áudio, imagem) */
   log('11) Arquivos do site no visualizador')

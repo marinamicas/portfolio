@@ -33,7 +33,7 @@ import './ui/detail.js' // página "Saiba Mais" de cada recorte (endereço #/sai
 import './ui/search.js' // busca por tags, rota e barra do piloto automático
 import { showPin, updatePins } from './ui/pins.js'
 import './ui/guide.js' // guia de navegação: escuta os gestos inválidos e o botão ? Ajuda
-import './ui/hudMenu.js' // menu recolhível dos botões do topo (celular)
+import './ui/hudMenu.js' // menu recolhível dos botões do topo (celular e computador)
 import { registerServiceWorker } from './pwa.js' // PWA: instalar no celular e funcionar off-line
 
 /* ==========================================================================

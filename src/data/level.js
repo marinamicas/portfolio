@@ -2,7 +2,7 @@
    LEVEL DESIGN — configuração do mundo do jogo (as experiências ficam em arquivos próprios).
 
    Onde ficam os DADOS do portfólio:
-   - src/data/experiencias.js → os 44 recortes das 3 ruas de Experiências (um por slide do PDF)
+   - src/data/experiencias.js → os 46 recortes das 3 ruas de Experiências (um por slide do PDF)
    - src/data/formacoes.js    → os recortes da rua Formações
    - src/data/tags.js         → grupos das etiquetas da busca por tags
 
@@ -584,7 +584,7 @@ export const PARTICLES = {
   A marca "este aparelho já foi contado" também é por namespace, então todo mundo volta a contar como único.
 */
 export const VISITORS = {
-  since: '2026-10-22', // contagem zerada em 22/10/2026
-  namespace: 'marinamicas-portfolio-2026-10-22',
+  since: '2026-12-04', // contagem zerada em 04/12/2026 (a anterior, de 22/10/2026, segue guardada no namespace antigo)
+  namespace: 'marinamicas-portfolio-2026-12-04',
   keys: { unique: 'visitantes-unicos', views: 'visualizacoes' },
 }

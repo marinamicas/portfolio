@@ -6,7 +6,7 @@
 # Também pode ser disparado à mão na aba Actions (workflow_dispatch).
 #
 # Pré-requisito (uma vez só): no repositório, Settings → Pages →
-# Build and deployment → Source: "GitHub Actions".
+# Build and deployment → Source: "GitHub Actions" (nomes como aparecem na interface do GitHub).
 #
 # Onde mexer:
 # - branches: [main] → qual branch dispara a publicação.

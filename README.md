@@ -4,13 +4,24 @@ Portfólio 3D em **Three.js + cannon-es (física) + GSAP (câmera e tempo)**, em
 
 O visitante pedala uma bicicleta de papel por um mundo de colagem digital, atropela os recortes da trajetória da Marina (que se desfazem em pedaços de papel), lê tudo sobre cada um na página **"Saiba Mais"** e acompanha o próprio progresso até "zerar". Quem prefere ir direto ao assunto usa a **busca por tags**: o jogo traça o caminho até os recortes escolhidos e o **piloto automático** leva a bike até eles.
 
+### Novidades desta versão (04/12/2026)
+
+- **Dois novos recortes na rua Desenvolvimento:** *Holograma Naves do Conhecimento* (trabalho final da EBAT, polo Rio, em parceria com Iara Bartalini, com o Pitch e os Comandos de voz em PDF) e *O Entrelaçamento Quântico* (projeto autoral que reúne os trabalhos da formação em Arte e Tecnologia na EBAT). A rua passa de 5 para **7 recortes** e o jogo, de 48 para **50**.
+- **Menu do topo recolhível também no computador:** o botão **Menu** recolhe e expande os botões de ação; recolhido, fica só ele na tela. A escolha fica guardada para a próxima visita.
+- **Ícone da busca por tags redesenhado** no mesmo tamanho (40 × 40 px), traço e sombra dos outros ícones do topo.
+- **Contador de visitantes reiniciado** em 04/12/2026 (a contagem anterior, desde 22/10/2026, continua guardada no serviço, só deixou de ser exibida).
+- **Currículo em PDF atualizado** (`public/docs/curriculo-marina-micas.pdf`) com os novos recortes.
+
 > 📘 **Vai editar o site?** Vá direto ao [passo a passo de manutenção](#6-guia-de-manutenção-passo-a-passo) (adicionar, editar e remover Experiências, Formações, capas e tags). O [Manual de atualização](docs/MANUAL-DE-ATUALIZACAO.md) tem receitas extras para quem está começando a programar.
 
 ## Sumário
 
-1. [História e contexto do projeto](#1-história-e-contexto-do-projeto)
+1. [Apresentação, propósito e contexto](#1-apresentação-propósito-e-contexto)
 2. [Visão geral: como o portfólio gamificado funciona](#2-visão-geral-como-o-portfólio-gamificado-funciona)
+   - 2.9 [Recortes e experiências apresentados](#29-recortes-e-experiências-apresentados)
+   - 2.10 [Recursos de UX/UI e decisões de design](#210-recursos-de-uxui-e-decisões-de-design)
 3. [Como jogar](#3-como-jogar)
+   - 3.1 [Botões do topo e menu recolhível](#31-botões-do-topo-e-menu-recolhível)
 4. [Tecnologias](#4-tecnologias)
 5. [Rodando localmente e testes](#5-rodando-localmente-e-testes)
 6. [Guia de manutenção (passo a passo)](#6-guia-de-manutenção-passo-a-passo)
@@ -33,10 +44,13 @@ O visitante pedala uma bicicleta de papel por um mundo de colagem digital, atrop
 7. [Publicando no GitHub Pages e verificação automática](#7-publicando-no-github-pages-e-verificação-automática)
 8. [Arquitetura do código](#8-arquitetura-do-código)
 9. [Regras de jogo implementadas](#9-regras-de-jogo-implementadas)
+10. [Licença e código aberto](#10-licença-e-código-aberto)
 
 ---
 
-## 1. História e contexto do projeto
+## 1. Apresentação, propósito e contexto
+
+**Propósito.** Em vez de um currículo em lista, o portfólio transforma a trajetória profissional da Marina num jogo: cada experiência, projeto e formação é um **recorte de papel** à beira de uma estrada. Quem visita descobre a trajetória pedalando, no próprio ritmo, e quem tem pressa (por exemplo, recrutadores) encontra tudo pela **busca por tags**, pelo **inventário**, pelo **resumo** ou pelo botão **"Ver o currículo agora"**. O próprio site é uma demonstração prática de UX/UI, front-end e uso de IA no desenvolvimento.
 
 Este portfólio foi idealizado, dirigido e construído por **Marina Micas Jardim**, UX/UI Designer com formação em informática e em transição para o universo de dados.
 
@@ -64,11 +78,11 @@ O jogo é um mapa 3D com uma rua de entrada e, depois da bifurcação, **quatro 
 |---|---|---|
 | Entrada | 1 ("Marina Micas Jardim", com a foto de perfil) | `src/data/level.js` |
 | **UX/UI Design** | **17** | `src/data/experiencias.js` (`group: 'design'`) |
-| **Desenvolvimento** | **5** | `src/data/experiencias.js` (`group: 'desenvolvimento'`) |
+| **Desenvolvimento** | **7** | `src/data/experiencias.js` (`group: 'desenvolvimento'`) |
 | **Diversos** | **22** | `src/data/experiencias.js` (`group: 'diversos'`) |
 | **Formações** | **3** | `src/data/formacoes.js` |
 
-As três ruas de Experiências têm **exatamente** a quantidade de recortes de cada categoria (17 + 5 + 22 = 44), e o teste automático (`npm test`) falha se alguém mudar isso sem querer. Dentro de cada rua os recortes ficam em **ordem cronológica decrescente** (do mais recente ao mais antigo): o **mais recente** fica perto da bifurcação e o **mais antigo** no fim da rua. Quem decide é o campo `sort` (AAAA-MM-DD) de cada recorte, e a mesma ordem vale no **inventário**, no **resumo**, na **lista da busca por tags** (que mistura as ruas e ordena tudo por data) e nos botões **← / →** do "Saiba Mais". O `npm test` confere a ordem e que cada `sort` bate com a data escrita no cartão.
+As três ruas de Experiências têm **exatamente** a quantidade de recortes de cada categoria (17 + 7 + 22 = 46), e o teste automático (`npm test`) falha se alguém mudar isso sem querer. Dentro de cada rua os recortes ficam em **ordem cronológica decrescente** (do mais recente ao mais antigo): o **mais recente** fica perto da bifurcação e o **mais antigo** no fim da rua. Quem decide é o campo `sort` (AAAA-MM-DD) de cada recorte, e a mesma ordem vale no **inventário**, no **resumo**, na **lista da busca por tags** (que mistura as ruas e ordena tudo por data) e nos botões **← / →** do "Saiba Mais". O `npm test` confere a ordem e que cada `sort` bate com a data escrita no cartão.
 
 Todo o conteúdo vem do PDF/PPTX **"Minhas experiências"**: cada slide virou um recorte (título, data, texto, links, capa e tags). O jogo **não usa imagens prontas dos cartões**: o cartão 3D de cada recorte é **desenhado por código** (canvas), no mesmo visual do cartão de perfil, com a capa do slide, título, data e etiquetas.
 
@@ -128,7 +142,7 @@ O **PDF do diploma** de cada curso fica em `public/docs/diplomas/` e é ligado a
 
 Na janela do **Inventário** (e na janela **"Você zerou!"**) o botão **"Emitir resumo"** gera, **na hora**, um resumo de tudo o que a pessoa já conquistou. Cada clique monta um resumo novo, com a data e a hora da emissão, então ele sempre reflete o inventário daquele momento:
 
-- frase de abertura e **barra de progresso** ("Você conquistou 12 de 48 recortes (25%) da trajetória de Marina Micas Jardim — de 2009 a 2022");
+- frase de abertura e **barra de progresso** ("Você conquistou 12 de 50 recortes (25%) da trajetória de Marina Micas Jardim — de 2009 a 2022");
 - **números em destaque:** recortes conquistados, páginas "Saiba Mais" visitadas e o período coberto;
 - **assuntos mais frequentes** entre os recortes conquistados (clicar num assunto abre a busca por tags com ele marcado);
 - **uma seção por rua**, com cada recorte conquistado, do mais recente ao mais antigo (título, data, instituição, resumo curto e atalho para o "Saiba Mais"). Dos recortes que **ainda não foram** conquistados aparece só a quantidade que falta: o resumo não entrega "spoiler".
@@ -137,7 +151,98 @@ A janela tem quatro saídas: **Copiar resumo** (texto simples), **Baixar (.txt)*
 
 ### 2.8 Desempenho
 
-Cada cartão 3D é uma textura desenhada em canvas, e são 48 recortes. Para o jogo ficar leve (inclusive em celulares), o desenho do cartão é **preguiçoso**: só os cartões **perto da bike** (até ~100 m) têm textura; os distantes são liberados da memória e recriados quando você se aproxima.
+Cada cartão 3D é uma textura desenhada em canvas, e são 50 recortes. Para o jogo ficar leve (inclusive em celulares), o desenho do cartão é **preguiçoso**: só os cartões **perto da bike** (até ~100 m) têm textura; os distantes são liberados da memória e recriados quando você se aproxima.
+
+### 2.9 Recortes e experiências apresentados
+
+O jogo tem **50 recortes**: o cartão de apresentação ("Marina Micas Jardim", na entrada), **46 Experiências** em três ruas e **3 Formações**. Cada linha abaixo leva direto à página "Saiba Mais" do recorte. A ordem é a do jogo: do mais recente (perto da bifurcação) ao mais antigo (no fim da rua).
+
+**Desenvolvimento** (7)
+
+| Data | Recorte | Etiquetas principais |
+|---|---|---|
+| 19/12/26 | [Holograma Naves do Conhecimento](https://marinamicas.github.io/portfolio/#/saiba-mais/dev-holograma-naves-do-conhecimento) | Holograma, Comandos de voz, Naves do Conhecimento |
+| 04/12/26 | [O Entrelaçamento Quântico](https://marinamicas.github.io/portfolio/#/saiba-mais/dev-entrelacamento-quantico) | Arte, Inovação, EBAT |
+| 20/10/26 | [Meu portfólio gamificado](https://marinamicas.github.io/portfolio/#/saiba-mais/dev-portfolio-gamificado) | Games, Three.js, Vite |
+| 08/02/26 | [Projeto voluntário 1: Site no GitHub Pages](https://marinamicas.github.io/portfolio/#/saiba-mais/dev-site-dra-rosana-pontremolez) | Voluntário, Front-end, HTML/CSS |
+| 15/11/25 | [Projeto voluntário 2: Site no GitHub Pages](https://marinamicas.github.io/portfolio/#/saiba-mais/dev-site-michele-tavares) | Voluntário, Front-end, HTML/CSS |
+| 26/05/22 | [Rede Neural com predições de volume útil do reservatório de Funil (RJ) baseado em variáveis climáticas](https://marinamicas.github.io/portfolio/#/saiba-mais/dev-redes-neurais-ffnn) | IA, Dados, Sustentabilidade |
+| 25/08/18 | [Meu site é acessível?](https://marinamicas.github.io/portfolio/#/saiba-mais/dev-meu-site-e-acessivel) | Palestra, Docência, Evento |
+
+**UX/UI Design** (17)
+
+| Data | Recorte | Etiquetas principais |
+|---|---|---|
+| 30/07/25 | [Meu portfólio](https://marinamicas.github.io/portfolio/#/saiba-mais/ux-meu-portfolio) | Figma, Front-end, HTML/CSS |
+| 30/07/25 | [Eu Pixar pela IA](https://marinamicas.github.io/portfolio/#/saiba-mais/ux-eu-pixar-pela-ia) | IA generativa, ChatGPT, Ilustração |
+| 21/07/25 | [Meu design system](https://marinamicas.github.io/portfolio/#/saiba-mais/ux-meu-design-system) | Design System, Figma, HTML/CSS |
+| 07/25 | [Design em meus currículos em três modelos](https://marinamicas.github.io/portfolio/#/saiba-mais/ux-curriculos-em-tres-modelos) | Currículo, Design gráfico, Carreira |
+| 05/25 | [Eu em pixar num vídeo](https://marinamicas.github.io/portfolio/#/saiba-mais/ux-eu-em-pixar-num-video) | IA generativa, ChatGPT, Hedra |
+| 07/24 | [Minha marca: Marina Micas](https://marinamicas.github.io/portfolio/#/saiba-mais/ux-minha-marca) | Branding, Inkscape, Acessibilidade |
+| 16/01/24 | [Como estruturar uma equipe de UX/UI design?](https://marinamicas.github.io/portfolio/#/saiba-mais/ux-equipe-ux-ui-design) | UX Research, Gestão, Estrutura de equipe |
+| 19/12/23 | [Bootcampinho de UI/UX Design](https://marinamicas.github.io/portfolio/#/saiba-mais/ux-bootcampinho-entre-aspas) | Curso, UX Research, Processos de design |
+| 18/12/23 | [Triplo Brilho](https://marinamicas.github.io/portfolio/#/saiba-mais/ux-triplo-brilho) | UX Research, Front-end, Figma |
+| 2023 | [Título de colaboradora top na Nasajon](https://marinamicas.github.io/portfolio/#/saiba-mais/ux-colaboradora-top-nasajon) | Reconhecimento, Carreira, Nasajon |
+| 28/02/23 | [UX do sistema Meu RH na Nasajon](https://marinamicas.github.io/portfolio/#/saiba-mais/ux-meu-rh-nasajon) | UX Research, Nasajon, Mapa de empatia |
+| 12/07/22 | [UX da nomenclatura de classes CSS (Cascading Style Sheet)](https://marinamicas.github.io/portfolio/#/saiba-mais/ux-nomenclatura-css) | Front-end, HTML/CSS, Usabilidade |
+| 12/05/22 | [UX do sistema Ponto na Nasajon](https://marinamicas.github.io/portfolio/#/saiba-mais/ux-ponto-nasajon) | UX Research, Usabilidade, Nasajon |
+| 2022 | [Desenhos digitais e manuais](https://marinamicas.github.io/portfolio/#/saiba-mais/ux-desenhos-digitais-e-manuais) | Ilustração, Branding, Figma |
+| 23/08/19 | [A criação dos Jogos](https://marinamicas.github.io/portfolio/#/saiba-mais/ux-a-criacao-dos-jogos) | Evento, Games, Arte |
+| 27/10/11 | [Criação de Banner Interativo com Flash](https://marinamicas.github.io/portfolio/#/saiba-mais/ux-banner-interativo-flash) | Minicurso, Docência, Flash |
+| 27/10/11 | [Animações com Flash para a criação de pré-home](https://marinamicas.github.io/portfolio/#/saiba-mais/ux-pre-home-flash) | Minicurso, Docência, Flash |
+
+**Diversos** (22)
+
+| Data | Recorte | Etiquetas principais |
+|---|---|---|
+| 14/11/26 | [Programa IA para Elas](https://marinamicas.github.io/portfolio/#/saiba-mais/div-ia-para-elas) | Docência, IA, Agentes de IA |
+| 11 a 13/11/26 | [FISWEEK 2026](https://marinamicas.github.io/portfolio/#/saiba-mais/div-fisweek-2026) | Evento, Saúde, Inovação |
+| 23 e 24/09/26 | [Health Tech Summit Rio](https://marinamicas.github.io/portfolio/#/saiba-mais/div-health-tech-summit-rio) | Evento, Saúde, Impressão 3D |
+| 14/08/26 | [Festival da Ciência Viva Zona Oeste](https://marinamicas.github.io/portfolio/#/saiba-mais/div-festival-ciencia-viva-zona-oeste) | Evento, Educação, Impressão 3D |
+| 04 a 07/08/26 | [Rio Innovation Week (RIW) - 6ª Edição](https://marinamicas.github.io/portfolio/#/saiba-mais/div-rio-innovation-week) | Evento, Inovação, IA |
+| 30/07/26 | [78ª Reunião Anual da Sociedade Brasileira para o Progresso da Ciência (SBPC)](https://marinamicas.github.io/portfolio/#/saiba-mais/div-sbpc-78-reuniao-anual) | Evento, Congresso, Inovação |
+| 27/06/26 | [Agente Nicole: agente de inteligência artificial das Naves do Conhecimento](https://marinamicas.github.io/portfolio/#/saiba-mais/div-agente-nicole) | Mentoria, IA, Agentes de IA |
+| 09 a 11/06/26 | [Web Summit 2026](https://marinamicas.github.io/portfolio/#/saiba-mais/div-web-summit-rio-2026) | Evento, Dados, Inovação |
+| 31/05/26 | [Rio2C](https://marinamicas.github.io/portfolio/#/saiba-mais/div-rio2c) | Evento, Indústria criativa, 2026 |
+| 30/05/26 | [Treinamento Comunicação 360° – Nível Gigantes das Vendas](https://marinamicas.github.io/portfolio/#/saiba-mais/div-comunicacao-360) | Curso, Comunicação, Oratória |
+| 24/05/26 | [Claude Impact Lab Rio de Janeiro](https://marinamicas.github.io/portfolio/#/saiba-mais/div-claude-impact-lab-rio) | Hackathon, Reconhecimento, Claude |
+| 06/05/26 | [Seminário de Inteligência Artificial em Gestão Pública - Benchmarking Global](https://marinamicas.github.io/portfolio/#/saiba-mais/div-seminario-ia-gestao-publica) | Evento, IA, Setor público |
+| 27/04/26 | [Seminário de IA de Fronteira e Educação 2026](https://marinamicas.github.io/portfolio/#/saiba-mais/div-seminario-ia-fronteira-educacao) | Evento, IA, Educação |
+| 25 e 26/11/25 | [Seminário INOVA IA 2025](https://marinamicas.github.io/portfolio/#/saiba-mais/div-seminario-inova-ia-2025) | Evento, IA, Pesquisa científica |
+| 22/10/25 | [Design Generativo - Inteligência Artificial na Construção de Conteúdo Visuais](https://marinamicas.github.io/portfolio/#/saiba-mais/div-design-generativo) | Palestra, Docência, IA |
+| 10 a 12/10/25 | [1º lugar no Hackathon de IA da COPPE/UFRJ na saúde pública](https://marinamicas.github.io/portfolio/#/saiba-mais/div-hackathon-ia-coppe-ufrj) | Hackathon, Reconhecimento, IA |
+| 23/05/25 | [E-book: Tulipas no milharal 🌷🌾](https://marinamicas.github.io/portfolio/#/saiba-mais/div-ebook-tulipas-no-milharal) | E-book, IA, IA generativa |
+| 12/05/25 | [Oficina de Engenharia de Prompt de IA na prática](https://marinamicas.github.io/portfolio/#/saiba-mais/div-oficina-engenharia-de-prompt) | Oficina, Docência, IA |
+| 31/07/24 | [Letras para musicar](https://marinamicas.github.io/portfolio/#/saiba-mais/div-letras-para-musicar) | Música, IA generativa, Udio |
+| 05/11/18 | [Utilizando Ícones Inteligentes para Estabelecer Estratégias na Aprendizagem](https://marinamicas.github.io/portfolio/#/saiba-mais/div-icones-inteligentes) | Congresso, Artigo científico, Educação |
+| 29/10 a 01/11/18 | [Protótipo Analógico para a criação do Jogo das Diagonais à Aprendizagem Metacognitiva com Arquitetura de Game Inteligente](https://marinamicas.github.io/portfolio/#/saiba-mais/div-jogo-das-diagonais) | Congresso, Artigo científico, Games |
+| 27/02/09 | [Carta de recomendação da ANP](https://marinamicas.github.io/portfolio/#/saiba-mais/div-carta-de-recomendacao-anp) | Reconhecimento, Carreira, Setor público |
+
+**Formações** (3)
+
+| Data | Recorte | Etiquetas principais |
+|---|---|---|
+| 2020 – 2022 | [Pós-graduação em Inteligência Artificial e Aprendizagem de Máquina](https://marinamicas.github.io/portfolio/#/saiba-mais/edu-puc-minas-ia-e-aprendizagem-de-maquina) | IA, Machine Learning, Dados |
+| 2011 – 2012 | [Licenciatura em Computação](https://marinamicas.github.io/portfolio/#/saiba-mais/edu-feuc-licenciatura-em-computacao) | Computação, Licenciatura, Educação |
+| 2003 – 2009 | [Tecnólogo em Sistemas de Informação](https://marinamicas.github.io/portfolio/#/saiba-mais/edu-faeterj-sistemas-de-informacao) | Sistemas de Informação, Informática, Análise de sistemas |
+
+Os dois recortes mais recentes da rua Desenvolvimento:
+
+- **Holograma Naves do Conhecimento** (19/12/26): projeto desenvolvido em parceria com Iara Bartalini, com apoio da IA Claude, como trabalho final da Escola Brasileira de Arte e Tecnologia (EBAT), polo Rio de Janeiro. Iara iniciou a programação e escolheu a trilha sonora; Marina idealizou o projeto, criou os vídeos no Google Earth e deu continuidade ao código. Usa tecnologias de código aberto: Vosk (modelo vosk-model-small-pt-0.3), Silero VAD, ONNX Runtime Web e Three.js. Botões: Site oficial, LinkedIn, **Pitch (PDF)** e **Comandos para impressão (PDF)**, os dois PDFs guardados em `public/docs/experiencias/`.
+- **O Entrelaçamento Quântico** (04/12/26): projeto autoral que reúne os trabalhos desenvolvidos durante a formação em Arte e Tecnologia na EBAT, com experimentações em Inteligência Artificial, Computação Criativa, Vibe Coding, programação, animação, gamificação e experiências interativas. Botões: Site oficial e LinkedIn.
+
+### 2.10 Recursos de UX/UI e decisões de design
+
+- **Identidade de colagem:** paleta preto, roxo e branco, botões e janelas com recorte de papel levemente inclinado (`clip-path`) e cartões 3D desenhados por código no mesmo estilo, a partir dos dados.
+- **Ícones consistentes:** todos os ícones do topo são PNG de 40 × 40 px com o mesmo traço roxo, preenchimento claro e sombra (`src/assets/ui/icons/`). O ícone da busca por tags (`tag.png`) foi redesenhado nesse padrão.
+- **Menu recolhível:** no computador começa aberto e, recolhido, deixa só o botão **Menu** (e a barra da rota, se houver); a escolha é lembrada no `localStorage`. No celular começa recolhido, mostrando só Menu, Inventário e Buscar tags. Veja [3.1](#31-botões-do-topo-e-menu-recolhível).
+- **Cabeçalho sólido:** o canvas do jogo começa abaixo dele, então contatos, progresso, vidas e contador nunca ficam cobertos.
+- **Avisos que não atrapalham:** o aviso roxo (toast) aparece no alto da área do jogo, longe da bike e dos botões de direção.
+- **Vários caminhos para o mesmo conteúdo:** jogar, buscar por tags, usar o piloto automático, abrir o inventário, emitir o resumo ou ir direto ao currículo.
+- **Acessibilidade:** teclado sempre ativo, foco visível, foco preso dentro das janelas abertas (*focus trap*) e devolvido ao botão de origem, rótulos ARIA, contraste WCAG AA nas etiquetas e botões, e `prefers-reduced-motion` respeitado.
+- **Guia adaptado ao aparelho:** a janela "Como jogar" e o guia de gestos mudam entre computador e celular; no celular o guia abre em tela cheia.
+- **PWA:** o site pode ser instalado no celular e funciona off-line depois da primeira visita (manifesto em `public/manifest.webmanifest`, service worker gerado no build).
+- **Desempenho:** só os cartões perto da bike têm textura (veja [2.8](#28-desempenho)).
 
 ---
 
@@ -149,7 +254,7 @@ Ao abrir o site, um **triângulo neon** é desenhado no chão e a **bike 3D sai 
 |---|---|---|
 | Virar | ◀ ▶ na tela, ou A D / setas laterais | ◀ ▶ na tela |
 | Pedalar / frear e ré / turbo | ▲ / ▼ / ⚡ na tela, ou W / S / Shift | ▲ / ▼ / ⚡ na tela |
-| Arrastar a bike (botões ocultos no 🎮) | clicar na bike e arrastar | tocar na bike e arrastar |
+| Arrastar a bike (botões ocultos no botão **Botões**) | clicar na bike e arrastar | tocar na bike e arrastar |
 | Zoom | roda do mouse, pinça no trackpad ou + / − | pinça com dois dedos |
 | Zoom normal | duplo clique ou 0 | toque duplo |
 | **Buscar por tags** | botão **Buscar tags** (topo) | botão **Buscar tags** (topo) |
@@ -159,15 +264,29 @@ Ao abrir o site, um **triângulo neon** é desenhado no chão e a **bike 3D sai 
 | **Resumo do inventário** | botão **Inventário** → **Emitir resumo** | idem |
 | Sobre a Marina | clicar na miniatura da foto ou atropelar o primeiro recorte | tocar na miniatura ou atropelar o primeiro recorte |
 | Guia de navegação | botão **? Ajuda** | botão **? Ajuda** |
-| Som | botão 🔊 (créditos: Daniel Micas Jardim da Silva) | botão 🔊 |
+| Som | botão **Som** (créditos: Daniel Micas Jardim da Silva) | botão **Som** (dentro do **Menu**) |
+| Recolher / expandir os botões do topo | botão **Menu** | botão **Menu** |
 | Fechar janela / página | Esc | botão × / "voltar" |
 
 - A **câmera segue a bike o tempo todo**. A seta neon no chão, o farol e a lanterna mostram para onde ela aponta.
 - O **teclado está sempre ativo** (acessibilidade); teclas e botões são o mesmo comando, com a mesma precisão, e funcionam juntos.
-- Com os **botões na tela visíveis**, tocar/arrastar a bike não a move. Ocultando os botões (🎮), arrastar a bike faz ela pedalar até o ponto apontado.
+- Com os **botões na tela visíveis**, tocar/arrastar a bike não a move. Ocultando os botões (botão **Botões**), arrastar a bike faz ela pedalar até o ponto apontado.
 - **6 vidas**: árvores e onças tiram 1; cada recorte explodido devolve 1.
 
 Gestos não suportados abrem um **guia de navegação** adaptado ao aparelho. A bike solta um **rastro de partículas** enquanto se move.
+
+### 3.1 Botões do topo e menu recolhível
+
+Logo abaixo do cabeçalho ficam os botões de ação: **Menu**, **Rebobinar** (para a bifurcação, para o início ou resetar tudo), **Inventário** (com o contador `conquistados/total`), **Buscar tags**, **Ajuda**, **Botões** (mostra/oculta os botões de direção) e **Som**.
+
+| | Computador (acima de 600 px) | Celular (até 600 px) |
+|---|---|---|
+| Estado inicial | aberto (todos os botões à vista) | recolhido |
+| Recolhido | só o botão **Menu** (e a barra da rota, se houver uma rota traçada) | **Menu**, **Inventário** e **Buscar tags** |
+| Ao escolher uma opção | o menu continua como está | o menu recolhe sozinho |
+| Memória | a última escolha fica guardada no navegador | sempre começa recolhido |
+
+O código fica em `src/ui/hudMenu.js` (estado e eventos) e no bloco "Menu recolhível" de `src/styles/main.css` (o que some em cada tamanho de tela). O botão **Menu** informa o estado aos leitores de tela (`aria-expanded`).
 
 ---
 
@@ -182,9 +301,11 @@ Gestos não suportados abrem um **guia de navegação** adaptado ao aparelho. A 
 | JavaScript (módulos ES) | — | Todo o código; sem framework de interface (janelas e páginas são HTML gerado em código) |
 | CSS | — | Visual de colagem (preto, roxo e branco), janelas, página "Saiba Mais", busca e barra da rota |
 | GitHub Pages + GitHub Actions | — | Hospedagem estática e publicação automática |
+| Web App Manifest + Service Worker | — | PWA: instalar no celular e jogar off-line (service worker gerado no build pelo `vite.config.js` a partir de `src/pwa/sw-template.js`) |
+| [Abacus](https://abacus.jasoncameron.dev) | — | Contador gratuito de visitantes e visualizações (sem cadastro) |
 | Node.js + Playwright (apenas testes) | 24 / — | `npm test` (dados e piloto) e teste do jogo no navegador, no GitHub Actions |
 
-O site é 100% estático: **não há servidor nem banco de dados**. O progresso fica no `sessionStorage` da aba.
+O site é 100% estático: **não há servidor nem banco de dados**. O progresso fica no `sessionStorage` da aba e a preferência do menu do topo no `localStorage`.
 
 ---
 
@@ -200,7 +321,7 @@ npm run preview   # serve o dist/ localmente
 npm test          # testes de dados, do resumo do inventário e do piloto automático (rodam no Node, sem navegador)
 ```
 
-- **`tests/dados.test.mjs`** confere os arquivos de dados: 17/5/22 recortes nas três ruas e 3 formações, ids únicos, capas existentes (e sem sobras), tags, links e atalhos `[texto](#/saiba-mais/id)` apontando para recortes que existem, e o **PDF do diploma de cada formação** (link `./docs/diplomas/…pdf` e arquivo em `public/`). Também confere a **ordem cronológica decrescente** de cada rua (o mais recente perto da bifurcação), se o `sort` bate com a `date` escrita, se cada arquivo ligado por `./docs/…` existe e tem menos de 95 MB, e **avisa** (⚠, sem falhar) sobre arquivo sobrando em `public/docs/experiencias/` e sobre botões que ainda apontam para o Google Drive/Docs.
+- **`tests/dados.test.mjs`** confere os arquivos de dados: 17/7/22 recortes nas três ruas e 3 formações, ids únicos, capas existentes (e sem sobras), tags, links e atalhos `[texto](#/saiba-mais/id)` apontando para recortes que existem, e o **PDF do diploma de cada formação** (link `./docs/diplomas/…pdf` e arquivo em `public/`). Também confere a **ordem cronológica decrescente** de cada rua (o mais recente perto da bifurcação), se o `sort` bate com a `date` escrita, se cada arquivo ligado por `./docs/…` existe e tem menos de 95 MB, e **avisa** (⚠, sem falhar) sobre arquivo sobrando em `public/docs/experiencias/` e sobre botões que ainda apontam para o Google Drive/Docs.
 - **`tests/resumo.test.mjs`** confere o resumo do botão "Emitir resumo": inventário vazio, parcial e completo, números por rua, porcentagem, período, assuntos mais frequentes, que **nenhum recorte não conquistado aparece pelo nome**, a ordem do mais recente ao mais antigo em cada rua, links, texto, nome do arquivo e data no padrão brasileiro.
 - **`tests/piloto-automatico.test.mjs`** simula o piloto: ele passa por todos os alvos, não encosta nos outros, fica nas ruas e termina a rota.
 - **`tests/jogo-navegador.e2e.mjs`** joga num navegador de verdade (Chromium via Playwright): busca uma tag, liga o piloto, confere os recortes explodidos, abre o "Saiba Mais" e as Formações (com a capa e o PDF do diploma), emite o resumo do inventário, confere a ordem da lista da busca e dos botões ← / →, e abre um vídeo, um áudio e uma imagem do site no visualizador (confere o player, o arquivo servido e a pausa da música de fundo). Roda sozinho no GitHub Actions (veja a [seção 7](#7-publicando-no-github-pages-e-verificação-automática)); localmente exige `npm i --no-save playwright` e o servidor `npm run dev` aberto.
@@ -296,7 +417,7 @@ Regras que o `npm test` confere:
 ### 6.5 Imagens de capa
 
 - **Onde:** `src/assets/covers/`. **Qual arquivo cada recorte usa:** o campo `cover` (nome do arquivo com extensão, igual ao da pasta).
-- **Formatos:** `webp` (recomendado), `png`, `jpg`, `jpeg`, `avif`. **Tamanho:** ~640 px de largura, proporção ≈ 1,3 : 1 e, de preferência, abaixo de 150 KB (são 44 imagens; pastas pesadas deixam o site lento).
+- **Formatos:** `webp` (recomendado), `png`, `jpg`, `jpeg`, `avif`. **Tamanho:** ~640 px de largura, proporção ≈ 1,3 : 1 e, de preferência, abaixo de 150 KB (são 46 imagens; pastas pesadas deixam o site lento).
 - **No cartão 3D** a capa **preenche** o quadro (proporção ≈ 1,3 : 1) e o excesso é cortado nas bordas (foque o centro). **Na página "Saiba Mais"** ela aparece inteira.
 - **Trocar uma capa:** substitua o arquivo mantendo o nome (Ctrl + F5 no navegador se a antiga continuar). **Nome novo:** mude também o campo `cover`.
 - Se o `cover` aponta para um arquivo que não existe, o cartão mostra um espaço lilás e o `npm test` acusa o nome.
@@ -377,7 +498,7 @@ A lógica fica em `src/core/route.js` (planejamento da rota, sem 3D, testável n
 
 ### 6.10 Como conferir se deu certo
 
-1. **`npm test`** (se tiver Node): confere contagens 17/5/22/3, ids únicos, capas, links, diplomas em PDF, `related` e tags, o resumo do inventário, e simula o piloto.
+1. **`npm test`** (se tiver Node): confere contagens 17/7/22/3, ids únicos, capas, links, diplomas em PDF, `related` e tags, o resumo do inventário, e simula o piloto.
 2. **`npm run dev`** e abra o endereço mostrado. Use **Buscar tags** → escolha a tag do recorte → **▶ Piloto automático**: a bike deve ir até ele, explodir e deixar o **"Saiba Mais"** no chão. Abra a página e confira capa, título, data, tags, texto, links e o endereço `#/saiba-mais/<id>`.
 3. **No GitHub:** ao enviar para uma branch ou abrir um Pull Request, a aba **Actions** roda a **Verificar build e jogo**: build, `npm test` e o jogo num navegador de verdade (veja a [seção 7](#7-publicando-no-github-pages-e-verificação-automática)).
 
@@ -569,12 +690,13 @@ portfolio/
 ├── public/                  # copiados sem alteração para o site
 │   ├── favicon.svg, apple-touch-icon.png, og-image.jpg
 │   ├── robots.txt, sitemap.xml
+│   ├── manifest.webmanifest, icons/  # PWA: manifesto e ícones do app instalado
 │   ├── som.mp3              # música de fundo (Daniel Micas Jardim da Silva)
 │   └── docs/                # currículo em PDF, diplomas/ (PDF do diploma de cada formação) e experiencias/ (PDF, vídeo, áudio e imagem dos botões dos recortes)
 ├── docs/MANUAL-DE-ATUALIZACAO.md  # manual passo a passo para iniciantes
 ├── docs/LINKS-DO-GOOGLE-DRIVE.md  # links do Google Drive/Docs: o que já veio para o repositório, o que ainda falta e os links dentro de PDFs
 ├── tests/
-│   ├── dados.test.mjs            # confere os arquivos de dados (17/5/22/3, capas, links, diplomas, tags, ordem cronológica, arquivos do site)
+│   ├── dados.test.mjs            # confere os arquivos de dados (17/7/22/3, capas, links, diplomas, tags, ordem cronológica, arquivos do site)
 │   ├── resumo.test.mjs           # confere o resumo do inventário ("Emitir resumo")
 │   ├── piloto-automatico.test.mjs # simula o piloto automático (rota, alvos, desvios, fim)
 │   └── jogo-navegador.e2e.mjs    # joga num Chromium (Playwright); roda no GitHub Actions
@@ -583,8 +705,9 @@ portfolio/
 │   └── verificar-build.yml       # outras branches e Pull Requests → build + testes + jogo no navegador
 └── src/
     ├── main.js              # "maestro": inicialização, abertura, loop, atropelos, batidas, vidas e piloto
+    ├── pwa.js, pwa/sw-template.js # registro e modelo do service worker (PWA off-line)
     ├── data/
-    │   ├── experiencias.js  # ★ as 44 Experiências (UX/UI Design 17, Desenvolvimento 5, Diversos 22): texto, links, tags, capa
+    │   ├── experiencias.js  # ★ as 46 Experiências (UX/UI Design 17, Desenvolvimento 7, Diversos 22): texto, links, tags, capa
     │   ├── formacoes.js     # ★ as 3 Formações
     │   ├── tags.js          # ★ grupos da janela "Buscar tags"
     │   └── level.js         # ruas (STREETS), cartões (CARD), placas, AUTOPILOT, BIKE, LIVES, FOREST, CRITTERS, SNOW, INTRO, AUDIO…
@@ -593,7 +716,7 @@ portfolio/
     │   ├── covers/          # ★ capas (a imagem da esquerda de cada slide)
     │   ├── images/          # ★ foto de perfil (profile.jpeg)
     │   ├── cutouts/         # recortes que ainda são imagens: placas, avatar, horizonte, decoração
-    │   └── ui/icons/        # ícones do topo
+    │   └── ui/icons/        # ícones do topo (PNG 40 × 40 px, mesmo estilo)
     ├── core/
     │   ├── stage.js         # renderer, cena, câmera, luzes e área do canvas (abaixo do cabeçalho)
     │   ├── physics.js       # mundo cannon-es + materiais de contato
@@ -618,6 +741,9 @@ portfolio/
     │   ├── screens.js       # barra, vidas, item, inventário, zerou, game over, fim das vidas, resetar
     │   ├── resumo.js        # janela do resumo do inventário (botão "Emitir resumo": copiar, baixar, imprimir)
     │   ├── viewer.js        # visualizador em tela cheia: links externos, PDFs e vídeo/áudio/imagem do site
+    │   ├── hudMenu.js       # menu recolhível dos botões do topo (celular e computador)
+    │   ├── a11y.js          # foco preso nas janelas e volta do foco (acessibilidade)
+    │   ├── icons.js         # ícones das janelas (PNG de src/assets/ui/icons e SVG)
     │   ├── onboarding.js, guide.js, controls.js, audio.js, matrix.js, profile.js, modal.js, effects.js
     └── utils/
         ├── cards.js         # desenha o cartão 3D de cada recorte em canvas (capa, título, tags, resumo)
@@ -662,3 +788,13 @@ portfolio/
 - **Contador de visitantes:** via API gratuita [Abacus](https://abacus.jasoncameron.dev); configuração em `VISITORS` (`level.js`).
 - **Sobre a Marina:** a miniatura da foto abre a janela com foto, apresentação, easter egg da bike e contatos.
 - **Zerou:** aparece quando o último recorte é atropelado.
+
+---
+
+## 10. Licença e código aberto
+
+O repositório é **público e aberto para consulta**: qualquer pessoa pode explorar o código, estudar as soluções (mundo 3D, física, piloto automático, busca por tags, PWA, acessibilidade) e usá-las como referência em projetos próprios. O código é todo comentado em português justamente para facilitar esse aprendizado.
+
+- **Código-fonte** (`src/`, `index.html`, `vite.config.js`, `tests/`, `.github/`): licença **MIT**, no arquivo [`LICENSE`](LICENSE). Pode usar, copiar, adaptar e redistribuir, mantendo o aviso de copyright.
+- **Conteúdo pessoal** (textos dos recortes, foto de perfil, capas, currículo, diplomas e demais PDFs, vídeos, áudios e a música *Murasaki*, de Daniel Micas Jardim da Silva): **todos os direitos reservados** aos seus autores. Para reaproveitar o projeto, troque esse conteúdo pelo seu (o [guia de manutenção](#6-guia-de-manutenção-passo-a-passo) mostra onde fica cada coisa).
+- As bibliotecas usadas (Three.js, cannon-es, GSAP, Vite) têm as próprias licenças, indicadas nos pacotes do npm.

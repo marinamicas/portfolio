@@ -4,7 +4,7 @@
    Confere os arquivos de dados que alimentam o jogo (src/data/experiencias.js e formacoes.js),
    para um erro de digitação ao adicionar ou editar um recorte aparecer AQUI, com uma mensagem
    clara, e não como um cartão quebrado no jogo:
-   - as 3 ruas de Experiências têm exatamente 17 (UX/UI Design), 5 (Desenvolvimento) e 22 (Diversos);
+   - as 3 ruas de Experiências têm exatamente 17 (UX/UI Design), 7 (Desenvolvimento) e 22 (Diversos);
    - ids únicos e sem espaços/acentos; datas no formato certo; títulos e textos preenchidos;
    - cada capa existe em src/assets/covers/ (e nenhuma capa está sobrando);
    - cada formação tem o PDF do diploma ligado (links → './docs/diplomas/...pdf') e o arquivo existe em public/;
@@ -31,7 +31,7 @@ const problems = []
 const warn = []
 const fail = (msg) => problems.push(msg)
 
-const EXPECTED = { design: 17, desenvolvimento: 5, diversos: 22 }
+const EXPECTED = { design: 17, desenvolvimento: 7, diversos: 22 }
 const CATEGORY = { design: 'UX/UI Design', desenvolvimento: 'Desenvolvimento', diversos: 'Diversos', formacoes: 'Formações' }
 
 // 1) contagem de recortes por rua (regra do projeto)

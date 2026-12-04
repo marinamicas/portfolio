@@ -196,10 +196,12 @@ button, a, .btn { touch-action: manipulation; }
 
 /* ---------- Menu recolhível do topo (src/ui/hudMenu.js) ----------
    .hud-more agrupa os botões secundários. No computador "display: contents" faz o agrupamento
-   sumir do layout (os botões ficam exatamente como antes) e o botão Menu fica escondido.
+   sumir do layout (os botões ficam exatamente como antes).
+   Computador: o botão Menu vem primeiro; recolhido, só ele fica (e a barra da rota, se houver rota).
    No celular (bloco @media no fim) só Menu, Inventário e Buscar tags aparecem; o resto abre no Menu. */
 .hud-more { display: contents; }
-.hud-menu-toggle { display: none !important; }
+.hud-menu-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 6px; align-self: stretch; }
+.hud-actions.is-collapsed .hud-more, .hud-actions.is-collapsed #btn-inventory, .hud-actions.is-collapsed #btn-search { display: none; }
 .hud-menu-toggle .icon-close { display: none; }
 .hud-menu-toggle[aria-expanded="true"] .icon-open { display: none; }
 .hud-menu-toggle[aria-expanded="true"] .icon-close { display: inline-block; }
@@ -587,12 +589,13 @@ button.chip[aria-pressed="true"]:active, button.chip.on:active { background: var
   .cv-cta { font-size: 17px !important; }
 
   /* Menu recolhível: só Menu, Inventário e Buscar tags à vista; o resto aparece ao tocar em Menu */
-  .hud-menu-toggle { display: inline-flex !important; align-items: center; justify-content: center; order: 0; }
+  .hud-menu-toggle { order: 0; align-self: auto; }
   #btn-inventory { order: 1; }
   #btn-search { order: 2; }
   .hud-more > * { order: 3; }
   .route-bar { order: 4; }
-  .hud-actions.is-collapsed .hud-more { display: none; }
+  /* No celular, recolhido, Inventário e Buscar tags continuam à vista (só os secundários somem) */
+  .hud-actions.is-collapsed #btn-inventory, .hud-actions.is-collapsed #btn-search { display: inline-block; }
   /* Recolhido: o contador de visitantes do cabeçalho também se esconde (aparece ao abrir o Menu) */
   body.hud-collapsed .hud-status .visitors { display: none; }
   /* Com o menu recolhido os botões ocupam uma linha só: aviso e letreiro do rebobinar sobem */

@@ -88,7 +88,7 @@ const scenarios = [
   ['o último recorte de cada rua', { start: { x: 0, z: 0 }, targetIds: union(...['desenvolvimento', 'design', 'diversos', 'formacoes'].map((g) => ids((i) => i.id === ITEMS.filter((j) => j.group === g).at(-1).id))) }],
   ['partindo do meio da rua Diversos', { start: { x: -14, z: -300 }, heading: 0, targetIds: union(byTag('Games'), byTag('Docência')) }],
   ['partindo da floresta, fora da rua', { start: { x: 22, z: -10 }, heading: 1.0, targetIds: byTag('Educação') }],
-  ['TODOS os recortes (48)', { start: { x: 0, z: 0 }, targetIds: new Set(ITEMS.map((i) => i.id)) }],
+  ['TODOS os recortes (50)', { start: { x: 0, z: 0 }, targetIds: new Set(ITEMS.map((i) => i.id)) }],
 ]
 
 let failed = 0

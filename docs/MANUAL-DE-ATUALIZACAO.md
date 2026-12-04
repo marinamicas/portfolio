@@ -128,7 +128,7 @@ portfolio/
 └── src/
     ├── main.js             ← "maestro": junta tudo, roda o loop do jogo, atropelos, batidas e vidas
     ├── data/
-    │   ├── experiencias.js ← ★ as 44 Experiências (texto, links, tags, capa)
+    │   ├── experiencias.js ← ★ as 46 Experiências (texto, links, tags, capa)
     │   ├── formacoes.js    ← ★ as 3 Formações
     │   ├── tags.js         ← ★ grupos da janela "Buscar tags"
     │   └── level.js        ← ajustes: ruas, cartões, placas, piloto automático, bike, vidas, floresta, bichos, som…
@@ -801,9 +801,9 @@ Aparece embaixo da barra de conhecimento e na tela inicial:
 - **Em desenvolvimento** (`npm run dev`) os números só são lidos, nunca somados.
 - O serviço usado é o **Abacus** (https://abacus.jasoncameron.dev): gratuito, sem cadastro.
 
-**Mudar a data de início:** em `level.js`, troque `since: '2026-10-22'` (formato AAAA-MM-DD).
+**Mudar a data de início:** em `level.js`, troque `since: '2026-12-04'` (formato AAAA-MM-DD).
 
-**Zerar a contagem** (feito em 22/10/2026): troque o `namespace` por um nome novo, de preferência com a
+**Zerar a contagem** (feito em 22/10/2026 e de novo em 04/12/2026): troque o `namespace` por um nome novo, de preferência com a
 data (ex.: `'marinamicas-portfolio-2027-01-01'`), e ajuste `since`. Os números começam do zero e todos os
 aparelhos voltam a contar como visitantes únicos (a marca do aparelho inclui o namespace).
 Em `npm run dev`, um namespace novo mostra "0" e o console registra um erro 404: é normal, o serviço só
@@ -1040,7 +1040,7 @@ Rode o projeto (`npm run dev`) e confira esta lista:
 - [ ] "Manter o inventário" → volta ao início com tudo conquistado.
 - [ ] "Resetar tudo" → contador volta a `0/…` e todos os recortes ficam de pé.
 - [ ] Coletar tudo e recarregar a página → nenhum aviso aparece.
-- [ ] O contador "Visitantes: … (desde 22/10/2026)" aparece no cabeçalho.
+- [ ] O contador "Visitantes: … (desde 04/12/2026)" aparece no cabeçalho.
 - [ ] Roda do mouse / pinça do trackpad aproxima e afasta a câmera sem dar zoom na página; duplo clique volta ao normal.
 - [ ] Atropelar um recorte: câmera lenta, aproximação e tremida, e depois tudo volta ao normal.
 - [ ] No modo celular do F12: cabeçalho em duas linhas, botões nas bordas, pinça dá zoom, toque duplo volta ao normal.

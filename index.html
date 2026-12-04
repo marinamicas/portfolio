@@ -215,10 +215,11 @@
 
   <!-- HUD: botões de ação (logo abaixo do cabeçalho, à esquerda). Cliques tratados em src/ui/screens.js,
        src/ui/guide.js, src/ui/controls.js, src/ui/audio.js e src/ui/hudMenu.js.
-       No celular, só Menu, Inventário e Buscar tags ficam à vista: os botões secundários (dentro de .hud-more)
-       começam recolhidos e aparecem ao tocar em "Menu" (src/ui/hudMenu.js). No computador tudo fica visível. -->
+       O botão "Menu" recolhe e expande os botões (src/ui/hudMenu.js). No celular, recolhido, só Menu, Inventário
+       e Buscar tags ficam à vista (os secundários, dentro de .hud-more, aparecem ao tocar em "Menu"). No computador
+       começa aberto e, recolhido, fica só o botão Menu. -->
   <div class="hud-actions is-collapsed" id="hud-actions">
-    <!-- Expansor do celular: mostra/oculta os botões secundários (escondido no computador) -->
+    <!-- Expansor: recolhe/expande os botões do topo (celular e computador) -->
     <button id="btn-menu" class="hud-menu-toggle" type="button" aria-expanded="false" aria-controls="hud-more-a hud-more-b" aria-label="Menu: mais opções">
       <svg class="ui-icon icon-open" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
       <svg class="ui-icon icon-close" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
@@ -240,7 +241,7 @@
     <button id="btn-inventory" aria-haspopup="dialog"><img src="./src/assets/ui/icons/experiencias.png" alt="" style="vertical-align: middle;"> <span class="label">Inventário</span> <span id="inventory-count">0/0</span></button>
     <!-- Busca por tags: escolhe etiquetas, traça a rota até os recortes e liga o piloto automático (src/ui/search.js).
          Ícone: src/assets/ui/icons/tag.png -->
-    <button id="btn-search" aria-haspopup="dialog" aria-label="Buscar por tags"><img src="./src/assets/ui/icons/tag.png" alt="" class="btn-icon" width="22" height="22" style="vertical-align: middle;"> <span class="label">Buscar tags</span></button>
+    <button id="btn-search" aria-haspopup="dialog" aria-label="Buscar por tags"><img src="./src/assets/ui/icons/tag.png" alt="" class="btn-icon" width="40" height="40" style="vertical-align: middle;"> <span class="label">Buscar tags</span></button>
     <div class="hud-more" id="hud-more-b">
       <button id="btn-help" aria-haspopup="dialog" aria-label="Ajuda: como jogar"><img src="./src/assets/ui/icons/ajuda.png" alt="" style="vertical-align: middle;"> <span class="label">Ajuda</span></button>
       <!-- Mostra/oculta os botões de direção na tela. Ocultos = arrastar a bike com o dedo/mouse -->

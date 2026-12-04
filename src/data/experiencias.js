@@ -1,5 +1,5 @@
 /* ==========================================================================
-   EXPERIÊNCIAS — os 44 recortes das 3 ruas (UX/UI Design, Desenvolvimento, Diversos)
+   EXPERIÊNCIAS — os 46 recortes das 3 ruas (UX/UI Design, Desenvolvimento, Diversos)
 
    Cada objeto abaixo vem de UM slide do PDF/PPTX "Minhas experiências". Este arquivo
    só tem dados (nenhuma lógica): o jogo desenha o cartão 3D, a janela, a janela presa
@@ -26,7 +26,7 @@
    ========================================================================== */
 
 export const EXPERIENCES = [
-  /* ══════════ DESENVOLVIMENTO · 5 recortes ══════════ */
+  /* ══════════ DESENVOLVIMENTO · 7 recortes ══════════ */
   {
     id: 'dev-meu-site-e-acessivel',
     slide: 45, // número do slide no PDF/PPTX de origem
@@ -117,6 +117,46 @@ export const EXPERIENCES = [
       { label: 'Site oficial', url: 'https://marinamicas.github.io/portfolio/' },
       { label: 'LinkedIn', url: 'https://lnkd.in/p/daekdTde' },
     ],
+  },
+  {
+    id: 'dev-holograma-naves-do-conhecimento',
+    slide: 1, // página 1 do PDF "Minha experiência - atualização"
+    group: 'desenvolvimento',
+    title: 'Holograma Naves do Conhecimento',
+    date: '19/12/26',
+    sort: '2026-12-19', // AAAA-MM-DD: só ordena os recortes na rua (do mais recente ao mais antigo)
+    cover: 'dev-holograma-naves-do-conhecimento.webp', // arquivo em src/assets/covers/
+    tags: ['Desenvolvimento', 'Holograma', 'Comandos de voz', 'Naves do Conhecimento', 'EBAT', 'Arte', 'Código aberto', 'Claude', 'IA', 'Three.js', 'Vosk', 'Silero VAD', 'ONNX Runtime Web', 'Google Earth', 'Vídeo', 'Música', '2026'],
+    paragraphs: [
+      'Projeto que desenvolvi em parceria com [Iara Bartalini](https://www.linkedin.com/in/iaiakedemy), com apoio da [IA Claude](https://claude.ai/new), como trabalho final da [Escola Brasileira de Arte e Tecnologia (EBAT), polo Rio de Janeiro](https://ebat.com.br/rio/).',
+      'Iara iniciou a programação e escolheu a trilha sonora, enquanto eu idealizei o projeto, criei os vídeos no Google Earth e dei continuidade ao código. A aplicação utiliza tecnologias de código aberto, como [Vosk](https://github.com/ccoreilly/vosk-browser) (modelo [vosk-model-small-pt-0.3](https://alphacephei.com/vosk/models)), [Silero VAD](https://github.com/snakers4/silero-vad), [ONNX Runtime Web](https://onnxruntime.ai/docs/get-started/with-javascript/web.html) e [Three.js](https://github.com/mrdoob/three.js).',
+    ],
+    links: [
+      { label: 'Site oficial', url: 'https://projetos-ebat.github.io/holograma-naves/' },
+      { label: 'LinkedIn', url: 'https://lnkd.in/p/dT_tkn9E' },
+      { label: 'Pitch (PDF)', url: './docs/experiencias/dev-holograma-naves-do-conhecimento--pitch-pdf.pdf' },
+      { label: 'Comandos para impressão (PDF)', url: './docs/experiencias/dev-holograma-naves-do-conhecimento--comandos-para-impressao-pdf.pdf' },
+    ],
+    related: ['dev-entrelacamento-quantico'],
+  },
+  {
+    id: 'dev-entrelacamento-quantico',
+    slide: 2, // página 2 do PDF "Minha experiência - atualização"
+    group: 'desenvolvimento',
+    title: 'O Entrelaçamento Quântico',
+    date: '04/12/26',
+    sort: '2026-12-04', // AAAA-MM-DD: só ordena os recortes na rua (do mais recente ao mais antigo)
+    cover: 'dev-entrelacamento-quantico.webp', // arquivo em src/assets/covers/
+    tags: ['Desenvolvimento', 'Arte', 'Inovação', 'EBAT', 'IA', 'Inteligência artificial', 'Computação criativa', 'Vibe coding', 'Animação', 'Gamificação', 'Experiências interativas', '2026'],
+    paragraphs: [
+      'O Entrelaçamento Quântico é meu projeto autoral que reúne os trabalhos desenvolvidos durante minha formação em Arte e Tecnologia na [EBAT](https://ebat.com.br/rio/), explorando a integração entre arte, inovação e tecnologia por meio de experimentações com Inteligência Artificial, Computação Criativa, Vibe Coding, programação, animação, gamificação e experiências interativas.',
+      'Uma jornada de aprendizado, criatividade e transformação de ideias em projetos autorais.',
+    ],
+    links: [
+      { label: 'Site oficial', url: 'https://projetos-ebat.github.io/O-Entrelacamento-Quantico/' },
+      { label: 'LinkedIn', url: 'https://lnkd.in/p/d-vvNYgC' },
+    ],
+    related: ['dev-holograma-naves-do-conhecimento'],
   },
   /* ══════════ UX/UI DESIGN · 17 recortes ══════════ */
   {
