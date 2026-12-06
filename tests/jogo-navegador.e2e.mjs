@@ -123,7 +123,9 @@ async function buscarEtiqueta(page, etiqueta) {
   await page.click('#btn-search')
   await page.waitForSelector('.search-ui')
   if (await page.locator('[data-search-clear]:not([disabled])').count()) await page.click('[data-search-clear]') // tira a escolha anterior
-  await page.click(`.search-ui .chip[data-key="${normalize(etiqueta)}"]`)
+  // a janela mostra só a caixa de busca: digita a etiqueta e escolhe a sugestão que aparece logo abaixo
+  await page.fill('.search-filter input', etiqueta)
+  await page.click(`.search-suggest .chip[data-key="${normalize(etiqueta)}"]`)
   const resumo = await page.locator('.search-summary').innerText()
   const encontrados = Number(/^(\d+)/.exec(resumo)?.[1] ?? 0)
   assert(encontrados === esperados.length, `busca "${etiqueta}" mostra ${esperados.length} recortes`, resumo)

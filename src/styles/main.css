@@ -470,7 +470,6 @@ button.chip[aria-pressed="true"]:active, button.chip.on:active { background: var
 
 /* ---------- Busca por tags (src/ui/search.js) ---------- */
 .search-card { width: min(700px, 94vw); }
-.search-help { font-size: 14px; opacity: .8; margin-bottom: 12px !important; }
 .search-title { display: flex; align-items: center; gap: 10px; }
 .search-filter input { width: 100%; padding: 10px 12px; margin-bottom: 10px; font: inherit; border: 2px solid var(--black); background: #fff; color: var(--black); }
 /* Texto de exemplo da caixa: cinza escuro (o padrão do navegador às vezes fica claro demais) */
@@ -496,15 +495,26 @@ button.chip[aria-pressed="true"]:active, button.chip.on:active { background: var
 .search-group-count { margin-left: auto; padding: 1px 6px; background: var(--purple); color: var(--white); font-size: 11px; letter-spacing: 0; text-transform: none; }
 .search-group-count:empty { display: none; }
 .search-group .chips { margin-bottom: 8px; }
-/* Barra com "Recolher etiquetas" e "Abrir/Fechar todos os grupos" */
-.search-toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-.search-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border: 2px solid var(--purple); background: #fff; color: var(--purple-dark);
-  font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
-.search-toggle:hover, .search-toggle:focus-visible { background: var(--lilac-soft); }
-.search-toggle-icon { width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-135deg); margin-top: 4px; }
-.search-toggle[aria-expanded="false"] .search-toggle-icon { transform: rotate(45deg); margin-top: -4px; }
-/* Etiquetas recolhidas: some também o texto de ajuda, sobrando as escolhidas, a lista de recortes e os botões */
-.search-ui.picker-closed .search-help { display: none; }
+/* Etiquetas sugeridas logo abaixo da caixa de busca (aparecem conforme a pessoa digita) */
+.search-suggest { margin: -2px 0 8px; }
+.search-suggest .chips { margin-bottom: 4px; }
+/* Link "Ver todas as tags" / "Ocultar todas as tags" */
+.search-all-toggle { display: block; margin: 0 0 12px auto; padding: 2px 0; border: 0; background: none; color: var(--purple-dark); font: inherit; font-size: 14px;
+  font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.search-all-toggle:hover, .search-all-toggle:focus-visible { color: var(--purple); }
+.search-all { margin-bottom: 10px; }
+.search-chosen { margin-bottom: 4px; }
+/* Ícone "i" ao lado de Piloto automático e Traçar rota: o balão ocupa a largura da área dos botões, logo acima deles */
+.search-actions { position: relative; }
+.btn-info-wrap { display: inline-flex; align-items: center; gap: 6px; }
+.info-btn { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--purple); background: #fff; color: var(--purple-dark);
+  font: italic 800 15px/1 Georgia, 'Times New Roman', serif; cursor: help; padding: 0; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.info-btn:hover, .info-btn:focus-visible, .info-btn[aria-expanded="true"] { background: var(--purple); color: #fff; }
+.info-tip { display: none; position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); z-index: 3; padding: 10px 12px; background: var(--black); color: var(--white);
+  font-size: 14px; font-weight: 600; line-height: 1.45; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); pointer-events: none; }
+.info-btn[aria-expanded="true"] + .info-tip { display: block; }
+@media (hover: hover) { .info-btn:hover + .info-tip { display: block; } }
+.info-btn:focus-visible + .info-tip { display: block; }
 .search-summary { margin: 12px 0 8px !important; min-height: 1.2em; font-weight: 700; }
 .search-results { list-style: none; padding: 0; display: grid; gap: 6px; max-height: 22vh; overflow: auto; margin-bottom: 14px; overscroll-behavior: contain; }
 /* Lista de recortes encontrados recolhível (no celular começa fechada) */
@@ -634,7 +644,6 @@ button.chip[aria-pressed="true"]:active, button.chip.on:active { background: var
   .guide-card .actions { bottom: calc(-1 * max(20px, env(safe-area-inset-bottom))); padding-bottom: max(16px, env(safe-area-inset-bottom)); }
 
   /* Busca por tags no celular: ajuda mais curta e aviso compacto */
-  .search-help { font-size: 13px; }
   .search-notice { font-size: 13px; padding: 8px 10px; }
 }
 

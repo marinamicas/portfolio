@@ -8,7 +8,7 @@ O visitante pedala uma bicicleta de papel por um mundo de colagem digital, atrop
 
 - **Oito novos recortes na rua Desenvolvimento** (agora com **15**; o jogo tem **58**): *Literadados*, *Jogo de RPG: Protocolo Produção*, *Modo Ave*, *Canivete Brasileiro*, *Jogo de RPG: mundo exploratório da Linguagem de Programas*, *Diário de Saúde*, *Arte & Tecnologia* e *Agente Inteligente através de ChatBot de documentos PDF*, cada um na posição da sua data.
 - **Links que não abrem dentro do jogo** (LinkedIn, GitHub, Instagram…) agora abrem **direto em nova guia**, sem precisar copiar o endereço. O jogo continua aberto na guia original.
-- **Janela "Buscar tags" recolhível** (celular e computador): grupos de etiquetas abrem e fecham pelo nome (começa aberto só "Categoria"), e o botão **Recolher etiquetas** esconde filtro, modo e grupos, deixando só as escolhidas, a lista de recortes e os botões.
+- **Nova janela "Buscar tags"** (celular e computador): só a caixa de busca, com as etiquetas aparecendo logo abaixo enquanto você digita, o link **Ver todas as tags** para a lista completa e um ícone **"i"** explicando Piloto automático e Traçar rota.
 - **Currículo em PDF atualizado** com os novos projetos.
 
 ### Versão anterior (04/12/2026)
@@ -115,11 +115,12 @@ Cada página tem **endereço próprio**: `https://marinamicas.github.io/portfoli
 
 O botão **"Buscar tags"** (topo) abre uma janela com todas as etiquetas dos recortes, organizadas em grupos (Categoria, Tipo de experiência, Assunto, Design e UX, Ferramentas, Organizações, Ano):
 
-- os grupos **abrem e fecham** tocando no nome (começa aberto só "Categoria"; o número ao lado mostra quantas etiquetas do grupo estão escolhidas). O botão **Abrir/Fechar todos os grupos** faz isso de uma vez e, ao digitar no filtro, os grupos com etiquetas encontradas abrem sozinhos;
-- o botão **Recolher etiquetas** esconde filtro, modo e grupos, deixando à vista só as etiquetas escolhidas, a lista de recortes e os botões (ideal no celular). **Mostrar etiquetas** traz tudo de volta;
+- a janela começa **enxuta**: só a caixa de busca. Conforme você digita, as etiquetas que combinam aparecem **logo abaixo** (as mais usadas primeiro), sem se importar com acentos e maiúsculas;
+- o link **Ver todas as tags** abre a lista completa por grupos; cada grupo abre e fecha tocando no nome (começa aberto só "Categoria") e mostra quantas etiquetas dele estão escolhidas;
+- depois da primeira escolha aparecem as etiquetas escolhidas (com × para tirar), o resumo e a lista de recortes; o modo "Qualquer uma"/"Todas juntas" só aparece com 2 ou mais etiquetas;
+- **Piloto automático** e **Traçar rota** têm um ícone **"i"**: passe o mouse, foque pelo teclado, toque ou mantenha pressionado para ver o que cada botão faz;
 - escolha uma ou mais etiquetas; a lista mostra na hora **quais recortes combinam**, em **ordem cronológica decrescente** (do mais recente ao mais antigo, misturando as ruas);
 - o modo **"Qualquer uma"** (OU) junta os recortes que têm pelo menos uma etiqueta; **"Todas juntas"** (E) só os que têm todas;
-- a caixa de filtro encontra etiquetas por texto, sem se importar com acentos e maiúsculas ("saude" acha "Saúde");
 - **"Traçar rota"** desenha no chão uma **linha neon com setas** até os recortes encontrados (só os que ainda estão de pé) e marca cada um com um marcador; o caminho segue as ruas do mapa;
 - **"Piloto automático"** faz o mesmo e liga a direção automática.
 
@@ -791,7 +792,7 @@ portfolio/
 - **Primeiro recorte:** cartão com a foto; ao ser atropelado abre a janela "Sobre a Marina" e depois fica preso no chão como os outros.
 - **Experiências e Formações:** cartões desenhados em código; ao explodir, abrem a janela com o resumo, ficam presos no chão com o botão **"Saiba Mais"** e entram no inventário.
 - **"Saiba Mais":** página em tela cheia gerada dos dados, com capa, título, data, tags, texto completo e links; tem endereço próprio (`#/saiba-mais/<id>`), pausa o jogo enquanto está aberta e fecha com Esc ou "voltar".
-- **Busca por tags:** janela com etiquetas agrupadas, filtro por texto, modo "Qualquer uma"/"Todas juntas", lista dos recortes encontrados (e os que já foram conquistados, com o "Saiba Mais").
+- **Busca por tags:** janela enxuta com a caixa de busca (etiquetas sugeridas logo abaixo enquanto digita), "Ver todas as tags" com os grupos recolhíveis, modo "Qualquer uma"/"Todas juntas" (com 2 ou mais etiquetas), ícones "i" explicando Piloto automático e Traçar rota, e a lista dos recortes encontrados (e os que já foram conquistados, com o "Saiba Mais").
 - **Rota:** linha neon com setas no chão até os recortes ainda de pé; barra no topo com o andamento.
 - **Piloto automático:** explode todos os recortes da rota (e só eles); contorna os outros; qualquer comando manual devolve o controle; pausa com janelas abertas.
 - **Fim de rota:** cada rua termina numa placa com uma frase poética.

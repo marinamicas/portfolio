@@ -1,7 +1,7 @@
 import { GROUPS, ITEMS, mostRecentFirst } from '../data/level.js'
 import { state } from '../core/state.js'
 import { escapeHTML } from '../utils/richText.js'
-import { buildTagIndex, filterGroups, matchItems, normalize } from '../utils/tagIndex.js'
+import { buildTagIndex, matchItems, normalize } from '../utils/tagIndex.js'
 import { clearRoute, onRouteChange, routeState, showRoute, startAutopilot, stopAutopilot } from '../world/autopilot.js'
 import { toast } from './effects.js'
 import { ui } from './modal.js'
@@ -20,9 +20,11 @@ import { blurIfPointer } from './a11y.js'
    Enquanto há uma rota, a barra #route-bar (dentro do HUD) mostra o progresso e os botões
    Piloto automático / Parar / Limpar.
 
-   Para a janela não ficar poluída (principalmente no celular): os grupos de etiquetas são recolhíveis
-   (começa aberto só "Categoria") e o botão "Recolher etiquetas" esconde filtro, modo e grupos de uma vez,
-   deixando à vista só as etiquetas escolhidas, a lista de recortes e os botões. Vale no celular e no computador.
+   Janela enxuta (celular e computador): só a caixa de busca. Conforme a pessoa digita, as etiquetas que
+   combinam aparecem logo abaixo; o link "Ver todas as tags" abre a lista completa por grupos (recolhíveis,
+   começa aberto só "Categoria"). As escolhidas, o modo "Qualquer uma"/"Todas juntas" (só com 2 ou mais),
+   o resumo e a lista de recortes aparecem depois da primeira escolha. Os botões Piloto automático e
+   Traçar rota têm um ícone "i" que explica o que fazem (mouse por cima, foco, toque ou toque longo).
 
    As etiquetas vêm dos próprios recortes (campo `tags` em src/data/experiencias.js e formacoes.js):
    etiqueta nova aparece aqui sozinha. A escolha fica guardada enquanto a página estiver aberta.
@@ -51,10 +53,12 @@ let mode = 'or'
 let query = ''
 /** Elementos da janela aberta (null enquanto fechada). */
 let els = null
-/** true = área das etiquetas (filtro, modo e grupos) à vista; false = recolhida. Vale para celular e computador. */
-let pickerOpen = true
-/** Grupos de etiquetas abertos (ids de src/data/tags.js). Começa só com "Categoria" para a janela ficar enxuta. */
+/** true = lista completa de etiquetas ("Ver todas as tags") aberta. Começa fechada: a janela mostra só a busca. */
+let allOpen = false
+/** Grupos abertos dentro de "Ver todas as tags" (ids de src/data/tags.js). Começa só com "Categoria". */
 const openGroups = new Set(['categoria'])
+/** Máximo de etiquetas sugeridas logo abaixo da caixa de busca (as mais usadas primeiro). */
+const MAX_SUGGEST = 24
 
 /** Ids dos recortes que combinam com as etiquetas escolhidas. */
 const matched = () => matchItems(index, selected, mode)
@@ -68,38 +72,54 @@ function shellHTML() {
   return `<div class="search-ui">
     <p class="tag">Busca</p>
     <h2 class="search-title">${tagIconHTML('', 28)} Buscar por tags</h2>
-    <p class="search-help">Escolha etiquetas para ver quais recortes combinam. O jogo traça o caminho até eles no mapa e, se você quiser, a bike vai sozinha, explodindo todos pelo caminho.</p>
-    <div class="search-toolbar">
-      <button type="button" class="search-toggle" data-search-picker aria-controls="search-picker">
-        <span class="search-toggle-icon" aria-hidden="true"></span><span class="search-toggle-text"></span>
-      </button>
-      <button type="button" class="search-toggle" data-search-groups-all aria-controls="search-groups"></button>
+    <label class="search-filter">
+      <span class="sr-only">Buscar etiquetas</span>
+      <input type="search" placeholder="Filtrar etiquetas (ex.: saúde, figma, 2025)" autocomplete="off" spellcheck="false" value="${escapeHTML(query)}" aria-controls="search-suggest">
+    </label>
+    <div class="search-suggest hidden" id="search-suggest" aria-live="polite" aria-label="Etiquetas encontradas"></div>
+    <button type="button" class="search-all-toggle" data-search-all aria-controls="search-all" aria-expanded="false">Ver todas as tags</button>
+    <div class="search-all hidden" id="search-all">
+      <div class="search-groups" id="search-groups" role="region" aria-label="Todas as etiquetas" tabindex="-1"></div>
     </div>
-    <div class="search-picker" id="search-picker">
-      <label class="search-filter">
-        <span class="sr-only">Filtrar etiquetas</span>
-        <input type="search" placeholder="Filtrar etiquetas (ex.: saúde, figma, 2025)" autocomplete="off" spellcheck="false" value="${escapeHTML(query)}" aria-controls="search-groups">
-      </label>
-      <div class="search-mode" role="group" aria-label="Como combinar as etiquetas escolhidas">
-        <button type="button" data-mode="or" aria-describedby="search-mode-hint">Qualquer uma</button>
-        <button type="button" data-mode="and" aria-describedby="search-mode-hint">Todas juntas</button>
+    <div class="search-chosen hidden">
+      <div class="search-selected" aria-live="polite" aria-label="Etiquetas escolhidas"></div>
+      <div class="search-mode-box hidden">
+        <div class="search-mode" role="group" aria-label="Como combinar as etiquetas escolhidas">
+          <button type="button" data-mode="or" aria-describedby="search-mode-hint">Qualquer uma</button>
+          <button type="button" data-mode="and" aria-describedby="search-mode-hint">Todas juntas</button>
+        </div>
+        <p class="search-mode-hint" id="search-mode-hint"></p>
       </div>
-      <p class="search-mode-hint" id="search-mode-hint"></p>
-      <div class="search-groups" id="search-groups" role="region" aria-label="Lista de etiquetas" tabindex="-1"></div>
+      <p class="search-summary" aria-live="polite"></p>
+      <details class="search-results-box">
+        <summary>Ver recortes encontrados</summary>
+        <ul class="search-results" aria-label="Recortes encontrados"></ul>
+      </details>
     </div>
-    <div class="search-selected" aria-live="polite" aria-label="Etiquetas escolhidas"></div>
-    <p class="search-summary" aria-live="polite"></p>
-    <details class="search-results-box">
-      <summary>Ver recortes encontrados</summary>
-      <ul class="search-results" aria-label="Recortes encontrados"></ul>
-    </details>
     <div class="actions search-actions">
       <p class="search-notice hidden" id="search-notice" role="status"></p>
-      <button type="button" class="btn" data-search-go aria-describedby="search-notice">${ICONS.play} Piloto automático</button>
-      <button type="button" class="btn" data-search-route aria-describedby="search-notice">Traçar rota</button>
+      ${withInfo(`<button type="button" class="btn" data-search-go aria-describedby="search-notice">${ICONS.play} Piloto automático</button>`, 'go', INFO.go)}
+      ${withInfo('<button type="button" class="btn" data-search-route aria-describedby="search-notice">Traçar rota</button>', 'route', INFO.route)}
       <button type="button" class="btn ghost" data-search-clear>Limpar escolha</button>
     </div>
   </div>`
+}
+
+/** Explicações dos ícones "i" ao lado dos botões (aparecem ao passar o mouse, focar pelo teclado, tocar ou manter pressionado). */
+const INFO = {
+  go: 'A bike vai sozinha pela rota até os recortes encontrados e explode todos eles pelo caminho. Qualquer tecla, botão de direção ou arraste da bike devolve o controle para você.',
+  route: 'Desenha no chão uma linha neon com setas até os recortes encontrados. Você pedala seguindo a linha, no seu ritmo, e pode ligar o piloto automático depois.',
+}
+
+/**
+ * Botão + ícone "i" com a explicação (balão). O "i" é um botão separado (não dá para pôr um botão dentro do outro).
+ * @param {string} buttonHTML HTML do botão principal
+ * @param {string} id sufixo único do balão
+ * @param {string} text explicação
+ * @returns {string} HTML
+ */
+function withInfo(buttonHTML, id, text) {
+  return `<span class="btn-info-wrap">${buttonHTML}<button type="button" class="info-btn" data-info="${id}" aria-label="O que este botão faz?" aria-describedby="info-${id}" aria-expanded="false">i</button><span class="info-tip" id="info-${id}" role="tooltip">${escapeHTML(text)}</span></span>`
 }
 
 /** Explicação curta do modo escolhido (aparece logo abaixo dos dois botões de modo). */
@@ -127,42 +147,54 @@ function blockReason(found, pending) {
   return ''
 }
 
+/** Botão de uma etiqueta (marcável). */
+const chipHTML = (t) =>
+  `<button type="button" class="chip" data-key="${escapeHTML(t.key)}" aria-pressed="${selected.has(t.key)}">${escapeHTML(t.name)} <small>${t.count}</small></button>`
+
 /**
- * Preenche as listas de etiquetas por grupo (refeito só quando o texto do filtro muda).
- * Cada grupo é recolhível (<details>): abre/fecha tocando no nome. Com texto no filtro, todos os
- * grupos que sobraram abrem sozinhos, para mostrar as etiquetas encontradas.
+ * Lista completa ("Ver todas as tags"): todas as etiquetas por grupo, cada grupo recolhível (<details>).
+ * Montada uma vez por abertura da janela.
  */
 function renderGroups() {
-  const groups = filterGroups(index, query)
-  const filtering = !!normalize(query)
-  els.groups.innerHTML = groups.length
-    ? groups
-        .map(
-          (g) => `<details class="search-group" data-group="${escapeHTML(g.id)}" ${filtering || openGroups.has(g.id) ? 'open' : ''}>
-            <summary><span class="search-group-name">${escapeHTML(g.label)}</span> <small class="search-group-count"></small></summary>
-            <div class="chips">${g.tags
-              .map((t) => `<button type="button" class="chip" data-key="${escapeHTML(t.key)}" aria-pressed="${selected.has(t.key)}">${escapeHTML(t.name)} <small>${t.count}</small></button>`)
-              .join('')}</div>
-          </details>`,
-        )
-        .join('')
+  els.groups.innerHTML = index.groups
+    .map(
+      (g) => `<details class="search-group" data-group="${escapeHTML(g.id)}" ${openGroups.has(g.id) ? 'open' : ''}>
+        <summary><span class="search-group-name">${escapeHTML(g.label)}</span> <small class="search-group-count"></small></summary>
+        <div class="chips">${g.tags.map(chipHTML).join('')}</div>
+      </details>`,
+    )
+    .join('')
+}
+
+/**
+ * Sugestões logo abaixo da caixa de busca: conforme a pessoa digita, aparecem as etiquetas que
+ * combinam (as mais usadas primeiro). Sem texto digitado, nada aparece (a janela fica enxuta).
+ */
+function renderSuggest() {
+  if (!normalize(query)) {
+    els.suggest.innerHTML = ''
+    els.suggest.classList.add('hidden')
+    return
+  }
+  // só pelo nome da etiqueta (o nome do grupo não conta: "des" traria todo o grupo "Design e UX")
+  const q = normalize(query)
+  const tags = index.groups
+    .flatMap((g) => g.tags)
+    .filter((t) => t.key.includes(q))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'pt-BR'))
+  els.suggest.classList.remove('hidden')
+  els.suggest.innerHTML = tags.length
+    ? `<div class="chips">${tags.slice(0, MAX_SUGGEST).map(chipHTML).join('')}</div>${tags.length > MAX_SUGGEST ? `<p class="search-empty">Mostrando ${MAX_SUGGEST} de ${tags.length}. Digite mais para refinar.</p>` : ''}`
     : '<p class="search-empty">Nenhuma etiqueta com esse texto.</p>'
 }
 
-/** Atualiza os botões de recolher (área das etiquetas e "abrir/fechar todos os grupos") e a contagem de cada grupo. */
+/** Atualiza o link "Ver todas as tags" e a contagem de escolhidas em cada grupo. */
 function renderToggles() {
-  els.picker.classList.toggle('hidden', !pickerOpen)
-  els.root.classList.toggle('picker-closed', !pickerOpen)
-  const pick = els.root.querySelector('[data-search-picker]')
-  pick.setAttribute('aria-expanded', String(pickerOpen))
-  pick.querySelector('.search-toggle-text').textContent = pickerOpen ? 'Recolher etiquetas' : `Mostrar etiquetas${selected.size ? ` (${selected.size} escolhida${selected.size > 1 ? 's' : ''})` : ''}`
-  const all = els.root.querySelector('[data-search-groups-all]')
-  const details = [...els.groups.querySelectorAll('details.search-group')]
-  const anyOpen = details.some((d) => d.open)
-  all.classList.toggle('hidden', !pickerOpen || !details.length)
-  all.textContent = anyOpen ? 'Fechar todos os grupos' : 'Abrir todos os grupos'
-  // quantas etiquetas de cada grupo estão escolhidas (aparece ao lado do nome, útil com o grupo fechado)
-  for (const d of details) {
+  els.all.classList.toggle('hidden', !allOpen)
+  const btn = els.root.querySelector('[data-search-all]')
+  btn.setAttribute('aria-expanded', String(allOpen))
+  btn.textContent = allOpen ? 'Ocultar todas as tags' : 'Ver todas as tags'
+  for (const d of els.groups.querySelectorAll('details.search-group')) {
     const n = [...d.querySelectorAll('.chip[data-key]')].filter((b) => selected.has(b.dataset.key)).length
     d.querySelector('.search-group-count').textContent = n ? `${n} escolhida${n > 1 ? 's' : ''}` : ''
   }
@@ -172,7 +204,11 @@ function renderToggles() {
 function refresh() {
   if (!els) return
   // botões das etiquetas e do modo
-  els.groups.querySelectorAll('.chip[data-key]').forEach((b) => b.setAttribute('aria-pressed', String(selected.has(b.dataset.key))))
+  els.root.querySelectorAll('.chip[data-key]').forEach((b) => b.setAttribute('aria-pressed', String(selected.has(b.dataset.key))))
+  // área das escolhidas (etiquetas, modo, resumo e lista) só aparece depois da primeira escolha
+  els.chosen.classList.toggle('hidden', !selected.size)
+  // "Qualquer uma" × "Todas juntas" só faz diferença com 2 ou mais etiquetas
+  els.modeBox.classList.toggle('hidden', selected.size < 2)
   els.root.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)))
   renderToggles()
   els.modeHint.textContent = MODE_HINT[mode]
@@ -231,7 +267,10 @@ export function openSearch({ select = null } = {}) {
     input: root.querySelector('.search-filter input'),
     selected: root.querySelector('.search-selected'),
     groups: root.querySelector('.search-groups'),
-    picker: root.querySelector('.search-picker'),
+    suggest: root.querySelector('.search-suggest'),
+    all: root.querySelector('.search-all'),
+    chosen: root.querySelector('.search-chosen'),
+    modeBox: root.querySelector('.search-mode-box'),
     summary: root.querySelector('.search-summary'),
     results: root.querySelector('.search-results'),
     resultsBox: root.querySelector('.search-results-box'),
@@ -241,7 +280,10 @@ export function openSearch({ select = null } = {}) {
   // Computador: a lista de recortes encontrados já começa aberta. Celular: começa recolhida (interface mais limpa)
   els.resultsBox.open = !matchMedia('(max-width: 600px)').matches
   renderGroups()
+  renderSuggest()
   refresh()
+  // computador: o foco vai direto para a caixa de busca (no celular não, para o teclado virtual não cobrir a janela)
+  if (!matchMedia('(pointer: coarse)').matches) els.input.focus({ preventScroll: true })
 }
 
 /**
@@ -280,16 +322,12 @@ ui.content.addEventListener('click', (e) => {
     if (fromNotice) els.root.querySelector(`.search-mode [data-mode="${mode}"]`)?.focus()
     return
   }
-  if (e.target.closest('[data-search-picker]')) {
-    pickerOpen = !pickerOpen
+  if (e.target.closest('[data-search-all]')) {
+    allOpen = !allOpen
     return renderToggles()
   }
-  if (e.target.closest('[data-search-groups-all]')) {
-    const details = [...els.groups.querySelectorAll('details.search-group')]
-    const open = !details.some((d) => d.open)
-    for (const d of details) d.open = open // cada "toggle" abaixo atualiza openGroups e os botões
-    return
-  }
+  const info = e.target.closest('[data-info]')
+  if (info) return toggleInfo(info)
   if (e.target.closest('[data-search-clear]')) {
     selected.clear()
     return refresh()
@@ -300,7 +338,7 @@ ui.content.addEventListener('click', (e) => {
 ui.content.addEventListener('input', (e) => {
   if (!els || !e.target.closest('.search-filter')) return
   query = e.target.value
-  renderGroups()
+  renderSuggest()
   refresh()
 })
 // Abriu/fechou um grupo de etiquetas: lembra a escolha (sem filtro digitado) e atualiza os botões.
@@ -310,11 +348,68 @@ ui.content.addEventListener(
   (e) => {
     const d = e.target
     if (!els || !d.matches?.('details.search-group')) return
-    if (!normalize(query)) d.open ? openGroups.add(d.dataset.group) : openGroups.delete(d.dataset.group)
-    renderToggles()
+    d.open ? openGroups.add(d.dataset.group) : openGroups.delete(d.dataset.group)
   },
   true,
 )
+/* ---------------- Ícones "i" (explicação dos botões) ----------------
+   Computador: o balão aparece ao passar o mouse ou focar pelo teclado (só CSS).
+   Celular: tocar no "i" ou mantê-lo pressionado abre o balão; tocar de novo ou em outro lugar fecha. */
+
+/**
+ * Abre/fecha o balão de um ícone "i" (fecha os outros).
+ * @param {HTMLElement} btn o botão "i"
+ * @param {boolean} [open] sem argumento, inverte
+ */
+function toggleInfo(btn, open = btn.getAttribute('aria-expanded') !== 'true') {
+  els?.root.querySelectorAll('[data-info]').forEach((b) => b !== btn && b.setAttribute('aria-expanded', 'false'))
+  btn.setAttribute('aria-expanded', String(open))
+}
+let pressTimer = 0
+let longPressed = false
+// manter pressionado (toque longo) também abre
+ui.content.addEventListener('pointerdown', (e) => {
+  const btn = e.target.closest?.('[data-info]')
+  if (!btn || e.pointerType === 'mouse') return
+  longPressed = false
+  pressTimer = setTimeout(() => {
+    longPressed = true
+    toggleInfo(btn, true)
+  }, 450)
+})
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) ui.content.addEventListener(ev, () => clearTimeout(pressTimer))
+// depois de um toque longo, o "click" que vem em seguida não fecha o balão que acabou de abrir
+ui.content.addEventListener(
+  'click',
+  (e) => {
+    if (!longPressed || !e.target.closest?.('[data-info]')) return
+    longPressed = false
+    e.stopImmediatePropagation()
+  },
+  true,
+)
+// o menu do navegador do toque longo não aparece em cima do "i"
+ui.content.addEventListener('contextmenu', (e) => {
+  if (e.target.closest?.('[data-info]')) e.preventDefault()
+})
+// tocar fora fecha os balões abertos
+ui.content.addEventListener('pointerdown', (e) => {
+  if (!els || e.target.closest?.('.btn-info-wrap')) return
+  els.root.querySelectorAll('[data-info][aria-expanded="true"]').forEach((b) => b.setAttribute('aria-expanded', 'false'))
+})
+// Esc com um balão aberto: fecha só o balão (não a janela)
+ui.content.addEventListener(
+  'keydown',
+  (e) => {
+    if (e.key !== 'Escape' || !els) return
+    const open = els.root.querySelector('[data-info][aria-expanded="true"]')
+    if (!open) return
+    e.stopPropagation()
+    open.setAttribute('aria-expanded', 'false')
+  },
+  true,
+)
+
 // Fechou a janela: solta as referências aos elementos (a próxima abertura cria tudo de novo)
 const modalEl = $('#modal')
 new MutationObserver(() => {
