@@ -484,8 +484,27 @@ button.chip[aria-pressed="true"]:active, button.chip.on:active { background: var
 .search-selected { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 32px; margin-bottom: 8px; }
 .search-empty { font-size: 13px; opacity: .65; }
 .search-groups { max-height: 32vh; overflow: auto; padding: 0 4px 0 0; border-block: 2px solid var(--lilac); overscroll-behavior: contain; }
-.search-group h3 { margin: 10px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--purple); }
-.search-group .chips { margin-bottom: 4px; }
+/* Grupos recolhíveis: o nome do grupo é o botão que abre/fecha (seta gira quando aberto) */
+.search-group { border-bottom: 1px solid rgba(143, 92, 247, .25); }
+.search-group:last-child { border-bottom: 0; }
+.search-group > summary { display: flex; align-items: center; gap: 8px; padding: 9px 2px; cursor: pointer; list-style: none;
+  font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--purple); }
+.search-group > summary::-webkit-details-marker { display: none; }
+.search-group > summary::before { content: ''; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg); transition: transform .15s; flex: none; }
+.search-group[open] > summary::before { transform: rotate(45deg); }
+.search-group-count { margin-left: auto; padding: 1px 6px; background: var(--purple); color: var(--white); font-size: 11px; letter-spacing: 0; text-transform: none; }
+.search-group-count:empty { display: none; }
+.search-group .chips { margin-bottom: 8px; }
+/* Barra com "Recolher etiquetas" e "Abrir/Fechar todos os grupos" */
+.search-toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.search-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border: 2px solid var(--purple); background: #fff; color: var(--purple-dark);
+  font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+.search-toggle:hover, .search-toggle:focus-visible { background: var(--lilac-soft); }
+.search-toggle-icon { width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-135deg); margin-top: 4px; }
+.search-toggle[aria-expanded="false"] .search-toggle-icon { transform: rotate(45deg); margin-top: -4px; }
+/* Etiquetas recolhidas: some também o texto de ajuda, sobrando as escolhidas, a lista de recortes e os botões */
+.search-ui.picker-closed .search-help { display: none; }
 .search-summary { margin: 12px 0 8px !important; min-height: 1.2em; font-weight: 700; }
 .search-results { list-style: none; padding: 0; display: grid; gap: 6px; max-height: 22vh; overflow: auto; margin-bottom: 14px; overscroll-behavior: contain; }
 /* Lista de recortes encontrados recolhível (no celular começa fechada) */

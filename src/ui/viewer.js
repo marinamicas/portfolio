@@ -20,8 +20,9 @@ import { restoreFocus, trapFocus } from './a11y.js'
    - Sites comuns abrem num <iframe> com "sandbox" (o site não consegue abrir
      pop-ups nem redirecionar a página do jogo).
    - Alguns sites (LinkedIn, GitHub, WhatsApp…) PROÍBEM ser exibidos dentro de
-     outra página. Para eles, mostramos um cartão com o endereço e o botão
-     "Copiar link", em vez de um quadro em branco.
+     outra página. Eles abrem direto em NOVA GUIA (o jogo continua nesta aba).
+     Se o navegador bloquear a nova guia, aparece um cartão com o endereço e os
+     botões "Abrir em nova guia" e "Copiar", em vez de um quadro em branco.
    - E-mail e telefone mostram um cartão com "Copiar" e "Abrir app"/"Ligar".
    - Vídeos do YouTube/Vimeo são convertidos para a URL "embed".
    - PDFs: no computador abrem no leitor do navegador, dentro do iframe; no
@@ -172,6 +173,7 @@ function iframeHTML(src, { sandbox = true } = {}) {
     <iframe src="${escapeHTML(src)}" title="${escapeHTML(titleEl.textContent)}" ${sb}
       allow="fullscreen; autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" loading="eager"></iframe>
     <p class="viewer-hint">Não apareceu nada? Alguns sites não permitem ser exibidos dentro de outras páginas.
+      <a class="viewer-link" href="${escapeHTML(currentUrl)}" target="_blank" rel="noopener" data-viewer-skip>Abrir em nova guia</a> ·
       <button class="viewer-link" data-viewer="copy">Copiar link</button></p>`
 }
 
@@ -212,7 +214,10 @@ function render(url) {
   }
   if (url.protocol === 'tel:') return card('', 'Telefone', 'Copie o número para ligar ou salvar nos contatos.', `<a class="btn" href="${escapeHTML(url.href)}" data-viewer-skip>Ligar</a>`)
   if (blocksIframe(host)) {
-    return card('', displayHost(host), 'Este site não permite ser exibido dentro de outras páginas. Copie o link para visitá-lo depois, sem perder seu progresso no jogo.')
+    // Normalmente o clique já abre estes sites em nova guia (veja o listener de clique no fim do arquivo).
+    // Este cartão só aparece se o navegador bloquear a nova guia: o botão abaixo tenta de novo.
+    return card('', displayHost(host), 'Este site não permite ser exibido dentro do jogo. Abra em nova guia (o jogo continua aqui, sem perder seu progresso) ou copie o link.',
+      `<a class="btn" href="${escapeHTML(url.href)}" target="_blank" rel="noopener" data-viewer-skip>Abrir em nova guia</a>`)
   }
   const kind = mediaKind(url)
   if (kind) return mediaHTML(kind, url)
@@ -376,6 +381,28 @@ function viewerLinkFrom(e) {
   return isViewerLink(url) ? { a, url } : null
 }
 
+/**
+ * Sites que recusam aparecer dentro do jogo (LinkedIn, GitHub… lista em src/utils/hosts.js) abrem
+ * direto em NOVA GUIA: o jogo continua aberto nesta aba, sem copiar e colar o link.
+ * Precisa rodar dentro do clique (gesto do usuário), senão o navegador bloqueia a nova guia.
+ * @param {URL} url
+ * @returns {boolean} true se abriu a nova guia; false = não é site bloqueado ou o navegador
+ *   bloqueou a guia (aí o visualizador mostra o cartão com "Abrir em nova guia" e "Copiar")
+ */
+function openBlockedInNewTab(url) {
+  if (!url.protocol.startsWith('http') || !blocksIframe(url.hostname.replace(/^www\./, ''))) return false
+  // Sem "noopener" nos recursos: com ele, window.open devolve null mesmo quando abre, e não daria
+  // para saber se o navegador bloqueou. O opener é cortado logo abaixo, com o mesmo efeito de segurança.
+  const tab = window.open(url.href, '_blank')
+  if (!tab) return false
+  try {
+    tab.opener = null
+  } catch {
+    // alguns navegadores não deixam mexer: sem problema
+  }
+  return true
+}
+
 // Intercepta TODOS os links externos da página (topo, janelas, janelas presas no chão).
 // Fase de captura: roda antes do clique virar navegação; os outros listeners (ex.: marcar
 // "saiba mais visitado" no inventário) continuam recebendo o clique normalmente.
@@ -384,8 +411,8 @@ document.addEventListener(
   (e) => {
     const found = viewerLinkFrom(e)
     if (!found) return
-    e.preventDefault() // nada de nova aba nem de sair da página (vale também para Ctrl/Cmd + clique)
-    openViewer(found.url.href, { title: linkLabel(found.a) })
+    e.preventDefault() // nada de sair da página (vale também para Ctrl/Cmd + clique)
+    if (!openBlockedInNewTab(found.url)) openViewer(found.url.href, { title: linkLabel(found.a) })
   },
   true,
 )
@@ -398,7 +425,7 @@ document.addEventListener(
     const found = viewerLinkFrom(e)
     if (!found) return
     e.preventDefault()
-    openViewer(found.url.href, { title: linkLabel(found.a) })
+    if (!openBlockedInNewTab(found.url)) openViewer(found.url.href, { title: linkLabel(found.a) })
   },
   true,
 )

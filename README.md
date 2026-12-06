@@ -4,13 +4,19 @@ Portfólio 3D em **Three.js + cannon-es (física) + GSAP (câmera e tempo)**, em
 
 O visitante pedala uma bicicleta de papel por um mundo de colagem digital, atropela os recortes da trajetória da Marina (que se desfazem em pedaços de papel), lê tudo sobre cada um na página **"Saiba Mais"** e acompanha o próprio progresso até "zerar". Quem prefere ir direto ao assunto usa a **busca por tags**: o jogo traça o caminho até os recortes escolhidos e o **piloto automático** leva a bike até eles.
 
-### Novidades desta versão (04/12/2026)
+### Novidades desta versão (06/12/2026)
+
+- **Oito novos recortes na rua Desenvolvimento** (agora com **15**; o jogo tem **58**): *Literadados*, *Jogo de RPG: Protocolo Produção*, *Modo Ave*, *Canivete Brasileiro*, *Jogo de RPG: mundo exploratório da Linguagem de Programas*, *Diário de Saúde*, *Arte & Tecnologia* e *Agente Inteligente através de ChatBot de documentos PDF*, cada um na posição da sua data.
+- **Links que não abrem dentro do jogo** (LinkedIn, GitHub, Instagram…) agora abrem **direto em nova guia**, sem precisar copiar o endereço. O jogo continua aberto na guia original.
+- **Janela "Buscar tags" recolhível** (celular e computador): grupos de etiquetas abrem e fecham pelo nome (começa aberto só "Categoria"), e o botão **Recolher etiquetas** esconde filtro, modo e grupos, deixando só as escolhidas, a lista de recortes e os botões.
+- **Currículo em PDF atualizado** com os novos projetos.
+
+### Versão anterior (04/12/2026)
 
 - **Dois novos recortes na rua Desenvolvimento:** *Holograma Naves do Conhecimento* (trabalho final da EBAT, polo Rio, em parceria com Iara Bartalini, com o Pitch e os Comandos de voz em PDF) e *O Entrelaçamento Quântico* (projeto autoral que reúne os trabalhos da formação em Arte e Tecnologia na EBAT). A rua passa de 5 para **7 recortes** e o jogo, de 48 para **50**.
 - **Menu do topo recolhível também no computador:** o botão **Menu** recolhe e expande os botões de ação; recolhido, fica só ele na tela. A escolha fica guardada para a próxima visita.
 - **Ícone da busca por tags redesenhado** no mesmo tamanho (40 × 40 px), traço e sombra dos outros ícones do topo.
 - **Contador de visitantes reiniciado** em 04/12/2026 (a contagem anterior, desde 22/10/2026, continua guardada no serviço, só deixou de ser exibida).
-- **Currículo em PDF atualizado** (`public/docs/curriculo-marina-micas.pdf`) com os novos recortes.
 
 > 📘 **Vai editar o site?** Vá direto ao [passo a passo de manutenção](#6-guia-de-manutenção-passo-a-passo) (adicionar, editar e remover Experiências, Formações, capas e tags). O [Manual de atualização](docs/MANUAL-DE-ATUALIZACAO.md) tem receitas extras para quem está começando a programar.
 
@@ -78,11 +84,11 @@ O jogo é um mapa 3D com uma rua de entrada e, depois da bifurcação, **quatro 
 |---|---|---|
 | Entrada | 1 ("Marina Micas Jardim", com a foto de perfil) | `src/data/level.js` |
 | **UX/UI Design** | **17** | `src/data/experiencias.js` (`group: 'design'`) |
-| **Desenvolvimento** | **7** | `src/data/experiencias.js` (`group: 'desenvolvimento'`) |
+| **Desenvolvimento** | **15** | `src/data/experiencias.js` (`group: 'desenvolvimento'`) |
 | **Diversos** | **22** | `src/data/experiencias.js` (`group: 'diversos'`) |
 | **Formações** | **3** | `src/data/formacoes.js` |
 
-As três ruas de Experiências têm **exatamente** a quantidade de recortes de cada categoria (17 + 7 + 22 = 46), e o teste automático (`npm test`) falha se alguém mudar isso sem querer. Dentro de cada rua os recortes ficam em **ordem cronológica decrescente** (do mais recente ao mais antigo): o **mais recente** fica perto da bifurcação e o **mais antigo** no fim da rua. Quem decide é o campo `sort` (AAAA-MM-DD) de cada recorte, e a mesma ordem vale no **inventário**, no **resumo**, na **lista da busca por tags** (que mistura as ruas e ordena tudo por data) e nos botões **← / →** do "Saiba Mais". O `npm test` confere a ordem e que cada `sort` bate com a data escrita no cartão.
+As três ruas de Experiências têm **exatamente** a quantidade de recortes de cada categoria (17 + 15 + 22 = 54), e o teste automático (`npm test`) falha se alguém mudar isso sem querer. Dentro de cada rua os recortes ficam em **ordem cronológica decrescente** (do mais recente ao mais antigo): o **mais recente** fica perto da bifurcação e o **mais antigo** no fim da rua. Quem decide é o campo `sort` (AAAA-MM-DD) de cada recorte, e a mesma ordem vale no **inventário**, no **resumo**, na **lista da busca por tags** (que mistura as ruas e ordena tudo por data) e nos botões **← / →** do "Saiba Mais". O `npm test` confere a ordem e que cada `sort` bate com a data escrita no cartão.
 
 Todo o conteúdo vem do PDF/PPTX **"Minhas experiências"**: cada slide virou um recorte (título, data, texto, links, capa e tags). O jogo **não usa imagens prontas dos cartões**: o cartão 3D de cada recorte é **desenhado por código** (canvas), no mesmo visual do cartão de perfil, com a capa do slide, título, data e etiquetas.
 
@@ -109,6 +115,8 @@ Cada página tem **endereço próprio**: `https://marinamicas.github.io/portfoli
 
 O botão **"Buscar tags"** (topo) abre uma janela com todas as etiquetas dos recortes, organizadas em grupos (Categoria, Tipo de experiência, Assunto, Design e UX, Ferramentas, Organizações, Ano):
 
+- os grupos **abrem e fecham** tocando no nome (começa aberto só "Categoria"; o número ao lado mostra quantas etiquetas do grupo estão escolhidas). O botão **Abrir/Fechar todos os grupos** faz isso de uma vez e, ao digitar no filtro, os grupos com etiquetas encontradas abrem sozinhos;
+- o botão **Recolher etiquetas** esconde filtro, modo e grupos, deixando à vista só as etiquetas escolhidas, a lista de recortes e os botões (ideal no celular). **Mostrar etiquetas** traz tudo de volta;
 - escolha uma ou mais etiquetas; a lista mostra na hora **quais recortes combinam**, em **ordem cronológica decrescente** (do mais recente ao mais antigo, misturando as ruas);
 - o modo **"Qualquer uma"** (OU) junta os recortes que têm pelo menos uma etiqueta; **"Todas juntas"** (E) só os que têm todas;
 - a caixa de filtro encontra etiquetas por texto, sem se importar com acentos e maiúsculas ("saude" acha "Saúde");
@@ -142,7 +150,7 @@ O **PDF do diploma** de cada curso fica em `public/docs/diplomas/` e é ligado a
 
 Na janela do **Inventário** (e na janela **"Você zerou!"**) o botão **"Emitir resumo"** gera, **na hora**, um resumo de tudo o que a pessoa já conquistou. Cada clique monta um resumo novo, com a data e a hora da emissão, então ele sempre reflete o inventário daquele momento:
 
-- frase de abertura e **barra de progresso** ("Você conquistou 12 de 50 recortes (25%) da trajetória de Marina Micas Jardim — de 2009 a 2022");
+- frase de abertura e **barra de progresso** ("Você conquistou 12 de 58 recortes (25%) da trajetória de Marina Micas Jardim — de 2009 a 2022");
 - **números em destaque:** recortes conquistados, páginas "Saiba Mais" visitadas e o período coberto;
 - **assuntos mais frequentes** entre os recortes conquistados (clicar num assunto abre a busca por tags com ele marcado);
 - **uma seção por rua**, com cada recorte conquistado, do mais recente ao mais antigo (título, data, instituição, resumo curto e atalho para o "Saiba Mais"). Dos recortes que **ainda não foram** conquistados aparece só a quantidade que falta: o resumo não entrega "spoiler".
@@ -151,20 +159,28 @@ A janela tem quatro saídas: **Copiar resumo** (texto simples), **Baixar (.txt)*
 
 ### 2.8 Desempenho
 
-Cada cartão 3D é uma textura desenhada em canvas, e são 50 recortes. Para o jogo ficar leve (inclusive em celulares), o desenho do cartão é **preguiçoso**: só os cartões **perto da bike** (até ~100 m) têm textura; os distantes são liberados da memória e recriados quando você se aproxima.
+Cada cartão 3D é uma textura desenhada em canvas, e são 58 recortes. Para o jogo ficar leve (inclusive em celulares), o desenho do cartão é **preguiçoso**: só os cartões **perto da bike** (até ~100 m) têm textura; os distantes são liberados da memória e recriados quando você se aproxima.
 
 ### 2.9 Recortes e experiências apresentados
 
-O jogo tem **50 recortes**: o cartão de apresentação ("Marina Micas Jardim", na entrada), **46 Experiências** em três ruas e **3 Formações**. Cada linha abaixo leva direto à página "Saiba Mais" do recorte. A ordem é a do jogo: do mais recente (perto da bifurcação) ao mais antigo (no fim da rua).
+O jogo tem **58 recortes**: o cartão de apresentação ("Marina Micas Jardim", na entrada), **54 Experiências** em três ruas e **3 Formações**. Cada linha abaixo leva direto à página "Saiba Mais" do recorte. A ordem é a do jogo: do mais recente (perto da bifurcação) ao mais antigo (no fim da rua).
 
-**Desenvolvimento** (7)
+**Desenvolvimento** (15)
 
 | Data | Recorte | Etiquetas principais |
 |---|---|---|
 | 19/12/26 | [Holograma Naves do Conhecimento](https://marinamicas.github.io/portfolio/#/saiba-mais/dev-holograma-naves-do-conhecimento) | Holograma, Comandos de voz, Naves do Conhecimento |
+| 05/12/26 | [Literadados](https://marinamicas.github.io/portfolio/#/saiba-mais/dev-literadados) | PWA, Mobile-first, Off-line |
+| 05/12/26 | [Jogo de RPG: Protocolo Produção](https://marinamicas.github.io/portfolio/#/saiba-mais/dev-rpg-protocolo-producao) | Games, RPG, Game educativo |
+| 04 e 05/12/26 | [Modo Ave](https://marinamicas.github.io/portfolio/#/saiba-mais/dev-modo-ave) | PWA, Mobile-first, Off-line |
+| 04 e 05/12/26 | [Canivete Brasileiro](https://marinamicas.github.io/portfolio/#/saiba-mais/dev-canivete-brasileiro) | PWA, Mobile-first, Off-line |
+| 04 e 05/12/26 | [Jogo de RPG: mundo exploratório da Linguagem de Programas](https://marinamicas.github.io/portfolio/#/saiba-mais/dev-rpg-linguagem-de-programas) | PWA, Off-line, Games |
+| 02 a 05/12/26 | [Diário de Saúde](https://marinamicas.github.io/portfolio/#/saiba-mais/dev-diario-de-saude) | Saúde, PWA, Responsivo |
+| 02 a 05/12/26 | [Arte & Tecnologia](https://marinamicas.github.io/portfolio/#/saiba-mais/dev-arte-e-tecnologia) | Arte, EBAT, Web design |
 | 04/12/26 | [O Entrelaçamento Quântico](https://marinamicas.github.io/portfolio/#/saiba-mais/dev-entrelacamento-quantico) | Arte, Inovação, EBAT |
 | 20/10/26 | [Meu portfólio gamificado](https://marinamicas.github.io/portfolio/#/saiba-mais/dev-portfolio-gamificado) | Games, Three.js, Vite |
 | 08/02/26 | [Projeto voluntário 1: Site no GitHub Pages](https://marinamicas.github.io/portfolio/#/saiba-mais/dev-site-dra-rosana-pontremolez) | Voluntário, Front-end, HTML/CSS |
+| 26/01/26 | [Agente Inteligente através de ChatBot de documentos PDF](https://marinamicas.github.io/portfolio/#/saiba-mais/dev-agente-inteligente-chatbot-pdf) | Agentes de IA, IA, Chatbot |
 | 15/11/25 | [Projeto voluntário 2: Site no GitHub Pages](https://marinamicas.github.io/portfolio/#/saiba-mais/dev-site-michele-tavares) | Voluntário, Front-end, HTML/CSS |
 | 26/05/22 | [Rede Neural com predições de volume útil do reservatório de Funil (RJ) baseado em variáveis climáticas](https://marinamicas.github.io/portfolio/#/saiba-mais/dev-redes-neurais-ffnn) | IA, Dados, Sustentabilidade |
 | 25/08/18 | [Meu site é acessível?](https://marinamicas.github.io/portfolio/#/saiba-mais/dev-meu-site-e-acessivel) | Palestra, Docência, Evento |
@@ -226,7 +242,7 @@ O jogo tem **50 recortes**: o cartão de apresentação ("Marina Micas Jardim", 
 | 2011 – 2012 | [Licenciatura em Computação](https://marinamicas.github.io/portfolio/#/saiba-mais/edu-feuc-licenciatura-em-computacao) | Computação, Licenciatura, Educação |
 | 2003 – 2009 | [Tecnólogo em Sistemas de Informação](https://marinamicas.github.io/portfolio/#/saiba-mais/edu-faeterj-sistemas-de-informacao) | Sistemas de Informação, Informática, Análise de sistemas |
 
-Os dois recortes mais recentes da rua Desenvolvimento:
+Dois recortes da rua Desenvolvimento em detalhe:
 
 - **Holograma Naves do Conhecimento** (19/12/26): projeto desenvolvido em parceria com Iara Bartalini, com apoio da IA Claude, como trabalho final da Escola Brasileira de Arte e Tecnologia (EBAT), polo Rio de Janeiro. Iara iniciou a programação e escolheu a trilha sonora; Marina idealizou o projeto, criou os vídeos no Google Earth e deu continuidade ao código. Usa tecnologias de código aberto: Vosk (modelo vosk-model-small-pt-0.3), Silero VAD, ONNX Runtime Web e Three.js. Botões: Site oficial, LinkedIn, **Pitch (PDF)** e **Comandos para impressão (PDF)**, os dois PDFs guardados em `public/docs/experiencias/`.
 - **O Entrelaçamento Quântico** (04/12/26): projeto autoral que reúne os trabalhos desenvolvidos durante a formação em Arte e Tecnologia na EBAT, com experimentações em Inteligência Artificial, Computação Criativa, Vibe Coding, programação, animação, gamificação e experiências interativas. Botões: Site oficial e LinkedIn.
@@ -321,7 +337,7 @@ npm run preview   # serve o dist/ localmente
 npm test          # testes de dados, do resumo do inventário e do piloto automático (rodam no Node, sem navegador)
 ```
 
-- **`tests/dados.test.mjs`** confere os arquivos de dados: 17/7/22 recortes nas três ruas e 3 formações, ids únicos, capas existentes (e sem sobras), tags, links e atalhos `[texto](#/saiba-mais/id)` apontando para recortes que existem, e o **PDF do diploma de cada formação** (link `./docs/diplomas/…pdf` e arquivo em `public/`). Também confere a **ordem cronológica decrescente** de cada rua (o mais recente perto da bifurcação), se o `sort` bate com a `date` escrita, se cada arquivo ligado por `./docs/…` existe e tem menos de 95 MB, e **avisa** (⚠, sem falhar) sobre arquivo sobrando em `public/docs/experiencias/` e sobre botões que ainda apontam para o Google Drive/Docs.
+- **`tests/dados.test.mjs`** confere os arquivos de dados: 17/15/22 recortes nas três ruas e 3 formações, ids únicos, capas existentes (e sem sobras), tags, links e atalhos `[texto](#/saiba-mais/id)` apontando para recortes que existem, e o **PDF do diploma de cada formação** (link `./docs/diplomas/…pdf` e arquivo em `public/`). Também confere a **ordem cronológica decrescente** de cada rua (o mais recente perto da bifurcação), se o `sort` bate com a `date` escrita, se cada arquivo ligado por `./docs/…` existe e tem menos de 95 MB, e **avisa** (⚠, sem falhar) sobre arquivo sobrando em `public/docs/experiencias/` e sobre botões que ainda apontam para o Google Drive/Docs.
 - **`tests/resumo.test.mjs`** confere o resumo do botão "Emitir resumo": inventário vazio, parcial e completo, números por rua, porcentagem, período, assuntos mais frequentes, que **nenhum recorte não conquistado aparece pelo nome**, a ordem do mais recente ao mais antigo em cada rua, links, texto, nome do arquivo e data no padrão brasileiro.
 - **`tests/piloto-automatico.test.mjs`** simula o piloto: ele passa por todos os alvos, não encosta nos outros, fica nas ruas e termina a rota.
 - **`tests/jogo-navegador.e2e.mjs`** joga num navegador de verdade (Chromium via Playwright): busca uma tag, liga o piloto, confere os recortes explodidos, abre o "Saiba Mais" e as Formações (com a capa e o PDF do diploma), emite o resumo do inventário, confere a ordem da lista da busca e dos botões ← / →, e abre um vídeo, um áudio e uma imagem do site no visualizador (confere o player, o arquivo servido e a pausa da música de fundo). Roda sozinho no GitHub Actions (veja a [seção 7](#7-publicando-no-github-pages-e-verificação-automática)); localmente exige `npm i --no-save playwright` e o servidor `npm run dev` aberto.
@@ -359,7 +375,7 @@ Abra `http://localhost:5173/?olhos` para ver a **mira de calibração** da foto 
 
 **1. Prepare a capa.** É a imagem da esquerda do slide. Salve como `.webp` (aceita também `.png`, `.jpg`, `.jpeg` e `.avif`), com proporção próxima de 1,3 : 1 (ex.: 640 × 490 px) e até uns 150 KB. Sem instalar nada: <https://squoosh.app> converte e reduz no navegador. Dê o **mesmo nome do id** do recorte (ex.: `ux-meu-novo-projeto.webp`) e coloque em `src/assets/covers/`.
 
-**2. Abra `src/data/experiencias.js`** e procure o bloco da rua certa (os blocos são separados por comentários como `══ DESENVOLVIMENTO · 5 recortes ══`, `UX/UI DESIGN · 17 recortes` e `DIVERSOS · 22 recortes`). Copie um recorte parecido e cole logo abaixo dele. A ordem no arquivo **não** importa: a posição na rua vem da data (`sort`), do mais recente (perto da bifurcação) ao mais antigo (no fim).
+**2. Abra `src/data/experiencias.js`** e procure o bloco da rua certa (os blocos são separados por comentários como `══ DESENVOLVIMENTO · 15 recortes ══`, `UX/UI DESIGN · 17 recortes` e `DIVERSOS · 22 recortes`). Copie um recorte parecido e cole logo abaixo dele. A ordem no arquivo **não** importa: a posição na rua vem da data (`sort`), do mais recente (perto da bifurcação) ao mais antigo (no fim).
 
 **3. Preencha os campos** (o objeto completo fica assim):
 
@@ -397,7 +413,7 @@ Regras que o `npm test` confere:
 
 **4. Salve e confira** ([6.10](#610-como-conferir-se-deu-certo)). O recorte novo aparece na rua, no inventário, na busca (pelas tags) e no piloto automático.
 
-> ⚠️ **As ruas têm contagem fixa** (UX/UI Design = 17, Desenvolvimento = 5, Diversos = 22, Formações = 3). Ao adicionar ou remover, o teste `npm test` vai falar "esperado 17 recortes, encontrado 18". É um aviso de propósito: se a mudança é intencional, atualize os números em `tests/dados.test.mjs` (constante `EXPECTED`) e nos títulos dos blocos de `experiencias.js`.
+> ⚠️ **As ruas têm contagem fixa** (UX/UI Design = 17, Desenvolvimento = 15, Diversos = 22, Formações = 3). Ao adicionar ou remover, o teste `npm test` vai falar "esperado 17 recortes, encontrado 18". É um aviso de propósito: se a mudança é intencional, atualize os números em `tests/dados.test.mjs` (constante `EXPECTED`) e nos títulos dos blocos de `experiencias.js`.
 
 ### 6.3 Editar uma Experiência
 
@@ -417,7 +433,7 @@ Regras que o `npm test` confere:
 ### 6.5 Imagens de capa
 
 - **Onde:** `src/assets/covers/`. **Qual arquivo cada recorte usa:** o campo `cover` (nome do arquivo com extensão, igual ao da pasta).
-- **Formatos:** `webp` (recomendado), `png`, `jpg`, `jpeg`, `avif`. **Tamanho:** ~640 px de largura, proporção ≈ 1,3 : 1 e, de preferência, abaixo de 150 KB (são 46 imagens; pastas pesadas deixam o site lento).
+- **Formatos:** `webp` (recomendado), `png`, `jpg`, `jpeg`, `avif`. **Tamanho:** ~640 px de largura, proporção ≈ 1,3 : 1 e, de preferência, abaixo de 150 KB (são 54 imagens; pastas pesadas deixam o site lento).
 - **No cartão 3D** a capa **preenche** o quadro (proporção ≈ 1,3 : 1) e o excesso é cortado nas bordas (foque o centro). **Na página "Saiba Mais"** ela aparece inteira.
 - **Trocar uma capa:** substitua o arquivo mantendo o nome (Ctrl + F5 no navegador se a antiga continuar). **Nome novo:** mude também o campo `cover`.
 - Se o `cover` aponta para um arquivo que não existe, o cartão mostra um espaço lilás e o `npm test` acusa o nome.
@@ -498,7 +514,7 @@ A lógica fica em `src/core/route.js` (planejamento da rota, sem 3D, testável n
 
 ### 6.10 Como conferir se deu certo
 
-1. **`npm test`** (se tiver Node): confere contagens 17/7/22/3, ids únicos, capas, links, diplomas em PDF, `related` e tags, o resumo do inventário, e simula o piloto.
+1. **`npm test`** (se tiver Node): confere contagens 17/15/22/3, ids únicos, capas, links, diplomas em PDF, `related` e tags, o resumo do inventário, e simula o piloto.
 2. **`npm run dev`** e abra o endereço mostrado. Use **Buscar tags** → escolha a tag do recorte → **▶ Piloto automático**: a bike deve ir até ele, explodir e deixar o **"Saiba Mais"** no chão. Abra a página e confira capa, título, data, tags, texto, links e o endereço `#/saiba-mais/<id>`.
 3. **No GitHub:** ao enviar para uma branch ou abrir um Pull Request, a aba **Actions** roda a **Verificar build e jogo**: build, `npm test` e o jogo num navegador de verdade (veja a [seção 7](#7-publicando-no-github-pages-e-verificação-automática)).
 
@@ -696,7 +712,7 @@ portfolio/
 ├── docs/MANUAL-DE-ATUALIZACAO.md  # manual passo a passo para iniciantes
 ├── docs/LINKS-DO-GOOGLE-DRIVE.md  # links do Google Drive/Docs: o que já veio para o repositório, o que ainda falta e os links dentro de PDFs
 ├── tests/
-│   ├── dados.test.mjs            # confere os arquivos de dados (17/7/22/3, capas, links, diplomas, tags, ordem cronológica, arquivos do site)
+│   ├── dados.test.mjs            # confere os arquivos de dados (17/15/22/3, capas, links, diplomas, tags, ordem cronológica, arquivos do site)
 │   ├── resumo.test.mjs           # confere o resumo do inventário ("Emitir resumo")
 │   ├── piloto-automatico.test.mjs # simula o piloto automático (rota, alvos, desvios, fim)
 │   └── jogo-navegador.e2e.mjs    # joga num Chromium (Playwright); roda no GitHub Actions
@@ -707,7 +723,7 @@ portfolio/
     ├── main.js              # "maestro": inicialização, abertura, loop, atropelos, batidas, vidas e piloto
     ├── pwa.js, pwa/sw-template.js # registro e modelo do service worker (PWA off-line)
     ├── data/
-    │   ├── experiencias.js  # ★ as 46 Experiências (UX/UI Design 17, Desenvolvimento 7, Diversos 22): texto, links, tags, capa
+    │   ├── experiencias.js  # ★ as 54 Experiências (UX/UI Design 17, Desenvolvimento 15, Diversos 22): texto, links, tags, capa
     │   ├── formacoes.js     # ★ as 3 Formações
     │   ├── tags.js          # ★ grupos da janela "Buscar tags"
     │   └── level.js         # ruas (STREETS), cartões (CARD), placas, AUTOPILOT, BIKE, LIVES, FOREST, CRITTERS, SNOW, INTRO, AUDIO…
@@ -751,7 +767,7 @@ portfolio/
         ├── tagIndex.js      # índice de etiquetas: busca sem acento, OU/E, grupos
         ├── resumo.js        # monta o resumo do inventário (números, assuntos, texto), sem DOM: testado no Node
         ├── richText.js      # mini-marcação [texto](url) dos textos e proteção contra HTML
-        ├── hosts.js         # sites que não podem aparecer dentro do jogo (LinkedIn, lnkd.in, Instagram…): viram o cartão "Copiar link"
+        ├── hosts.js         # sites que não podem aparecer dentro do jogo (LinkedIn, lnkd.in, Instagram…): abrem em nova guia (ou no cartão "Abrir em nova guia" / "Copiar", se a guia for bloqueada)
         └── textures.js, helpers.js, profileImage.js
 ```
 
@@ -784,7 +800,7 @@ portfolio/
 - **Inventário:** mostra os recortes de cada rua em ordem cronológica decrescente, os conquistados em destaque, se o link "saiba mais" foi aberto e o botão **Saiba Mais**. Clicar num recorte leva a bike até ele. O botão **Emitir resumo** gera o resumo do que foi conquistado (veja [2.7](#27-resumo-do-inventário-emitir-resumo)).
 - **Game Over:** só ao tentar **fechar ou recarregar a aba** sem 100% do inventário (aviso nativo do navegador; se a pessoa ficar, aparece o Game Over).
 - **Contatos do topo** (LinkedIn, GitHub, e-mail, WhatsApp, currículo, também nas janelas "Zerou", "Contatos" e "Sobre"): abrem **direto** no destino, em nova aba (o e-mail abre o app de e-mail). Isso vem do atributo `data-viewer-skip` em cada `<a>` do `index.html`.
-- **Links dos recortes:** abrem num visualizador em tela cheia dentro do jogo. Sites que proíbem iframe (LinkedIn, inclusive os links curtos `lnkd.in`, Instagram, GitHub etc.) mostram um cartão com "Copiar link"; a lista fica em `src/utils/hosts.js` e o `npm test` falha se algum link do LinkedIn dos recortes não cair no cartão. PDFs no celular mostram um cartão com "Abrir PDF" e "Baixar", porque celulares não exibem PDF dentro da página. Vídeo, áudio e imagem do próprio site abrem num player (`<video>`, `<audio>`, `<img>`) com botão "Baixar"; enquanto um vídeo ou áudio toca, a música de fundo pausa e volta ao fechar.
+- **Links dos recortes:** abrem num visualizador em tela cheia dentro do jogo. Sites que proíbem iframe (LinkedIn, inclusive os links curtos `lnkd.in`, Instagram, GitHub etc.) abrem **direto em nova guia** (o jogo continua aberto na guia original); se o navegador bloquear a nova guia, aparece um cartão com **"Abrir em nova guia"** e **"Copiar"**. A lista fica em `src/utils/hosts.js` e o `npm test` falha se algum link do LinkedIn dos recortes puder cair num quadro. Nos sites que abrem no quadro, o rodapé também oferece "Abrir em nova guia". PDFs no celular mostram um cartão com "Abrir PDF" e "Baixar", porque celulares não exibem PDF dentro da página. Vídeo, áudio e imagem do próprio site abrem num player (`<video>`, `<audio>`, `<img>`) com botão "Baixar"; enquanto um vídeo ou áudio toca, a música de fundo pausa e volta ao fechar.
 - **Contador de visitantes:** via API gratuita [Abacus](https://abacus.jasoncameron.dev); configuração em `VISITORS` (`level.js`).
 - **Sobre a Marina:** a miniatura da foto abre a janela com foto, apresentação, easter egg da bike e contatos.
 - **Zerou:** aparece quando o último recorte é atropelado.

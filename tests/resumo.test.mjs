@@ -82,7 +82,7 @@ test('inventário parcial: números por rua, porcentagem e "Saiba Mais" visitado
   eq(by.formacoes.missing, 1, 'formações que faltam')
   eq(s.visited.total, PARTIAL.length - 1, 'recortes com página "Saiba Mais" (sem a apresentação)')
   eq(s.visited.done, 3, '"Saiba Mais" visitados')
-  ok(/Você conquistou \d+ de 50 recortes/.test(s.headline), `frase de abertura inesperada: ${s.headline}`)
+  ok(/Você conquistou \d+ de 58 recortes/.test(s.headline), `frase de abertura inesperada: ${s.headline}`)
 })
 
 test('período e assuntos vêm só dos recortes conquistados', () => {

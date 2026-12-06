@@ -23,7 +23,8 @@
        decrescente (do mais recente ao mais antigo);
    11. arquivos do próprio site abrem no visualizador: vídeo (.mp4), áudio (.mp3) e imagem (.jpg) com o player
        certo, o arquivo é servido pelo site e a música de fundo é avisada para pausar (evento portfolio:media);
-   12. um link curto do LinkedIn (lnkd.in) abre o cartão "Copiar link" e NÃO um quadro (o LinkedIn recusa ser exibido dentro do jogo).
+   12. um link curto do LinkedIn (lnkd.in) abre numa NOVA GUIA e NÃO num quadro (o LinkedIn recusa ser exibido dentro do jogo);
+       se o navegador bloquear a guia, aparece o cartão com "Abrir em nova guia" e "Copiar".
        (Conforme o Chromium do teste, H.264/AAC pode não decodificar: o teste confere o player e o arquivo servido, não o som nem o movimento do vídeo.)
    No fim imprime números úteis (quadros por segundo, tempo, posição) e uma foto pequena da tela
    entre os marcadores ===FOTO=== (base64), para dar para ver o resultado pelo log do Actions.
@@ -182,10 +183,10 @@ try {
   await page.keyboard.up('ArrowUp')
   assert((await jogo(page)).collected.length === 0, 'a bike andou com a seta ↑ sem coletar nada sem querer')
 
-  /* 3-4) Busca por etiqueta + piloto automático (Desenvolvimento: 7 recortes) */
+  /* 3-4) Busca por etiqueta + piloto automático (Desenvolvimento: 15 recortes) */
   log('3) Busca por tags')
   const dev = await buscarEtiqueta(page, 'Desenvolvimento')
-  assert(dev.length >= 7, 'a etiqueta Desenvolvimento reúne pelo menos os 7 recortes da rua')
+  assert(dev.length >= 15, 'a etiqueta Desenvolvimento reúne pelo menos os 15 recortes da rua')
   const vidas0 = (await jogo(page)).lives
   await page.click('[data-search-go]')
   await page.waitForSelector('#modal.hidden', { state: 'attached' })
@@ -366,18 +367,31 @@ try {
     await outra.waitForTimeout(400) // o "voltar" do histórico (fechar o visualizador) termina antes do próximo recorte
   }
 
-  /* 12) Link curto do LinkedIn: cartão "Copiar link", sem iframe (o LinkedIn recusa o quadro) */
+  /* 12) Link curto do LinkedIn: abre em NOVA GUIA (o LinkedIn recusa o quadro); se a guia for bloqueada, cartão com "Abrir em nova guia" */
   log('12) Link do LinkedIn')
   const curto = EXPERIENCES.flatMap((e) => (e.links ?? []).map((l) => ({ id: e.id, ...l }))).find((l) => /^https:\/\/lnkd\.in\//.test(l.url))
   assert(curto, 'há um recorte com link curto do LinkedIn (lnkd.in)', curto?.url)
   await abrirPagina(curto.id)
-  await outra.locator(`.detail a.btn[href="${curto.url}"]`).evaluate((el) => el.click())
+  const botaoLinkedin = outra.locator(`.detail a.btn[href="${curto.url}"]`)
+  // a nova guia recebe uma página vazia de mentira: o teste não depende da rede nem do LinkedIn
+  await ctx.route('https://lnkd.in/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<title>LinkedIn (teste)</title>' }))
+  const [guia] = await Promise.all([outra.waitForEvent('popup', { timeout: 15000 }), botaoLinkedin.click()])
+  await guia.waitForLoadState('domcontentloaded').catch(() => {})
+  assert(guia.url() === curto.url, 'o link lnkd.in abre numa nova guia', guia.url())
+  await guia.close()
+  await outra.waitForTimeout(300)
+  assert(await outra.locator('.viewer.hidden').count(), 'o visualizador do jogo não abre para o LinkedIn (sem quadro em branco)')
+  // Navegador que bloqueia a nova guia: aparece o cartão com o link
+  await outra.evaluate(() => { window.__openOriginal = window.open; window.open = () => null })
+  await botaoLinkedin.click()
   await outra.waitForSelector('.viewer:not(.hidden) .viewer-card', { timeout: 30000 })
-  assert((await outra.locator('.viewer iframe').count()) === 0, 'o link lnkd.in não abre num quadro (iframe)')
+  assert((await outra.locator('.viewer iframe').count()) === 0, 'guia bloqueada: o link lnkd.in não abre num quadro (iframe)')
   assert((await outra.locator('.viewer .viewer-card h2').textContent()) === 'linkedin.com', 'o cartão mostra o nome do site de destino', 'linkedin.com')
-  assert((await outra.locator('.viewer .viewer-url').textContent()) === curto.url, 'o cartão mostra o link para copiar', curto.url)
-  assert((await outra.locator('.viewer .viewer-card [data-viewer="copy"]').count()) === 1, 'o cartão tem o botão "Copiar" (além do "Copiar link" da barra do topo)')
+  assert((await outra.locator('.viewer .viewer-url').textContent()) === curto.url, 'o cartão mostra o link', curto.url)
+  assert((await outra.locator(`.viewer .viewer-card a[target="_blank"][href="${curto.url}"]`).count()) === 1, 'o cartão tem o botão "Abrir em nova guia"')
+  assert((await outra.locator('.viewer .viewer-card [data-viewer="copy"]').count()) === 1, 'o cartão tem o botão "Copiar"')
   await foto(outra, '12-linkedin-cartao')
+  await outra.evaluate(() => { window.open = window.__openOriginal })
   await outra.locator('.viewer [data-viewer="close"]').first().evaluate((el) => el.click())
   await outra.waitForSelector('.viewer.hidden', { state: 'attached' })
   await outra.close()

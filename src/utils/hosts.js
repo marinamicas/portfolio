@@ -2,7 +2,7 @@
    SITES QUE NÃO PODEM APARECER DENTRO DO JOGO (regras do visualizador de links)
 
    Papel deste arquivo: dizer, só pelo endereço, se um link deve abrir num quadro (iframe) dentro
-   do visualizador em tela cheia ou, no lugar disso, num cartão com o link para copiar.
+   do visualizador em tela cheia ou, no lugar disso, em NOVA GUIA (com um cartão "Abrir em nova guia" / "Copiar" se o navegador bloquear a guia).
    Muitos sites proíbem ser exibidos dentro de outras páginas (cabeçalhos X-Frame-Options / CSP
    frame-ancestors) e o navegador mostra "A conexão com www.linkedin.com foi recusada".
 
@@ -13,7 +13,7 @@
    acrescente o domínio dele também.
 
    Sem DOM e sem estado: roda no Node e é testado em tests/dados.test.mjs (todo link do LinkedIn,
-   completo ou curto, precisa cair no cartão). Quem usa: src/ui/viewer.js.
+   completo ou curto, precisa abrir em nova guia, nunca num quadro). Quem usa: src/ui/viewer.js.
 
    Onde mexer:
    - Site que aparece em branco/recusado no visualizador → acrescente o domínio em NO_IFRAME_HOSTS.
@@ -54,7 +54,7 @@ export const HOST_ALIASES = { 'lnkd.in': 'linkedin.com' }
 export const matchesHost = (host, list) => list.some((h) => host === h || host.endsWith(`.${h}`))
 
 /**
- * true se o site proíbe ser exibido dentro de outra página (o visualizador mostra o cartão "Copiar link").
+ * true se o site proíbe ser exibido dentro de outra página (o link abre em nova guia; se ela for bloqueada, o visualizador mostra o cartão com o link).
  * @param {string} host ex.: 'lnkd.in' ou 'www.instagram.com'
  * @returns {boolean}
  */

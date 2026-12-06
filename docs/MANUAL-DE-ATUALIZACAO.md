@@ -128,7 +128,7 @@ portfolio/
 └── src/
     ├── main.js             ← "maestro": junta tudo, roda o loop do jogo, atropelos, batidas e vidas
     ├── data/
-    │   ├── experiencias.js ← ★ as 46 Experiências (texto, links, tags, capa)
+    │   ├── experiencias.js ← ★ as 54 Experiências (texto, links, tags, capa)
     │   ├── formacoes.js    ← ★ as 3 Formações
     │   ├── tags.js         ← ★ grupos da janela "Buscar tags"
     │   └── level.js        ← ajustes: ruas, cartões, placas, piloto automático, bike, vidas, floresta, bichos, som…
@@ -773,11 +773,11 @@ copiam o topo da página, elas seguem a mesma regra. Para um contato voltar ao v
 | PDF | No computador, o PDF no leitor do navegador. No celular, um cartão com "Abrir PDF" (leitor do aparelho, nova aba) e "Baixar": celulares não mostram PDF dentro da página e o visualizador do Google recusa arquivos grandes |
 | Vídeo, áudio ou imagem **do próprio site** (ex.: `./docs/experiencias/x.mp4`) | Um player do navegador (`<video>`, `<audio>` ou `<img>`) com o botão "Baixar", em qualquer aparelho. Enquanto um vídeo ou áudio está aberto, a **música de fundo pausa** (evento `portfolio:media`, ouvido por `src/ui/audio.js`) e volta ao fechar. Formatos reconhecidos: lista `MEDIA_TYPES` em `viewer.js` |
 | E-mail / telefone | Cartão com o endereço, "Copiar" e "Abrir app de e-mail" / "Ligar" |
-| LinkedIn (inclusive os **links curtos `lnkd.in/p/…`**), GitHub, WhatsApp, Instagram… | Cartão com o link e "Copiar" (esses sites proíbem ser exibidos dentro de outras páginas) |
+| LinkedIn (inclusive os **links curtos `lnkd.in/p/…`**), GitHub, WhatsApp, Instagram… | Abre direto em **nova guia** (esses sites proíbem ser exibidos dentro de outras páginas); se o navegador bloquear a guia, cartão com "Abrir em nova guia" e "Copiar" |
 
 **Um site novo aparece em branco, ou com "A conexão com … foi recusada"?** Ele proíbe exibição em iframe. Adicione o domínio na lista
-`NO_IFRAME_HOSTS` em `src/utils/hosts.js` (ex.: `'behance.net'`). A partir daí, ele mostra o cartão com
-"Copiar link" em vez do quadro vazio.
+`NO_IFRAME_HOSTS` em `src/utils/hosts.js` (ex.: `'behance.net'`). A partir daí, ele abre em nova guia
+em vez do quadro vazio.
 
 ⚠️ **Links curtos** (como `lnkd.in`, do LinkedIn) precisam do domínio **do link curto** na lista: o navegador só descobre
 para onde ele leva depois de carregar o quadro. É por isso que `lnkd.in` está lá junto de `linkedin.com`. O `npm test`

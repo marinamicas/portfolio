@@ -1,5 +1,5 @@
 /* ==========================================================================
-   EXPERIÊNCIAS — os 46 recortes das 3 ruas (UX/UI Design, Desenvolvimento, Diversos)
+   EXPERIÊNCIAS — os 54 recortes das 3 ruas (UX/UI Design, Desenvolvimento, Diversos)
 
    Cada objeto abaixo vem de UM slide do PDF/PPTX "Minhas experiências". Este arquivo
    só tem dados (nenhuma lógica): o jogo desenha o cartão 3D, a janela, a janela presa
@@ -26,7 +26,7 @@
    ========================================================================== */
 
 export const EXPERIENCES = [
-  /* ══════════ DESENVOLVIMENTO · 7 recortes ══════════ */
+  /* ══════════ DESENVOLVIMENTO · 15 recortes ══════════ */
   {
     id: 'dev-meu-site-e-acessivel',
     slide: 45, // número do slide no PDF/PPTX de origem
@@ -120,7 +120,7 @@ export const EXPERIENCES = [
   },
   {
     id: 'dev-holograma-naves-do-conhecimento',
-    slide: 1, // página 1 do PDF "Minha experiência - atualização"
+    slide: 5, // número do slide no PDF/PPTX de origem
     group: 'desenvolvimento',
     title: 'Holograma Naves do Conhecimento',
     date: '19/12/26',
@@ -141,7 +141,7 @@ export const EXPERIENCES = [
   },
   {
     id: 'dev-entrelacamento-quantico',
-    slide: 2, // página 2 do PDF "Minha experiência - atualização"
+    slide: 13, // número do slide no PDF/PPTX de origem
     group: 'desenvolvimento',
     title: 'O Entrelaçamento Quântico',
     date: '04/12/26',
@@ -157,6 +157,161 @@ export const EXPERIENCES = [
       { label: 'LinkedIn', url: 'https://lnkd.in/p/d-vvNYgC' },
     ],
     related: ['dev-holograma-naves-do-conhecimento'],
+  },
+  {
+    id: 'dev-literadados',
+    slide: 6, // número do slide no PDF/PPTX de origem
+    group: 'desenvolvimento',
+    title: 'Literadados',
+    date: '05/12/26',
+    sort: '2026-12-05', // AAAA-MM-DD: só ordena os recortes na rua (do mais recente ao mais antigo)
+    cover: 'dev-literadados.webp', // arquivo em src/assets/covers/
+    tags: ['Desenvolvimento', 'PWA', 'Mobile-first', 'Off-line', 'Livro interativo', 'Games', 'Educação', 'Dados', 'HTML', 'CSS', 'JavaScript', 'Claude', 'IA', 'GitHub Pages', '2026'],
+    paragraphs: [
+      'Criei um PWA mobile-first e offline que reúne três livros interativos com efeito realista de virada de página e minijogos inspirados em clássicos da literatura para ensinar Engenharia, Ciência e Análise de Dados.',
+      'Desenvolvi a interface e as mecânicas interativas com HTML5, CSS3, JavaScript e arquitetura PWA em alta produtividade com a [IA Claude](https://claude.ai/new).',
+    ],
+    links: [
+      { label: 'Site oficial', url: 'https://meusestudos.github.io/Literadados/' },
+      { label: 'GitHub', url: 'https://github.com/MeusEstudos/Literadados' },
+      { label: 'LinkedIn', url: 'https://lnkd.in/p/d9eZXCPn' },
+    ],
+  },
+  {
+    id: 'dev-rpg-protocolo-producao',
+    slide: 7, // número do slide no PDF/PPTX de origem
+    group: 'desenvolvimento',
+    title: 'Jogo de RPG: Protocolo Produção',
+    short: 'RPG: Protocolo Produção', // título curto (cartão 3D e lista); o título completo aparece em “Saiba Mais”
+    date: '05/12/26',
+    sort: '2026-12-05', // AAAA-MM-DD: só ordena os recortes na rua (do mais recente ao mais antigo)
+    cover: 'dev-rpg-protocolo-producao.webp', // arquivo em src/assets/covers/
+    tags: ['Desenvolvimento', 'Games', 'RPG', 'Game educativo', 'Programação', 'HTML', 'CSS', 'JavaScript', 'IA generativa', 'Claude', 'GitHub Pages', '2026'],
+    paragraphs: [
+      'Criei um baralho educacional de RPG com estética cyberpunk e mangá que transforma linguagens de programação, frameworks, ferramentas e eventos de engenharia de software em cartas jogáveis.',
+      'Estruturei o projeto utilizando HTML, CSS, JavaScript e fluxos de IA generativa, desenvolvendo os ativos e a lógica em alta produtividade com a [IA Claude](https://claude.ai/new).',
+    ],
+    links: [
+      { label: 'Site oficial', url: 'https://meusestudos.github.io/RPG-LP-Cartas/' },
+      { label: 'GitHub', url: 'https://github.com/MeusEstudos/RPG-LP-Cartas' },
+      { label: 'LinkedIn', url: 'https://lnkd.in/p/da4VkGSJ' },
+    ],
+  },
+  {
+    id: 'dev-modo-ave',
+    slide: 8, // número do slide no PDF/PPTX de origem
+    group: 'desenvolvimento',
+    title: 'Modo Ave',
+    date: '04 e 05/12/26',
+    sort: '2026-12-05', // AAAA-MM-DD: só ordena os recortes na rua (do mais recente ao mais antigo)
+    cover: 'dev-modo-ave.webp', // arquivo em src/assets/covers/
+    tags: ['Desenvolvimento', 'PWA', 'Mobile-first', 'Off-line', 'Quiz', 'Aves', 'IA generativa', 'WebGPU', 'ONNX Runtime Web', 'SD-Turbo', 'Claude', 'GitHub Pages', '2026'],
+    paragraphs: [
+      'Desenvolvi este PWA mobile-first e offline-first que conecta usuários a espécies da avifauna por meio de um quiz de personalidade e geração local de retratos combinados.',
+      'Apliquei WebGPU, ONNX Runtime Web, SD-Turbo e tecnologias web modernas, construindo toda a arquitetura em alta produtividade com a [IA Claude](https://claude.ai/new).',
+    ],
+    links: [
+      { label: 'Site oficial', url: 'https://meusestudos.github.io/ModoAve/' },
+      { label: 'GitHub', url: 'https://github.com/MeusEstudos/ModoAve' },
+      { label: 'LinkedIn', url: 'https://lnkd.in/p/d_U6f4Un' },
+    ],
+  },
+  {
+    id: 'dev-canivete-brasileiro',
+    slide: 9, // número do slide no PDF/PPTX de origem
+    group: 'desenvolvimento',
+    title: 'Canivete Brasileiro',
+    date: '04 e 05/12/26',
+    sort: '2026-12-05', // AAAA-MM-DD: só ordena os recortes na rua (do mais recente ao mais antigo)
+    cover: 'dev-canivete-brasileiro.webp', // arquivo em src/assets/covers/
+    tags: ['Desenvolvimento', 'PWA', 'Mobile-first', 'Off-line', 'Resolução de problemas', 'Metodologias', 'HTML', 'CSS', 'JavaScript', 'Claude', 'GitHub Pages', '2026'],
+    paragraphs: [
+      'Desenvolvi um PWA mobile-first e offline-first pensado como um canivete suíço digital para buscar, favoritar, registrar casos práticos e compartilhar ferramentas e metodologias de resolução de problemas por tags.',
+      'Construí a aplicação com HTML, CSS, JavaScript e armazenamento local PWA em alta produtividade com a [IA Claude](https://claude.ai/new).',
+    ],
+    links: [
+      { label: 'Site oficial', url: 'https://meusestudos.github.io/CaniveteBrasileiro/' },
+      { label: 'GitHub', url: 'https://github.com/MeusEstudos/CaniveteBrasileiro' },
+      { label: 'LinkedIn', url: 'https://lnkd.in/p/dM4-aKQ2' },
+    ],
+  },
+  {
+    id: 'dev-rpg-linguagem-de-programas',
+    slide: 10, // número do slide no PDF/PPTX de origem
+    group: 'desenvolvimento',
+    title: 'Jogo de RPG: mundo exploratório da Linguagem de Programas',
+    short: 'RPG: Linguagem de Programas', // título curto (cartão 3D e lista); o título completo aparece em “Saiba Mais”
+    date: '04 e 05/12/26',
+    sort: '2026-12-05', // AAAA-MM-DD: só ordena os recortes na rua (do mais recente ao mais antigo)
+    cover: 'dev-rpg-linguagem-de-programas.webp', // arquivo em src/assets/covers/
+    tags: ['Desenvolvimento', 'PWA', 'Off-line', 'Games', 'RPG', 'Game educativo', 'Programação', 'Educação', 'Three.js', 'cannon-es', 'GSAP', 'Vite', 'GitHub Pages', 'Claude', '2026'],
+    paragraphs: [
+      'Desenvolvi um PWA 3D educacional e offline de RPG voltado ao ensino de linguagens de programação, com Mestre interativo, roteiros personalizáveis, três mundos low-poly e emissão de certificado em PDF.',
+      'Apliquei Three.js, cannon-es, GSAP, Vite e GitHub Pages, alcançando alta produtividade no desenvolvimento com a [IA Claude](https://claude.ai/new).',
+    ],
+    links: [
+      { label: 'Site oficial', url: 'https://meusestudos.github.io/RPG-LP-Mundos/' },
+      { label: 'GitHub', url: 'https://github.com/MeusEstudos/RPG-LP-Mundos' },
+      { label: 'LinkedIn', url: 'https://lnkd.in/p/d_i89Sdy' },
+    ],
+  },
+  {
+    id: 'dev-diario-de-saude',
+    slide: 11, // número do slide no PDF/PPTX de origem
+    group: 'desenvolvimento',
+    title: 'Diário de Saúde',
+    date: '02 a 05/12/26',
+    sort: '2026-12-05', // AAAA-MM-DD: só ordena os recortes na rua (do mais recente ao mais antigo)
+    cover: 'dev-diario-de-saude.webp', // arquivo em src/assets/covers/
+    tags: ['Desenvolvimento', 'Saúde', 'PWA', 'Responsivo', 'HTML', 'CSS', 'JavaScript', 'Claude', 'GitHub Pages', '2026'],
+    paragraphs: [
+      'Criei uma aplicação web focada no acompanhamento e registro prático de informações de saúde com navegação simples e responsiva.',
+      'Estruturei o projeto com HTML, CSS, JavaScript e arquitetura PWA, desenvolvendo as funcionalidades em alta produtividade com a [IA Claude](https://claude.ai/new).',
+    ],
+    links: [
+      { label: 'Site oficial', url: 'https://meusestudos.github.io/DiarioSaude/' },
+      { label: 'GitHub', url: 'https://github.com/MeusEstudos/DiarioSaude' },
+      { label: 'LinkedIn', url: 'https://lnkd.in/p/d3hfubn7' },
+    ],
+  },
+  {
+    id: 'dev-arte-e-tecnologia',
+    slide: 12, // número do slide no PDF/PPTX de origem
+    group: 'desenvolvimento',
+    title: 'Arte & Tecnologia',
+    date: '02 a 05/12/26',
+    sort: '2026-12-05', // AAAA-MM-DD: só ordena os recortes na rua (do mais recente ao mais antigo)
+    cover: 'dev-arte-e-tecnologia.webp', // arquivo em src/assets/covers/
+    tags: ['Desenvolvimento', 'Arte', 'EBAT', 'Web design', 'Front-end', 'Responsivo', 'HTML', 'CSS', 'JavaScript', 'GitHub Pages', 'Claude', '2026'],
+    paragraphs: [
+      'Desenvolvi este portal web para apresentar os serviços que ofereço, inspirado nos conhecimentos adquiridos na minha formação em Arte e Tecnologia pela [Escola Brasileira de Arte e Tecnologia (EBAT), polo Rio de Janeiro](https://ebat.com.br/rio/).',
+      'Construí a interface responsiva com HTML, CSS, JavaScript e hospedagem no GitHub Pages, acelerando a prototipação e o refinamento em alta produtividade com a [IA Claude](https://claude.ai/new).',
+    ],
+    links: [
+      { label: 'Site oficial', url: 'https://arte-tecnologia.github.io/_/' },
+      { label: 'GitHub', url: 'https://github.com/arte-tecnologia/_' },
+      { label: 'LinkedIn', url: 'https://lnkd.in/p/dx3BamaN' },
+    ],
+  },
+  {
+    id: 'dev-agente-inteligente-chatbot-pdf',
+    slide: 28, // número do slide no PDF/PPTX de origem
+    group: 'desenvolvimento',
+    title: 'Agente Inteligente através de ChatBot de documentos PDF',
+    short: 'Agente Inteligente: ChatBot de PDF', // título curto (cartão 3D e lista); o título completo aparece em “Saiba Mais”
+    date: '26/01/26',
+    sort: '2026-01-26', // AAAA-MM-DD: só ordena os recortes na rua (do mais recente ao mais antigo)
+    cover: 'dev-agente-inteligente-chatbot-pdf.webp', // arquivo em src/assets/covers/
+    tags: ['Desenvolvimento', 'Agentes de IA', 'IA', 'Chatbot', 'Python', 'Streamlit', 'Groq', 'PyPDF', 'Gemini', '2026'],
+    paragraphs: [
+      'Desenvolvi, com o auxílio do Gemini, este Chatbot de documentos PDF utilizando Python, Streamlit, Groq e PyPDF. Publicado no Streamlit Community Cloud, o app permite enviar arquivos PDF e fazer perguntas sobre o conteúdo direto pelo navegador, sem necessidade de instalação local.',
+      'Nota: o agente está temporariamente fora do ar porque o modelo original da Groq foi desativado; para reativá-lo, basta atualizar o nome do modelo no GitHub e reiniciar o Streamlit.',
+    ],
+    links: [
+      { label: 'Site oficial (ativo | respostas da IA pausadas)', url: 'https://agenteinteligente.streamlit.app/' },
+      { label: 'GitHub', url: 'https://github.com/MeusEstudos/AgenteInteligente' },
+      { label: 'LinkedIn', url: 'https://lnkd.in/p/dPDS5tZ5' },
+    ],
   },
   /* ══════════ UX/UI DESIGN · 17 recortes ══════════ */
   {
