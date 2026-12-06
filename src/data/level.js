@@ -2,7 +2,7 @@
    LEVEL DESIGN — configuração do mundo do jogo (as experiências ficam em arquivos próprios).
 
    Onde ficam os DADOS do portfólio:
-   - src/data/experiencias.js → os 54 recortes das 3 ruas de Experiências (um por slide do PDF)
+   - src/data/experiencias.js → os 55 recortes das 3 ruas de Experiências (um por slide do PDF)
    - src/data/formacoes.js    → os recortes da rua Formações
    - src/data/tags.js         → grupos das etiquetas da busca por tags
 

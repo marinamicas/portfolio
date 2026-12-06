@@ -128,7 +128,7 @@ portfolio/
 └── src/
     ├── main.js             ← "maestro": junta tudo, roda o loop do jogo, atropelos, batidas e vidas
     ├── data/
-    │   ├── experiencias.js ← ★ as 54 Experiências (texto, links, tags, capa)
+    │   ├── experiencias.js ← ★ as 55 Experiências (texto, links, tags, capa)
     │   ├── formacoes.js    ← ★ as 3 Formações
     │   ├── tags.js         ← ★ grupos da janela "Buscar tags"
     │   └── level.js        ← ajustes: ruas, cartões, placas, piloto automático, bike, vidas, floresta, bichos, som…

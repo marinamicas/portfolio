@@ -203,6 +203,16 @@ function setupEyesMarker() {
  * @param {{onClose?: Function}} [o] onClose = o que fazer quando a janela fechar
  *   (no atropelo: verificar se o jogo foi zerado)
  */
+/**
+ * Linha da licença no fim da janela "Sobre": o selo (badge) da licença, que leva direto ao texto dela,
+ * seguido do copyright. Selo em public/badges/ (funciona off-line). Licença completa no arquivo LICENSE.
+ * @returns {string}
+ */
+const licenseHTML = () =>
+  `<p class="license-note"><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="license noopener noreferrer" data-viewer-skip
+     title="Licença Creative Commons Atribuição-NãoComercial-CompartilhaIgual 4.0 Internacional"><img src="./badges/licenca-cc-by-nc-sa-4.0.svg" alt="Licença: CC BY-NC-SA 4.0" width="166" height="20"></a>
+   Copyright © 2026 Marina Micas Jardim | marinamicas</p>`
+
 export function showProfile({ onClose = null } = {}) {
   const note = hasProfilePhoto ? '' : '<small class="profile-hint">Retrato provisório: coloque sua foto em src/assets/images/.</small>'
   ui.open(
@@ -217,6 +227,7 @@ export function showProfile({ onClose = null } = {}) {
          <blockquote class="bike-note">${escapeHTML(TEXTS.bike)}</blockquote>
          ${note}
          ${contactsHTML()}
+         ${licenseHTML()}
        </div>
      </div>`,
     { className: 'profile-modal', onClose },

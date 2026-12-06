@@ -1,5 +1,5 @@
 /* ==========================================================================
-   EXPERIÊNCIAS — os 54 recortes das 3 ruas (UX/UI Design, Desenvolvimento, Diversos)
+   EXPERIÊNCIAS — os 55 recortes das 3 ruas (UX/UI Design, Desenvolvimento, Diversos)
 
    Cada objeto abaixo vem de UM slide do PDF/PPTX "Minhas experiências". Este arquivo
    só tem dados (nenhuma lógica): o jogo desenha o cartão 3D, a janela, a janela presa
@@ -26,7 +26,7 @@
    ========================================================================== */
 
 export const EXPERIENCES = [
-  /* ══════════ DESENVOLVIMENTO · 15 recortes ══════════ */
+  /* ══════════ DESENVOLVIMENTO · 16 recortes ══════════ */
   {
     id: 'dev-meu-site-e-acessivel',
     slide: 45, // número do slide no PDF/PPTX de origem
@@ -135,7 +135,6 @@ export const EXPERIENCES = [
       { label: 'Site oficial', url: 'https://projetos-ebat.github.io/holograma-naves/' },
       { label: 'LinkedIn', url: 'https://lnkd.in/p/dT_tkn9E' },
       { label: 'Pitch (PDF)', url: './docs/experiencias/dev-holograma-naves-do-conhecimento--pitch-pdf.pdf' },
-      { label: 'Comandos para impressão (PDF)', url: './docs/experiencias/dev-holograma-naves-do-conhecimento--comandos-para-impressao-pdf.pdf' },
     ],
     related: ['dev-entrelacamento-quantico'],
   },
@@ -311,6 +310,25 @@ export const EXPERIENCES = [
       { label: 'Site oficial (ativo | respostas da IA pausadas)', url: 'https://agenteinteligente.streamlit.app/' },
       { label: 'GitHub', url: 'https://github.com/MeusEstudos/AgenteInteligente' },
       { label: 'LinkedIn', url: 'https://lnkd.in/p/dPDS5tZ5' },
+    ],
+  },
+  {
+    id: 'dev-agentes-de-ia-ms-learn',
+    slide: 6, // número do slide no PDF/PPTX de origem
+    group: 'desenvolvimento',
+    title: 'Agentes de IA • MS Learn',
+    date: '06/12/26',
+    sort: '2026-12-06', // AAAA-MM-DD: só ordena os recortes na rua (do mais recente ao mais antigo)
+    cover: 'dev-agentes-de-ia-ms-learn.webp', // arquivo em src/assets/covers/
+    tags: ['Desenvolvimento', 'Agentes de IA', 'IA', 'Educação', 'PWA', 'Off-line', 'Chatbot', 'JavaScript', 'Gemini', 'Groq', 'Claude', 'Microsoft Learn', 'UniCarioca', 'GitHub Pages', '2026'],
+    paragraphs: [
+      'Criei, com o [IA Claude](https://claude.ai/new), esse tutor para auxiliar os grupos do [Programa Agent.IA da Unicarioca](https://www.instagram.com/p/DcmHpGhFruo/?utm_source=ig_web_button_share_sheet) com o ecossistema da Microsoft. É um PWA (Progressive Web App) que organiza, em 9 fases cronológicas, os 57 recursos oficiais do Microsoft Learn para criar agentes de IA: do planejamento e custos até interfaces, hospedagem, segurança e observabilidade em produção.',
+      'Desenvolvida em JavaScript puro, que oferece chat integrado com IA (Gemini/Groq), simulador de estudos e anotações com uso offline.',
+    ],
+    links: [
+      { label: 'Site oficial', url: 'https://agentes-de-ia-unicarioca.github.io/MentorIA/' },
+      { label: 'GitHub', url: 'https://github.com/MeusEstudos/Literadados' },
+      { label: 'LinkedIn', url: 'https://lnkd.in/p/djEZjfn8' },
     ],
   },
   /* ══════════ UX/UI DESIGN · 17 recortes ══════════ */

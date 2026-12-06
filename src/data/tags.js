@@ -54,7 +54,7 @@ export const TAG_GROUPS = [
     tags: [
       'Figma', 'Figma for VS Code', 'VS Code', 'GitHub Pages', 'HTML', 'HTML/CSS', 'CSS', 'SCSS', 'JavaScript', 'Three.js', 'Vite', 'GSAP', 'cannon-es',
       'Claude', 'ChatGPT', 'Canva', 'Gamma', 'Hedra', 'Udio', 'Flash', 'Visual Basic', 'Unity', 'Inkscape', 'CorelDraw', 'Photoshop', 'Illustrator',
-      'Azure AI Foundry', 'Vosk', 'Silero VAD', 'ONNX Runtime Web', 'Google Earth', 'WebGPU', 'SD-Turbo', 'Gemini', 'Groq', 'Streamlit', 'PyPDF', 'Python', 'TensorFlow', 'Keras', 'Pandas', 'NumPy', 'Scikit-learn', 'Colaboratory', 'Jupyter Notebook',
+      'Azure AI Foundry', 'Vosk', 'Silero VAD', 'ONNX Runtime Web', 'Google Earth', 'WebGPU', 'SD-Turbo', 'Gemini', 'Groq', 'Microsoft Learn', 'Streamlit', 'PyPDF', 'Python', 'TensorFlow', 'Keras', 'Pandas', 'NumPy', 'Scikit-learn', 'Colaboratory', 'Jupyter Notebook',
     ],
   },
   {

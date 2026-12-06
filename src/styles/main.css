@@ -157,6 +157,8 @@ button, a, .btn { touch-action: manipulation; }
   clip-path: polygon(2% 0, 100% 6%, 98% 100%, 0 94%); }
 .bike-note span { margin-right: 4px; }
 /* Aviso discreto quando a foto real ainda não foi colocada */
+.license-note { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 14px 0 0 !important; font-size: 12px; opacity: .85; }
+.license-note img { display: block; }
 .profile-hint { display: block; margin-bottom: 12px; font-size: 12px; opacity: .7; }
 
 /* ---------- Botões de ação (logo abaixo do cabeçalho, à esquerda) ---------- */

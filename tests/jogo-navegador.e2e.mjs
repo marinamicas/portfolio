@@ -185,10 +185,10 @@ try {
   await page.keyboard.up('ArrowUp')
   assert((await jogo(page)).collected.length === 0, 'a bike andou com a seta ↑ sem coletar nada sem querer')
 
-  /* 3-4) Busca por etiqueta + piloto automático (Desenvolvimento: 15 recortes) */
+  /* 3-4) Busca por etiqueta + piloto automático (Desenvolvimento: 16 recortes) */
   log('3) Busca por tags')
   const dev = await buscarEtiqueta(page, 'Desenvolvimento')
-  assert(dev.length >= 15, 'a etiqueta Desenvolvimento reúne pelo menos os 15 recortes da rua')
+  assert(dev.length >= 16, 'a etiqueta Desenvolvimento reúne pelo menos os 16 recortes da rua')
   const vidas0 = (await jogo(page)).lives
   await page.click('[data-search-go]')
   await page.waitForSelector('#modal.hidden', { state: 'attached' })
