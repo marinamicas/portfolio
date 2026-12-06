@@ -37,6 +37,7 @@ export const NO_IFRAME_HOSTS = [
   'medium.com',
   'dribbble.com',
   'tiktok.com',
+  'streamlit.app', // apps do Streamlit Community Cloud (ex.: agenteinteligente.streamlit.app) não carregam dentro do jogo
 ]
 
 /**
